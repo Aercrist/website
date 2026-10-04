@@ -1,0 +1,88 @@
+export type Idea = { id: string; image: string; alt: string; title: string; body: string };
+
+export const IDEAS: Idea[] = [
+  {
+    id: "drone-isr",
+    image: "/silicon/gallery/drone-isr.jpg",
+    alt: "Illustration of a long-range drone",
+    title: "Long-range drones",
+    body: "A drone can make its own decisions in flight, even when the link back to base drops. It sends home the result, not hours of raw data.",
+  },
+  {
+    id: "drone-cuas",
+    image: "/silicon/gallery/drone-cuas.jpg",
+    alt: "Illustration of a mast-mounted counter-drone unit",
+    title: "Counter-drone watch",
+    body: "A small unit on a mast listens for drones with microphones and radio receivers. It sends a bearing to an operator instead of streaming raw data.",
+  },
+  {
+    id: "field",
+    image: "/silicon/gallery/ag.jpg",
+    alt: "Illustration of a small field sensor in soil",
+    title: "Field sensors",
+    body: "A sensor in a field or forest can sleep on very little power for months and wake only when something happens. It then decides on the spot whether to raise an alert.",
+  },
+  {
+    id: "environment",
+    image: "/silicon/gallery/environment.jpg",
+    alt: "Illustration of a monitoring node on a tower in a forest",
+    title: "Wildfire and gas-leak watch",
+    body: "A node on a tower can listen and sense heat around the clock. It raises the alarm itself, from where it stands.",
+  },
+  {
+    id: "buildings",
+    image: "/silicon/gallery/buildings.jpg",
+    alt: "Illustration of a small sensor on a corridor ceiling",
+    title: "Buildings",
+    body: "A ceiling sensor can notice a leak or a room in use without recording the room. The building gets the alert and the people keep their privacy.",
+  },
+  {
+    id: "materials",
+    image: "/silicon/gallery/infra.jpg",
+    alt: "Illustration of sensors fixed to a concrete beam",
+    title: "Bridges and materials",
+    body: "Sensors fixed to concrete or steel can listen for the sound of a crack forming. The structure reports its condition, not a stream of raw readings.",
+  },
+  {
+    id: "wearables",
+    image: "/silicon/gallery/consumer.jpg",
+    alt: "Illustration of earbuds next to a chip",
+    title: "Wearables",
+    body: "Earbuds and other wearables can run speech and sound models on the device. The battery lasts longer, and personal data stays with the wearer.",
+  },
+  {
+    id: "health",
+    image: "/silicon/gallery/medical.jpg",
+    alt: "Illustration of a wearable health patch",
+    title: "Health patches",
+    body: "A patch can watch heart signals continuously and flag a problem on the device. The data does not have to travel to a cloud server to be checked.",
+  },
+  {
+    id: "marine",
+    image: "/silicon/gallery/maritime.jpg",
+    alt: "Illustration of equipment on a boat hull",
+    title: "Autonomous boats and buoys",
+    body: "A boat or buoy far from shore can listen under water and decide what it has found. It sends a short report over a slow link instead of raw audio.",
+  },
+  {
+    id: "industrial",
+    image: "/silicon/gallery/energy.jpg",
+    alt: "Illustration of a sensor on power line equipment",
+    title: "Industrial and utility monitoring",
+    body: "A sensor on a machine or a power line can pick up the change in sound or vibration that comes before a failure. It warns the operator before anything stops.",
+  },
+  {
+    id: "robots",
+    image: "/silicon/gallery/prosthetics.jpg",
+    alt: "Illustration of a robotic hand next to a chip",
+    title: "Robots and prosthetics",
+    body: "A robot gripper or a prosthetic hand can adjust its grip as it touches something. The control runs on the device, so it does not wait on a server.",
+  },
+  {
+    id: "space",
+    image: "/silicon/gallery/space.jpg",
+    alt: "Illustration of a spacecraft module",
+    title: "Space",
+    body: "A satellite can check its own health and sort its data on board. It sends down only what matters over a limited link.",
+  },
+];
