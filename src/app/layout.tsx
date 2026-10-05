@@ -50,7 +50,10 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: ["/og.jpg"],
   },
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

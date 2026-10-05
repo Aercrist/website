@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Mark } from "@/components/silicon/Mark";
 import { ProductVisual } from "@/components/silicon/ProductVisual";
 import { SensorBrowser } from "@/components/silicon/SensorBrowser";
 import { UseCaseCarousel } from "@/components/silicon/UseCaseCarousel";
@@ -27,8 +26,15 @@ export function SiliconPage() {
   return (
     <div className="min-h-dvh bg-si-bg text-si-fg">
       <header className="fixed top-0 z-50 flex w-full items-center justify-between border-b border-si-hair bg-si-night/90 px-5 py-3 backdrop-blur-md">
-        <a href="#top" className="font-mono text-sm tracking-[0.18em] text-si-paper">
-          Aercrist
+        <a href="#top" className="inline-flex items-center">
+          <Image
+            src="/images/aercrist-logo.png"
+            alt="Aercrist"
+            width={1355}
+            height={528}
+            priority
+            className="h-8 w-auto md:h-9"
+          />
         </a>
         <a href={MAILTO} className="text-sm text-si-teal hover:underline">
           Email Ben
@@ -45,7 +51,13 @@ export function SiliconPage() {
           <Shell className="relative py-10 md:py-16 lg:py-20">
             <div className="relative z-10 min-w-0 lg:w-[56%] lg:py-4 xl:w-[60%]">
               <p className="si-rise flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-si-teal">
-                <Mark name="die" className="size-4 text-si-cta" />
+                <Image
+                  src="/favicon.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="size-5"
+                />
                 Aercrist
               </p>
               <h1
