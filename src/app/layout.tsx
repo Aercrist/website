@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     images: [
       {
-        url: "/og.jpg",
+        url: "/aercrist-og.jpg",
         width: 1200,
         height: 630,
         alt: "Aercrist",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/og.jpg"],
+    images: ["/aercrist-og.jpg"],
   },
   icons: {
     icon: "/favicon.png",
