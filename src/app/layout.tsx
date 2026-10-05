@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { MotionRoot } from "@/components/silicon/fx/MotionRoot";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const ibmSans = IBM_Plex_Sans({
@@ -60,7 +61,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${ibmSans.variable} ${ibmMono.variable}`}>
       <body className="silicon min-h-dvh bg-si-bg font-[family-name:var(--font-ibm-sans)] text-si-fg antialiased">
-        <MotionRoot>{children}</MotionRoot>
+        <MotionRoot>
+          <SiteHeader />
+          {children}
+        </MotionRoot>
       </body>
     </html>
   );

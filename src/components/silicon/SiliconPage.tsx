@@ -25,21 +25,6 @@ const WHY_AGEING = [
 export function SiliconPage() {
   return (
     <div className="min-h-dvh bg-si-bg text-si-fg">
-      <header className="fixed top-0 z-50 flex w-full items-center justify-between border-b border-si-hair bg-si-night/90 px-5 py-3 backdrop-blur-md">
-        <a href="#top" className="inline-flex items-center">
-          <Image
-            src="/images/aercrist-logo.png"
-            alt="Aercrist"
-            width={1355}
-            height={528}
-            priority
-            className="h-8 w-auto md:h-9"
-          />
-        </a>
-        <a href={MAILTO} className="text-sm text-si-teal hover:underline">
-          Email Ben
-        </a>
-      </header>
       <section id="top" className="relative scroll-mt-24 overflow-hidden bg-si-night pt-24 text-si-paper">
         <PauseScope className="relative">
           <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
@@ -279,6 +264,9 @@ export function SiliconPage() {
                     className="si-border-beam si-cta-glow mt-5 inline-flex min-h-11 w-full items-center justify-center bg-si-cta px-5 py-2.5 text-sm font-semibold text-si-ink"
                   >
                     Email Ben
+                  </a>
+                  <a href="/about" className="mt-3 block text-center text-sm text-si-mist hover:text-si-paper">
+                    About Ben
                   </a>
                 </article>
               </div>
