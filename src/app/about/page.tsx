@@ -6,14 +6,14 @@ const MAILTO = "mailto:info@aercrist.com?subject=Aercrist";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist is a custom AI chip company. We design one chip for one decision on hardware you already own. You own the design.",
+    "Aercrist grew out of Ben Blaine's work at Neurabuild. He was a founding member of SnapScan, OfferZen, MoneyBadger, and the Investec Programmable Banking community.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
 const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Company name", detail: "Aercrist" },
   { term: "Type", detail: "Custom AI chip design" },
-  { term: "Founded", detail: "2026" },
+  { term: "Founded", detail: "2026, out of Ben Blaine's work at Neurabuild" },
   { term: "Founder", detail: "Ben Blaine", href: "https://x.com/benblainex" },
   { term: "Headquarters", detail: "Cape Town, South Africa" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
@@ -95,7 +95,7 @@ export default function AboutPage() {
           addressCountry: "ZA",
         },
         description:
-          "Aercrist designs a custom AI chip for hardware you already own. The chip makes one decision, next to the sensors, on a small battery, with no network.",
+          "Aercrist grew out of Ben Blaine's work at Neurabuild. It designs a custom AI chip for hardware you already own.",
       },
       {
         "@type": "FAQPage",
@@ -116,6 +116,11 @@ export default function AboutPage() {
       <h1 className="mt-4 text-4xl font-light tracking-[-0.03em] text-balance text-si-fg md:text-5xl">
         Aercrist is a custom AI chip company that designs one chip, for one decision, for teams who already ship the hardware.
       </h1>
+      <p className="mt-6 text-lg leading-relaxed text-si-muted">
+        Aercrist grew out of Neurabuild. Ben Blaine founded Neurabuild in 2022. Aercrist is the next
+        step: the same founder, the experience from that work, and the network of researchers,
+        engineers, and customers he built while doing it, now applied to a custom chip.
+      </p>
 
       <section className="mt-16">
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">What Aercrist does</h2>
@@ -207,8 +212,9 @@ export default function AboutPage() {
       <section className="mt-16">
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">The team behind Aercrist</h2>
         <p className="mt-4 leading-relaxed text-si-muted">
-          Ben Blaine founded Aercrist. He starts every project and stays on it. The engineers who
-          design the chip are brought in for that project. You work with Ben, and with them.
+          Ben Blaine founded Aercrist out of his work at Neurabuild. He starts every project and
+          stays on it. The people who design the chip are drawn from the network he built there,
+          and they join for that project. You work with Ben, and with them.
         </p>
         <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
           <Image
@@ -220,14 +226,43 @@ export default function AboutPage() {
           />
           <div>
             <h3 className="text-lg font-medium text-si-fg">Ben Blaine</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              Ben grew up around the Helderberg, studied at Stellenbosch, and lives in Camps Bay.
-              He was at SnapScan early, then spent several years at OfferZen, including the work
-              with Investec that became Programmable Banking. In 2022 he founded Neurabuild to take
-              research out of a lab and put a product in front of the people it was built for.
-              ReadUp went into classrooms. EcoEar went into the field. Aercrist is that same habit,
-              applied to a chip.
-            </p>
+            <div className="mt-2 space-y-3 leading-relaxed text-si-muted">
+              <p>
+                Aercrist came from{" "}
+                <a href="https://neurabuild.com" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
+                  Neurabuild
+                </a>
+                . Ben founded Neurabuild in 2022 and spent the years
+                after that turning research into products, sitting with the people who understood
+                the work, and building the relationships Aercrist now runs on. The chip company is
+                that experience, and that network, pointed at silicon.
+              </p>
+              <p>
+                Before Neurabuild, Ben was a founding member of{" "}
+                <a href="https://www.snapscan.co.za" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
+                  SnapScan
+                </a>
+                ,{" "}
+                <a href="https://www.offerzen.com" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
+                  OfferZen
+                </a>
+                ,{" "}
+                <a href="https://www.moneybadger.co.za" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
+                  MoneyBadger
+                </a>
+                , and the{" "}
+                <a
+                  href="https://www.investec.com/en_za/banking/tech-professionals/programmable-banking.html"
+                  className="text-si-accent hover:underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Investec Programmable Banking
+                </a>{" "}
+                community.
+              </p>
+              <p>He grew up around the Helderberg, studied at Stellenbosch, and lives in Camps Bay.</p>
+            </div>
             <p className="mt-3 text-sm">
               <a href="https://x.com/benblainex" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
                 @benblainex
