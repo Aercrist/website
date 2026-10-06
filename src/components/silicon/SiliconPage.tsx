@@ -5,6 +5,7 @@ import { UseCaseCarousel } from "@/components/silicon/UseCaseCarousel";
 import { IndustriesGrid } from "@/components/silicon/UseCases";
 import { WhereBento } from "@/components/silicon/WhereBento";
 import { DieVisual } from "@/components/silicon/fx/DieVisual";
+import { ShaderField } from "@/components/silicon/fx/ShaderField";
 import { PauseScope } from "@/components/silicon/fx/PauseScope";
 import { ProcessRail } from "@/components/silicon/fx/ProcessRail";
 import { Reveal } from "@/components/silicon/fx/Reveal";
@@ -27,12 +28,12 @@ export function SiliconPage() {
     <div className="min-h-dvh bg-si-bg text-si-fg">
       <section id="top" className="relative scroll-mt-24 overflow-hidden bg-si-night pt-24 text-si-paper">
         <PauseScope className="relative">
-          <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
+          <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0 opacity-40" />
+          <ShaderField variant="hero" />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[32rem] bg-[radial-gradient(ellipse_at_top,rgba(0,190,117,0.18),transparent_68%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,17,13,0.88)_0%,rgba(5,17,13,0.55)_42%,rgba(5,17,13,0.05)_68%)]"
           />
-          <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
           <Shell className="relative py-10 md:py-16 lg:py-20">
             <div className="relative z-10 min-w-0 lg:w-[56%] lg:py-4 xl:w-[60%]">
               <p className="si-rise flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-si-teal">
@@ -134,7 +135,8 @@ export function SiliconPage() {
       </section>
 
       <section id="ideas" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
-        <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0 opacity-60" />
+        <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0 opacity-30" />
+        <ShaderField variant="ideas" />
         <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
@@ -216,12 +218,11 @@ export function SiliconPage() {
       </section>
 
       <section id="contact" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
-        <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
+        <ShaderField variant="close" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-[radial-gradient(ellipse_at_bottom,rgba(0,190,117,0.2),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,17,13,0.2),rgba(5,17,13,0.55))]"
         />
-        <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
         <PauseScope>
           <Shell className="relative py-16 md:py-24 lg:py-32">
             <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-16">
