@@ -24,6 +24,11 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
       "A neural network and a custom chip designed together, so a device can run its AI on board with less power and weight than a general-purpose module.",
   },
   {
+    term: "Efficiency",
+    detail:
+      "10–1,000× the energy efficiency of a general-purpose processor running the same model, depending on the workload.",
+  },
+  {
     term: "How a project runs",
     detail: "A Phase 1 study and demo, a prototype on your hardware, then a custom chip made at a commercial foundry.",
   },
@@ -48,7 +53,7 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
 const DIFFERENT = [
   {
     title: "The network and the chip are designed together",
-    body: "Most of the efficiency comes from cutting the neural network down to what the job needs, then building the chip to run exactly that network. A general-purpose module has to run any customer's model, so it can't be shaped to yours.",
+    body: "Most of the efficiency comes from cutting the neural network down to what the job needs, then building the chip to run exactly that network. A general-purpose module has to run any customer's model, so it can't be shaped to yours. That is how a custom chip reaches 10 to 1,000 times the efficiency of a general-purpose processor.",
   },
   {
     title: "The AI runs where the sensors are",
@@ -112,10 +117,12 @@ export default function AboutPage() {
         Aercrist is a custom AI chip company.
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-si-muted">
-        We design the neural network and the chip together, so a device can run its AI next to its
-        sensors, on a small battery and without the cloud. Our first markets are drones and other
-        aircraft, and acoustic gas-leak detection. Aercrist grew out of Neurabuild, the company Ben
-        Blaine founded in 2022 to turn research into products.
+        We design the neural network and the chip together, so a model runs 10 to 1,000 times more
+        efficiently than on a general-purpose processor, depending on the workload. That lets a device
+        run its AI next to its sensors, on a small battery and without the cloud, or replace a GPU in a
+        product built by the thousand. Our first markets are drones and other aircraft, and acoustic
+        gas-leak detection. Aercrist grew out of Neurabuild, the company Ben Blaine founded in 2022 to
+        turn research into products.
       </p>
 
       <section className="mt-16">
@@ -282,6 +289,14 @@ export default function AboutPage() {
             <div key={item.id}>
               <h3 className="text-lg font-medium text-si-fg">{item.q}</h3>
               <p className="mt-2 leading-relaxed text-si-muted">{item.a}</p>
+              {item.source ? (
+                <p className="mt-2 text-sm text-si-muted">
+                  Source:{" "}
+                  <a href={item.source.href} className={linkClass} target="_blank" rel="noopener noreferrer">
+                    {item.source.label}
+                  </a>
+                </p>
+              ) : null}
             </div>
           ))}
         </div>

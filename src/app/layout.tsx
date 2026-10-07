@@ -19,7 +19,7 @@ const ibmMono = IBM_Plex_Mono({
 
 const TITLE = "Aercrist";
 const DESCRIPTION =
-  "Custom AI chips for machines that can't carry a GPU. We design the neural network and the chip together, so AI runs on the device, on a small battery.";
+  "Custom AI chips, 10–1,000× more efficient than general-purpose processors. We design the neural network and the chip together, starting with drones.";
 const SITE_URL = "https://aercrist.com";
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
         url: "/aercrist-card.jpg",
         width: 1200,
         height: 630,
-        alt: "Aercrist: custom AI chips for machines that can't carry a GPU",
+        alt: "Aercrist: custom AI chips, 10–1,000× more efficient than general-purpose processors",
         type: "image/jpeg",
       },
     ],

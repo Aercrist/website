@@ -1,8 +1,17 @@
 import { BEN_EMAIL } from "@/lib/silicon/contact";
 
-export type FaqItem = { id: string; q: string; a: string };
+export type FaqItem = { id: string; q: string; a: string; source?: { label: string; href: string } };
 
 const ITEMS: FaqItem[] = [
+  {
+    id: "efficiency",
+    q: "What does 10 to 1,000 times more efficient mean?",
+    a: "It is energy per inference: the energy the chip uses to run your model once, at comparable accuracy, compared with running the same model on a general-purpose processor such as a CPU, a GPU or an edge AI module. Where a project lands in that range depends on the workload. The gain is smallest when your model already runs on an efficient accelerator, and largest when a general-purpose processor is running a small, always-on model next to its sensors. A gap this size between specialized and general-purpose chips is well documented: a Stanford study of video encoding measured a specialized chip at 500 times the energy efficiency of a general-purpose multicore processor, and found that moving data was the biggest source of waste. Our own measured results are in the technical briefing.",
+    source: {
+      label: "Hameed et al., ISCA 2010",
+      href: "https://mast.stanford.edu/pubs/understanding_sources_of_inefficiency_in_general_purpose_chips",
+    },
+  },
   {
     id: "why",
     q: "Why a custom chip instead of a Jetson, Hailo or Coral?",
@@ -48,5 +57,5 @@ function pick(ids: string[]) {
   });
 }
 
-export const HOME_FAQ = pick(["why", "updates", "cost", "where", "ip"]);
-export const ABOUT_FAQ = pick(["where", "ip", "build", "start"]);
+export const HOME_FAQ = pick(["efficiency", "why", "updates", "cost", "where", "ip"]);
+export const ABOUT_FAQ = pick(["efficiency", "where", "ip", "build", "start"]);

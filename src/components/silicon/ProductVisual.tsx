@@ -333,9 +333,9 @@ export function ProductVisual() {
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
             We design the sensing, the neural network and the chip together, then build them into a
-            module that fits your product. Designing them as one is where most of the savings come
-            from: the network is cut down to what the job needs, and the chip is built to run exactly
-            that network.
+            module that fits your product. That is where the 10 to 1,000 times comes from: the network
+            is cut down to what the job needs, and the chip is built to run exactly that network, rather
+            than every model a general-purpose processor has to support.
           </p>
         </Reveal>
 

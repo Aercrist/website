@@ -48,23 +48,23 @@ export function SiliconPage() {
                 className="si-rise mt-5 text-[clamp(2.6rem,5.2vw,4.5rem)] font-light leading-[1.02] tracking-[-0.03em] text-balance text-si-paper"
                 style={{ animationDelay: "0.08s" }}
               >
-                Custom AI chips for machines that can&apos;t carry a GPU.
+                Custom AI chips, <span className="whitespace-nowrap text-si-cta">10–1,000×</span> more
+                efficient than <span className="whitespace-nowrap">general-purpose</span> processors.
               </h1>
               <p
                 className="si-rise mt-8 max-w-[40rem] border-l-2 border-si-cta pl-4 text-[clamp(1.25rem,2.1vw,1.75rem)] font-normal leading-snug text-balance text-si-paper"
                 style={{ animationDelay: "0.18s" }}
               >
-                The AI runs on the device itself, next to the sensors, on a small battery and with no link
-                to the cloud.
+                Replace the GPU, CPU or AI module running your model with a chip designed around it.
               </p>
               <p
                 className="si-rise mt-5 max-w-[65ch] text-pretty text-lg leading-relaxed text-si-mist"
                 style={{ animationDelay: "0.26s" }}
               >
                 We design the neural network and the chip together, around your sensors and your model,
-                from a first demo on your data to a custom chip made at a commercial foundry. Our first
-                markets are drones and other aircraft, where every watt and gram counts, and acoustic
-                gas-leak detection.
+                and take it from a first demo on your data to a custom chip made at a commercial foundry.
+                Our first markets are drones and other aircraft, where every watt and gram counts, and
+                acoustic <span className="whitespace-nowrap">gas-leak</span> detection.
               </p>
               <div className="si-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "0.34s" }}>
                 <a
@@ -81,6 +81,13 @@ export function SiliconPage() {
                   <Arrow className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none" />
                 </a>
               </div>
+              <p className="si-rise mt-6 max-w-[60ch] text-xs leading-relaxed text-si-mist" style={{ animationDelay: "0.42s" }}>
+                Efficiency is energy per inference, compared with a general-purpose processor running the
+                same model.{" "}
+                <a href="#efficiency" className="text-si-teal underline-offset-4 hover:underline">
+                  How we measure it
+                </a>
+              </p>
             </div>
             <div className="relative z-0 mt-10 min-w-0 lg:absolute lg:inset-y-0 lg:right-[calc(50%-50vw+1.25rem-4.7vw)] lg:mt-0 lg:w-[51vw] lg:max-w-[72rem]">
               <DieVisual />
@@ -102,8 +109,9 @@ export function SiliconPage() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
-              A custom chip pays off wherever a device has to run AI on very little power, far from a
-              network. Swipe, or use the arrows or your keyboard, to see more.
+              A custom chip pays off wherever a model runs all the time on a tight power or cost budget:
+              on a battery, far from a network, or across thousands of units. Swipe, or use the arrows or
+              your keyboard, to see more.
             </p>
           </Reveal>
           <div className="mt-10 min-w-0">
@@ -205,8 +213,9 @@ export function SiliconPage() {
               </span>
               <h3 className="relative mt-4 text-xl font-medium text-si-paper">Technical briefing</h3>
               <p className="relative mt-3 text-pretty text-sm leading-relaxed text-si-mist">
-                Flight-test results, measured power and chip specifications, shared one-to-one under
-                NDA. We take your engineers through them and introduce the design team.
+                The measured results behind the 10–1,000×: flight tests, power draw and chip
+                specifications, shared one-to-one under NDA. We take your engineers through them and
+                introduce the design team.
               </p>
               <a
                 href={mailBen("Aercrist: technical briefing")}
@@ -257,13 +266,26 @@ export function SiliconPage() {
             <div className="mt-8 lg:col-span-7 lg:mt-2">
               <div className="max-w-[65ch] divide-y divide-si-line">
                 {HOME_FAQ.map((item) => (
-                  <div key={item.id} className="py-8 first:pt-0 last:pb-0">
+                  <div key={item.id} id={item.id} className="scroll-mt-28 py-8 first:pt-0 last:pb-0">
                     <h3 className="text-2xl font-light tracking-[-0.02em] text-balance text-si-fg">
                       {item.q}
                     </h3>
                     <p className="mt-4 text-pretty text-base leading-relaxed text-si-muted md:text-lg md:leading-8">
                       {item.a}
                     </p>
+                    {item.source ? (
+                      <p className="mt-3 text-sm text-si-muted">
+                        Source:{" "}
+                        <a
+                          href={item.source.href}
+                          className="text-si-accent underline-offset-4 hover:underline"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {item.source.label}
+                        </a>
+                      </p>
+                    ) : null}
                   </div>
                 ))}
               </div>
