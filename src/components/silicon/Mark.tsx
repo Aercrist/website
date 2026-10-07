@@ -144,7 +144,6 @@ export type MarkName = keyof typeof ICONS;
 export const USE_MARKS: Record<string, MarkName> = {
   "drone-isr": "eye",
   "drone-nav": "compass",
-  "drone-cuas": "radio",
   "drone-inspect": "heat",
   "drone-ag": "plant",
   medical: "pulse",

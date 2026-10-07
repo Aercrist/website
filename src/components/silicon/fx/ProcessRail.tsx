@@ -9,18 +9,18 @@ import { cn } from "@/lib/silicon/cn";
 const STEPS = [
   {
     n: "01",
-    title: "Define the job",
-    body: "You tell us what the machine is, what it has to decide, and which sensors it has. Together we write a short specification of what the chip must send back.",
+    title: "Study and demo",
+    body: "You share your sensors, sample data and current model, and tell us what the aircraft has to do on board. We optimize a network for that job, demonstrate it on your data, and write the chip specification: what it must run, within what power and weight.",
   },
   {
     n: "02",
-    title: "Prototype board",
-    body: "We put a working board on your real machine. It collects data and makes the decision on the device, within the power and weight you have. You keep the data, and we learn exactly what the chip must do.",
+    title: "Prototype on your aircraft",
+    body: "We fit a prototype board that runs the optimized network on your aircraft, so you can fly it in real conditions before any chip exists. We tune the network until it meets your operational requirements, and you keep the flight data.",
   },
   {
     n: "03",
-    title: "Your custom chip",
-    body: "We design the chip to the specification and have it made. You own the chip.",
+    title: "Custom chip",
+    body: "Once the prototype has proven the design and you are ready to build in volume, we tape out the custom chip: the same pipeline in silicon, made at a commercial foundry and reprogrammable when your models change.",
   },
 ];
 

@@ -109,8 +109,8 @@ function ModuleCard() {
       <Ticks />
       <Mark name="die" className="pointer-events-none absolute top-2.5 right-2.5 z-10 size-4 text-si-teal" />
       <span className="si-spot" aria-hidden />
-      <p className="relative z-10 text-lg font-medium text-si-paper">One module or device</p>
-      <p className="relative z-10 mt-1 text-sm text-si-mist">Does one job on your machine</p>
+      <p className="relative z-10 text-lg font-medium text-si-paper">Onboard AI module</p>
+      <p className="relative z-10 mt-1 text-sm text-si-mist">Runs on the aircraft, next to the sensors</p>
     </div>
   );
 }
@@ -120,7 +120,7 @@ function OutputCard() {
     <div className="si-spotlight relative flex w-full items-center gap-3 border border-si-hair bg-si-night-3/85 p-4" onPointerMove={spotMove}>
       <span className="si-spot" aria-hidden />
       <Mark name="packet" className="relative z-10 size-5 shrink-0 text-si-teal" />
-      <span className="relative z-10 text-sm font-medium text-si-paper">A decision or an alert</span>
+      <span className="relative z-10 text-sm font-medium text-si-paper">Detections, alerts and flight commands</span>
     </div>
   );
 }
@@ -299,7 +299,7 @@ function Diagram() {
             <SensorsCard />
           </div>
           <div ref={algorithmsRef} className="min-h-0">
-            <LabelCard label="Algorithms" icon={<NetworkIcon />} />
+            <LabelCard label="Neural network" icon={<NetworkIcon />} />
           </div>
           <div ref={chipRef} className="min-h-0">
             <LabelCard label="Custom chip" icon={<Mark name="die" className="size-5" />} />
@@ -328,11 +328,14 @@ export function ProductVisual() {
           </Eyebrow>
         </Reveal>
         <Reveal delay={0.06}>
-          <h2 className={h2Class}>Sensors, algorithms and a chip, built as one.</h2>
+          <h2 className={h2Class}>Sensors, neural network and chip, designed as one.</h2>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
-            We develop the sensing, the algorithms and the chip together, and bring them into a module or device that does one job on your machine.
+            We design the sensing, the neural network and the chip together, then build them into a
+            module that fits your aircraft. Designing them as one is where most of the savings come
+            from: the network is cut down to what the job needs, and the chip is built to run exactly
+            that network.
           </p>
         </Reveal>
 
@@ -345,7 +348,9 @@ export function ProductVisual() {
             </div>
           </PauseScope>
           <figcaption className="sr-only">
-            Diagram: sensors such as microphones, thermal sensors and LiDAR, together with algorithms and a custom chip, are brought into one module or device that does one job and outputs a decision or an alert.
+            Diagram: sensors such as microphones, thermal cameras and LiDAR, a neural network and a
+            custom chip are designed together into one onboard AI module, which outputs detections,
+            alerts and flight commands.
           </figcaption>
         </figure>
       </Shell>

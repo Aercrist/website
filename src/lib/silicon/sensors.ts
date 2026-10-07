@@ -58,7 +58,7 @@ export const SENSORS: Sensor[] = [
     modality: "Light",
     iface: "Analog / I2C",
     fit: "Native",
-    blurb: "Measures ambient light. Useful for day and night behaviour and solar-powered flight.",
+    blurb: "Measures ambient light. Useful for day and night behavior and solar-powered flight.",
   },
   {
     id: "quad-pd",
@@ -90,7 +90,7 @@ export const SENSORS: Sensor[] = [
     modality: "Acoustic",
     iface: "I2S / PDM",
     fit: "Native",
-    blurb: "One microphone. Good for recognising sounds. It cannot tell you which way they came from.",
+    blurb: "One microphone. Good for recognizing sounds. It cannot tell you which way they came from.",
   },
   {
     id: "mic-array",
@@ -106,7 +106,7 @@ export const SENSORS: Sensor[] = [
     modality: "Acoustic",
     iface: "I2S / TDM",
     fit: "Native",
-    blurb: "A large microphone array for long watches. Sound can wake the rest of the board.",
+    blurb: "A larger array for finer direction-finding. Sound can wake the rest of the board.",
   },
   {
     id: "hydrophone",
@@ -314,7 +314,7 @@ export const SENSORS: Sensor[] = [
     modality: "Acoustic",
     iface: "Ethernet / channels",
     fit: "Needs front-end",
-    blurb: "Channels from a fibre listening system. The chip reads those channels.",
+    blurb: "Channels from a fiber-optic listening system. The chip reads those channels.",
   },
   {
     id: "gnss-pvt",
@@ -332,7 +332,7 @@ export const RANK_HINTS: Record<SensorRank | "all", string> = {
   core: "These sensors connect directly to the chip.",
   possible: "These sensors need extra electronics in front of the chip.",
   rare: "The chip takes a short summary from these sensors, not the full raw data.",
-  all: "This is every sensor in the catalogue.",
+  all: "This is every sensor we design for.",
 };
 
 export function rankOf(id: string): SensorRank {

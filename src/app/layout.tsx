@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { MotionRoot } from "@/components/silicon/fx/MotionRoot";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
@@ -18,7 +19,7 @@ const ibmMono = IBM_Plex_Mono({
 
 const TITLE = "Aercrist";
 const DESCRIPTION =
-  "We custom-develop AI chips that run at the edge, offline and at ultra-low power.";
+  "Custom AI chips that let drones see, hear and navigate for themselves: longer flights, more payload, and no dependence on a link back to base.";
 const SITE_URL = "https://aercrist.com";
 
 export const metadata: Metadata = {
@@ -37,10 +38,10 @@ export const metadata: Metadata = {
     url: SITE_URL,
     images: [
       {
-        url: "/aercrist-og.jpg",
+        url: "/aercrist-card.jpg",
         width: 1200,
         height: 630,
-        alt: "Aercrist",
+        alt: "Aercrist: custom AI chips that let drones see, hear and navigate for themselves",
         type: "image/jpeg",
       },
     ],
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/aercrist-og.jpg"],
+    images: ["/aercrist-card.jpg"],
   },
   icons: {
     icon: "/favicon.png",
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MotionRoot>
           <SiteHeader />
           {children}
+          <SiteFooter />
         </MotionRoot>
       </body>
     </html>

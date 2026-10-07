@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { IDEAS } from "@/lib/silicon/ideas";
+import type { Idea } from "@/lib/silicon/ideas";
 import { cn } from "@/lib/silicon/cn";
 
 function prefersReducedMotion() {
@@ -13,14 +14,14 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
-export function UseCaseCarousel() {
+export function UseCaseCarousel({ items, label }: { items: Idea[]; label: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const indexRef = useRef(0);
   const frame = useRef(0);
   const [current, setCurrent] = useState(1);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
-  const total = IDEAS.length;
+  const total = items.length;
 
   const update = useCallback(() => {
     const track = trackRef.current;
@@ -100,7 +101,7 @@ export function UseCaseCarousel() {
     "inline-flex size-11 items-center justify-center border border-si-hair text-si-paper transition-colors duration-200 hover:bg-si-cta hover:text-si-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-si-paper";
 
   return (
-    <section aria-roledescription="carousel" aria-label="Use-case ideas" className="min-w-0">
+    <section aria-roledescription="carousel" aria-label={label} className="min-w-0">
       <div className="mb-4 flex items-center justify-between gap-4">
         <p aria-live="polite" className="font-mono text-xs tracking-[0.14em] text-si-mist tabular-nums">
           {pad(current)} / {pad(total)}
@@ -109,7 +110,7 @@ export function UseCaseCarousel() {
           <button
             type="button"
             className={buttonClass}
-            aria-label="Previous idea"
+            aria-label="Previous example"
             disabled={atStart}
             onClick={() => scrollToIndex(indexRef.current - 1)}
           >
@@ -120,7 +121,7 @@ export function UseCaseCarousel() {
           <button
             type="button"
             className={buttonClass}
-            aria-label="Next idea"
+            aria-label="Next example"
             disabled={atEnd}
             onClick={() => scrollToIndex(indexRef.current + 1)}
           >
@@ -131,7 +132,7 @@ export function UseCaseCarousel() {
         </div>
       </div>
       <div className="mb-4 flex gap-1" aria-hidden>
-        {IDEAS.map((idea, i) => (
+        {items.map((idea, i) => (
           <span key={idea.id} className={cn("h-px flex-1", i < current ? "bg-si-cta" : "bg-white/20")} />
         ))}
       </div>
@@ -145,7 +146,7 @@ export function UseCaseCarousel() {
           !atEnd && "si-edge-fade",
         )}
       >
-        {IDEAS.map((idea, i) => (
+        {items.map((idea, i) => (
           <article
             key={idea.id}
             data-slide
@@ -167,6 +168,15 @@ export function UseCaseCarousel() {
               <p className="font-mono text-[11px] tracking-[0.16em] text-si-teal">{pad(i + 1)}</p>
               <h3 className="mt-2 font-medium text-si-paper">{idea.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-si-mist">{idea.body}</p>
+              {idea.link ? (
+                <Link
+                  href={idea.link.href}
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-si-teal underline-offset-4 hover:underline"
+                >
+                  {idea.link.label}
+                  <span aria-hidden>→</span>
+                </Link>
+              ) : null}
             </div>
           </article>
         ))}

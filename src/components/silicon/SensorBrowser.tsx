@@ -51,7 +51,7 @@ function FitTag({ fit }: { fit: SensorFit }) {
   );
 }
 
-export function SensorBrowser() {
+export function SensorBrowser({ index }: { index?: string }) {
   const [rank, setRank] = useState<SensorRank | "all">("core");
   const [query, setQuery] = useState("");
   const [mods, setMods] = useState<string[]>([]);
@@ -77,7 +77,7 @@ export function SensorBrowser() {
       <section id="sensors" className="relative scroll-mt-24 bg-si-bg text-si-fg">
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
-            <Eyebrow index="04">Sensors</Eyebrow>
+            <Eyebrow index={index}>Sensors</Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
             <h2 className={h2Class}>What we can connect to the chip</h2>

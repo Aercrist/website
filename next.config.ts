@@ -3,10 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async headers() {
     return [
-      {
-        source: "/aercrist-og.jpg",
+      ...["/aercrist-card.jpg", "/aercrist-leak-card.jpg"].map((source) => ({
+        source,
         headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
-      },
+      })),
     ];
   },
 };

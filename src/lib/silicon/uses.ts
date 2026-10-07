@@ -16,11 +16,6 @@ export const USE_CASES: UseCase[] = [
     title: "Micro-drones that fly without GPS",
   },
   {
-    id: "drone-cuas",
-    sensing: "Microphone arrays, radio receivers",
-    title: "Counter-drone watch",
-  },
-  {
     id: "drone-inspect",
     sensing: "Thermal, LiDAR, vibration",
     title: "Inspection drones",
