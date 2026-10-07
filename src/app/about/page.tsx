@@ -7,25 +7,25 @@ import { ABOUT_FAQ } from "@/lib/silicon/faq";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist designs custom AI chips for drones and other aircraft. It grew out of Neurabuild, which Ben Blaine founded in 2022 to turn research into products.",
+    "Aercrist is a custom AI chip company. It designs the neural network and the chip together, starting with drones and acoustic gas-leak detection. It grew out of Neurabuild, which Ben Blaine founded in 2022.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
 const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Company name", detail: "Aercrist" },
   { term: "Type", detail: "Custom AI chip design" },
-  { term: "Focus", detail: "AI chips for drones and other aircraft; acoustic gas-leak detection" },
+  { term: "First markets", detail: "Drones and other aircraft; acoustic gas-leak detection" },
   { term: "Founded", detail: "2026, out of Ben Blaine's work at Neurabuild" },
   { term: "Founder", detail: "Ben Blaine", href: "https://x.com/benblainex" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
   {
     term: "Core offering",
     detail:
-      "A neural network and a custom chip designed together, so an aircraft can run its AI on board with less power and weight than a general-purpose module.",
+      "A neural network and a custom chip designed together, so a device can run its AI on board with less power and weight than a general-purpose module.",
   },
   {
     term: "How a project runs",
-    detail: "A Phase 1 study and demo, a prototype on your aircraft, then a custom chip made at a commercial foundry.",
+    detail: "A Phase 1 study and demo, a prototype on your hardware, then a custom chip made at a commercial foundry.",
   },
   {
     term: "Pricing",
@@ -52,11 +52,11 @@ const DIFFERENT = [
   },
   {
     title: "The AI runs where the sensors are",
-    body: "Processing on board means the aircraft doesn't depend on a radio link, which costs power, drops out under jamming, and can give away its position. It sends home what it found rather than the raw sensor stream.",
+    body: "Processing on the device means it doesn't depend on a network connection, which costs power, drops out, and on a drone can give away its position. It sends home what it found rather than the raw sensor stream.",
   },
   {
-    title: "You fly a prototype before any chip is made",
-    body: "The prototype phase runs the optimized network on your aircraft in real conditions, so the chip's specification is settled on the hardware you fly.",
+    title: "You test a prototype before any chip is made",
+    body: "The prototype phase runs the optimized network on your hardware in real conditions, so the chip's specification is settled on the product you ship.",
   },
   {
     title: "The chip stays reprogrammable",
@@ -65,10 +65,10 @@ const DIFFERENT = [
 ];
 
 const WHO = [
-  "Drone and airframe makers that need detection, navigation or sensing on board, within tight power and weight limits.",
+  "Hardware companies whose products need AI on a small battery: drones, sensors, wearables, robots and spacecraft.",
   "Pipeline, midstream, LNG and upstream operators who want drones that find and locate gas leaks in flight.",
   "Defense programs whose platforms can't depend on a radio link back to base.",
-  "Investors in drone and sensor companies looking for a hardware advantage that can't be bought off the shelf.",
+  "Investors in hardware companies looking for an advantage that can't be bought off the shelf.",
 ];
 
 const linkClass = "text-si-accent hover:underline";
@@ -90,7 +90,7 @@ export default function AboutPage() {
         },
         email: INFO_EMAIL,
         description:
-          "Aercrist designs custom AI chips for drones and other aircraft, and acoustic gas-leak detection. It grew out of Ben Blaine's work at Neurabuild.",
+          "Aercrist is a custom AI chip company. It designs the neural network and the chip together, starting with drones and acoustic gas-leak detection. It grew out of Ben Blaine's work at Neurabuild.",
       },
       {
         "@type": "FAQPage",
@@ -109,24 +109,24 @@ export default function AboutPage() {
 
       <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-si-accent">About</p>
       <h1 className="mt-4 text-4xl font-light tracking-[-0.03em] text-balance text-si-fg md:text-5xl">
-        Aercrist designs custom AI chips for drones and other aircraft.
+        Aercrist is a custom AI chip company.
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-si-muted">
-        We design the neural network and the chip together, so an aircraft can run its AI on board
-        with less power and weight than a general-purpose module, and without a link back to base.
-        Aercrist grew out of Neurabuild, the company Ben Blaine founded in 2022 to turn research into
-        products.
+        We design the neural network and the chip together, so a device can run its AI next to its
+        sensors, on a small battery and without the cloud. Our first markets are drones and other
+        aircraft, and acoustic gas-leak detection. Aercrist grew out of Neurabuild, the company Ben
+        Blaine founded in 2022 to turn research into products.
       </p>
 
       <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Where we work</h2>
+        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Markets</h2>
         <div className="mt-8 space-y-8">
           <div>
             <h3 className="text-lg font-medium text-si-fg">Drones and other aircraft</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              Our main market. Drone and airframe makers use the chip to run detection, navigation and
-              sensor processing on board, so the aircraft flies longer, carries more, and keeps working
-              when the link drops.
+              Our first market, because every watt and gram the AI saves goes back into flight time and
+              payload. Drone and airframe makers use the chip to run detection, navigation and sensor
+              processing on board, so the aircraft keeps working when the link drops.
             </p>
           </div>
           <div>
@@ -143,8 +143,8 @@ export default function AboutPage() {
           <div>
             <h3 className="text-lg font-medium text-si-fg">Other applications</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              The same approach fits field sensors, buildings, wearables, industrial monitoring and
-              space.{" "}
+              The same chips fit anything that has to run AI on very little power, far from a network:
+              field sensors, wearables and health devices, industrial monitoring, robotics and space.{" "}
               <Link href="/applications" className={linkClass}>
                 See all applications
               </Link>

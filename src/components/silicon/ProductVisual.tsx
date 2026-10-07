@@ -110,7 +110,7 @@ function ModuleCard() {
       <Mark name="die" className="pointer-events-none absolute top-2.5 right-2.5 z-10 size-4 text-si-teal" />
       <span className="si-spot" aria-hidden />
       <p className="relative z-10 text-lg font-medium text-si-paper">Onboard AI module</p>
-      <p className="relative z-10 mt-1 text-sm text-si-mist">Runs on the aircraft, next to the sensors</p>
+      <p className="relative z-10 mt-1 text-sm text-si-mist">Runs on the device, next to the sensors</p>
     </div>
   );
 }
@@ -120,7 +120,7 @@ function OutputCard() {
     <div className="si-spotlight relative flex w-full items-center gap-3 border border-si-hair bg-si-night-3/85 p-4" onPointerMove={spotMove}>
       <span className="si-spot" aria-hidden />
       <Mark name="packet" className="relative z-10 size-5 shrink-0 text-si-teal" />
-      <span className="relative z-10 text-sm font-medium text-si-paper">Detections, alerts and flight commands</span>
+      <span className="relative z-10 text-sm font-medium text-si-paper">Detections, alerts and actions</span>
     </div>
   );
 }
@@ -333,7 +333,7 @@ export function ProductVisual() {
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
             We design the sensing, the neural network and the chip together, then build them into a
-            module that fits your aircraft. Designing them as one is where most of the savings come
+            module that fits your product. Designing them as one is where most of the savings come
             from: the network is cut down to what the job needs, and the chip is built to run exactly
             that network.
           </p>
@@ -350,7 +350,7 @@ export function ProductVisual() {
           <figcaption className="sr-only">
             Diagram: sensors such as microphones, thermal cameras and LiDAR, a neural network and a
             custom chip are designed together into one onboard AI module, which outputs detections,
-            alerts and flight commands.
+            alerts and actions.
           </figcaption>
         </figure>
       </Shell>

@@ -16,8 +16,8 @@ export function SiteHeader() {
         />
       </Link>
       <nav className="flex items-center gap-3 text-[13px] sm:gap-5 sm:text-sm">
-        <Link href="/leak-detection" className="text-si-mist hover:text-si-paper">
-          Leak detection
+        <Link href="/applications" className="text-si-mist hover:text-si-paper">
+          Applications
         </Link>
         <Link href="/about" className="text-si-mist hover:text-si-paper">
           About

@@ -10,12 +10,12 @@ const STEPS = [
   {
     n: "01",
     title: "Study and demo",
-    body: "You share your sensors, sample data and current model, and tell us what the aircraft has to do on board. We optimize a network for that job, demonstrate it on your data, and write the chip specification: what it must run, within what power and weight.",
+    body: "You share your sensors, sample data and current model, and tell us what the device has to do. We optimize a network for that job, demonstrate it on your data, and write the chip specification: what it must run, within what power, size and weight.",
   },
   {
     n: "02",
-    title: "Prototype on your aircraft",
-    body: "We fit a prototype board that runs the optimized network on your aircraft, so you can fly it in real conditions before any chip exists. We tune the network until it meets your operational requirements, and you keep the flight data.",
+    title: "Prototype on your hardware",
+    body: "We fit a prototype board that runs the optimized network on your hardware, so you can test it in the field, or fly it, before any chip exists. We tune the network until it meets your operational requirements, and you keep the data.",
   },
   {
     n: "03",

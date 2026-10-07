@@ -118,3 +118,25 @@ export const OTHER_IDEAS: Idea[] = [
     body: "A satellite can check its own health and sort its data on board, then send down only what matters over a limited link.",
   },
 ];
+
+const ALL_IDEAS = [...DRONE_IDEAS, ...OTHER_IDEAS];
+
+function pickIdeas(ids: string[]) {
+  return ids.map((id) => {
+    const idea = ALL_IDEAS.find((entry) => entry.id === id);
+    if (!idea) throw new Error(`Unknown idea: ${id}`);
+    return idea;
+  });
+}
+
+// Mixed on purpose: drones sit among the other applications, not ahead of them.
+export const HOME_IDEAS = pickIdeas([
+  "long-range",
+  "wearables",
+  "industrial",
+  "no-gps",
+  "health",
+  "field",
+  "robots",
+  "space",
+]);

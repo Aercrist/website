@@ -22,7 +22,7 @@ export function SiteFooter() {
             className="h-8 w-auto"
           />
           <p className="mt-3 max-w-[36ch] text-sm leading-relaxed">
-            Custom AI chips for drones and other aircraft, and acoustic gas-leak detection.
+            Custom AI chips that run where the sensors are.
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-1 text-sm sm:flex sm:gap-6">

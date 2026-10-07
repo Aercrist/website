@@ -11,7 +11,7 @@ import { Reveal } from "@/components/silicon/fx/Reveal";
 import { Eyebrow, Shell, Ticks, h2Class } from "@/components/silicon/fx/chrome";
 import { BEN_EMAIL, mailBen } from "@/lib/silicon/contact";
 import { HOME_FAQ } from "@/lib/silicon/faq";
-import { DRONE_IDEAS } from "@/lib/silicon/ideas";
+import { HOME_IDEAS } from "@/lib/silicon/ideas";
 
 function Arrow({ className = "size-4" }: { className?: string }) {
   return (
@@ -48,28 +48,30 @@ export function SiliconPage() {
                 className="si-rise mt-5 text-[clamp(2.6rem,5.2vw,4.5rem)] font-light leading-[1.02] tracking-[-0.03em] text-balance text-si-paper"
                 style={{ animationDelay: "0.08s" }}
               >
-                Custom AI chips that let drones see, hear and navigate for themselves.
+                Custom AI chips for machines that can&apos;t carry a GPU.
               </h1>
               <p
                 className="si-rise mt-8 max-w-[40rem] border-l-2 border-si-cta pl-4 text-[clamp(1.25rem,2.1vw,1.75rem)] font-normal leading-snug text-balance text-si-paper"
                 style={{ animationDelay: "0.18s" }}
               >
-                Longer flights, more payload, and no dependence on a link back to base.
+                The AI runs on the device itself, next to the sensors, on a small battery and with no link
+                to the cloud.
               </p>
               <p
                 className="si-rise mt-5 max-w-[65ch] text-pretty text-lg leading-relaxed text-si-mist"
                 style={{ animationDelay: "0.26s" }}
               >
-                A general-purpose AI module carries hardware and power your mission never uses. We build
-                the chip around your sensors and your model instead, so the AI runs on the drone itself,
-                from a first demo on your data to a custom chip made at a commercial foundry.
+                We design the neural network and the chip together, around your sensors and your model,
+                from a first demo on your data to a custom chip made at a commercial foundry. Our first
+                markets are drones and other aircraft, where every watt and gram counts, and acoustic
+                gas-leak detection.
               </p>
               <div className="si-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "0.34s" }}>
                 <a
-                  href={mailBen("Aercrist: drone project")}
+                  href={mailBen("Aercrist: chip project")}
                   className="si-border-beam si-cta-glow inline-flex min-h-11 items-center bg-si-cta px-5 py-2.5 text-sm font-semibold text-si-ink"
                 >
-                  Talk to Ben about your drone
+                  Talk to Ben about a chip
                 </a>
                 <a
                   href="#product"
@@ -89,47 +91,56 @@ export function SiliconPage() {
 
       <ProductVisual />
 
-      <section id="markets" className="relative scroll-mt-24 bg-si-bg text-si-fg">
+      <section id="fits" className="relative scroll-mt-24 bg-si-bg text-si-fg">
         <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
-            <Eyebrow index="02">Markets</Eyebrow>
+            <Eyebrow index="02">Where it fits</Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className={h2Class}>Where we focus first.</h2>
+            <h2 className={h2Class}>What changes when the AI runs on the device.</h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
-              A custom chip pays off where size, weight and power are tightest, so we start with
-              aircraft. Today that means two markets.
+              A custom chip pays off wherever a device has to run AI on very little power, far from a
+              network. Swipe, or use the arrows or your keyboard, to see more.
             </p>
           </Reveal>
-          <Markets />
+          <div className="mt-10 min-w-0">
+            <UseCaseCarousel items={HOME_IDEAS} label="Where a custom chip fits" tone="light" />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <p className="text-xs text-si-muted">Images are illustrations.</p>
+            <Link
+              href="/applications"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-si-accent underline-offset-4 hover:underline"
+            >
+              See all applications
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
         </Shell>
       </section>
 
-      <section id="drones" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
+      <section id="markets" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
         <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0 opacity-60" />
         <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
             <Eyebrow index="03" tone="dark">
-              On board
+              First markets
             </Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className={h2Class}>What a drone can do when the AI flies with it.</h2>
+            <h2 className={h2Class}>Where we&apos;re starting.</h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
-              Five jobs that move from the ground station to the aircraft. Swipe, or use the arrows or
-              your keyboard, to see them all.
+              A custom chip pays off most where size, weight and power are tightest, which is why our
+              first two markets are on aircraft.
             </p>
           </Reveal>
-          <div className="mt-10 min-w-0">
-            <UseCaseCarousel items={DRONE_IDEAS} label="What a drone can do on board" />
-          </div>
-          <p className="mt-4 text-xs text-si-mist">Images are illustrations.</p>
+          <Markets />
         </Shell>
       </section>
 
@@ -218,7 +229,7 @@ export function SiliconPage() {
             </Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className={h2Class}>Flown before it is fabricated.</h2>
+            <h2 className={h2Class}>Field-tested before it is fabricated.</h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
@@ -275,9 +286,9 @@ export function SiliconPage() {
                 <Eyebrow index="07" tone="dark">
                   Contact
                 </Eyebrow>
-                <h2 className={h2Class}>Tell us about your aircraft.</h2>
+                <h2 className={h2Class}>Tell us what you&apos;re building.</h2>
                 <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist md:text-lg">
-                  Say what it is, which sensors it carries, and what you want it to do on board. If you
+                  Say what it is, which sensors it carries, and what it needs to do on the device. If you
                   run pipelines or gas plants and want to talk about leak detection, or you invest in
                   hardware companies, Ben would like to hear from you too.
                 </p>
