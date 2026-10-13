@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { BalanceChip } from "@/components/silicon/fx/BalanceChip";
 import { Ticks } from "@/components/silicon/fx/chrome";
 import { PauseScope } from "@/components/silicon/fx/PauseScope";
 
@@ -181,21 +182,35 @@ export function DesignSpace() {
       <figure className="relative border border-si-line bg-white p-4 sm:p-6 md:p-8">
         <Ticks className="text-si-accent/70" />
 
-        <dl className="relative z-10 grid grid-cols-3 border border-si-line bg-si-bg/60">
-          {READOUTS.map(({ key, label }) => (
-            <div key={key} className="min-w-0 border-r border-si-line px-3 py-3 last:border-r-0 sm:px-4">
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-si-muted">{label}</dt>
-              <dd className="mt-1">
-                <span className="block text-2xl font-light tracking-[-0.02em] tabular-nums text-si-fg sm:text-3xl">
-                  {shown[key]}%
-                </span>
-                <span aria-hidden className="mt-2.5 block h-0.5 bg-si-line">
-                  <span className="block h-full bg-si-cta" style={{ width: `${shown[key]}%` }} />
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="relative z-10 grid sm:grid-cols-2 sm:gap-x-5 md:gap-x-6">
+          <BalanceChip
+            power={mix.power}
+            speed={mix.speed}
+            capacity={mix.capacity}
+            className="sm:col-start-1 sm:row-start-1"
+          />
+          <p aria-hidden className="mt-2 text-xs text-si-muted sm:col-start-1 sm:row-start-2">
+            Illustrative. Not a real chip layout.
+          </p>
+          <dl className="mt-5 grid grid-cols-3 border border-si-line bg-si-bg/60 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:grid-cols-1 sm:grid-rows-3">
+            {READOUTS.map(({ key, label }) => (
+              <div
+                key={key}
+                className="min-w-0 border-r border-si-line px-3 py-3 last:border-r-0 sm:flex sm:flex-col sm:justify-center sm:border-r-0 sm:border-b sm:px-5 sm:py-2 sm:last:border-b-0"
+              >
+                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-si-muted sm:leading-none">{label}</dt>
+                <dd className="mt-1 sm:mt-1.5">
+                  <span className="block text-2xl font-light tracking-[-0.02em] tabular-nums text-si-fg sm:text-3xl sm:leading-none">
+                    {shown[key]}%
+                  </span>
+                  <span aria-hidden className="mt-2.5 block h-0.5 bg-si-line sm:mt-2">
+                    <span className="block h-full bg-si-cta" style={{ width: `${shown[key]}%` }} />
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
         <div className="relative z-10 mx-auto mt-16 mb-14 w-full max-w-[34rem] px-1">
           <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
