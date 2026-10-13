@@ -8,4 +8,4 @@ The public site is this app. The domain is expected to be [aercrist.com](https:/
 
 ## Register interest form
 
-The form posts to a Google Form. Replace the placeholders in `src/lib/interest-config.ts` with the live form's `formResponse` URL and entry IDs. Until then, the form shows its thank-you message without sending anything.
+The form posts to a Google Form. Its `formResponse` URL, entry IDs and choice values are in `src/lib/interest-config.ts`, and they must match the live form exactly. The form posts with `no-cors`, so Google's reply can't be read and a mismatch fails without an error.
