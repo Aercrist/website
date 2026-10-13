@@ -6,46 +6,34 @@ import { Reveal } from "@/components/silicon/fx/Reveal";
 import { INTEREST_FORM, isInterestFormConfigured } from "@/lib/interest-config";
 import { cn } from "@/lib/silicon/cn";
 
-const NEED = [
-  "Spot people or vehicles",
-  "Detect a leak or fault",
-  "Follow an object of interest",
-  "Understand speech or sound",
-  "Something else",
-] as const;
-
-const WHERE = [
-  "A drone or aircraft",
-  "A ground vehicle or robot",
-  "A camera or sensor box",
-  "Something else",
-] as const;
-
-const HOLDING_BACK = [
-  "It uses too much power",
-  "It is too heavy or hot",
-  "It is too slow",
-  "It costs too much",
-] as const;
-
 const MODEL_TYPE = [
+  "Large language model",
+  "Other transformer",
   "State space model",
-  "Transformer",
-  "Vision network",
   "Not sure",
 ] as const;
 
-const POWER_BUDGET = ["Under 100 mW", "Under 1 W", "Under 5 W", "Not sure"] as const;
+const WANT = [
+  "Design service",
+  "Design licence to protect our model",
+  "Chips for deployment",
+] as const;
 
-const UNITS = [
+const PRIORITY = ["Power", "Speed", "Context capacity"] as const;
+
+const WHERE = ["Data centre", "On device", "At the edge"] as const;
+
+const MODEL_SIZE = ["Under 1B", "1B–10B", "10B–100B", "Over 100B", "Not sure"] as const;
+
+const VOLUME = [
   "Under 1,000",
   "1,000–10,000",
   "10,000–100,000",
-  "100,000+",
+  "Over 100,000",
   "Not sure",
 ] as const;
 
-const WHEN = ["This quarter", "This year", "Exploring"] as const;
+const WHEN = ["This quarter", "This year", "Next year", "Exploring"] as const;
 
 const WHO_DECIDES = ["Me", "My team", "Needs approval"] as const;
 
@@ -124,20 +112,17 @@ function Check({
 export function InterestSection() {
   const thanksRef = useRef<HTMLParagraphElement>(null);
   const sourceRef = useRef<HTMLInputElement>(null);
-  const [need, setNeed] = useState("");
+  const [modelType, setModelType] = useState("");
+  const [want, setWant] = useState("");
+  const [priority, setPriority] = useState("");
   const [where, setWhere] = useState("");
-  const [battery, setBattery] = useState(false);
-  const [holdingBack, setHoldingBack] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [runToday, setRunToday] = useState("");
-  const [modelType, setModelType] = useState("");
-  const [powerBudget, setPowerBudget] = useState("");
-  const [units, setUnits] = useState("");
+  const [modelSize, setModelSize] = useState("");
+  const [hardware, setHardware] = useState("");
+  const [volume, setVolume] = useState("");
   const [when, setWhen] = useState("");
   const [whoDecides, setWhoDecides] = useState("");
-  const [ifUnsolved, setIfUnsolved] = useState("");
-  const [tried, setTried] = useState("");
   const [call, setCall] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "thanks">("idle");
 
@@ -156,20 +141,17 @@ export function InterestSection() {
       if (trimmed) body.set(id, trimmed);
     };
 
-    put(INTEREST_FORM.ENTRY_NEED, need);
+    put(INTEREST_FORM.ENTRY_MODEL_TYPE, modelType);
+    put(INTEREST_FORM.ENTRY_WANT, want);
+    put(INTEREST_FORM.ENTRY_PRIORITY, priority);
     put(INTEREST_FORM.ENTRY_WHERE, where);
-    if (battery) body.set(INTEREST_FORM.ENTRY_BATTERY, "Battery powered");
-    put(INTEREST_FORM.ENTRY_HOLDING_BACK, holdingBack);
     put(INTEREST_FORM.ENTRY_EMAIL, email);
     put(INTEREST_FORM.ENTRY_COMPANY, company);
-    put(INTEREST_FORM.ENTRY_RUN_TODAY, runToday);
-    put(INTEREST_FORM.ENTRY_MODEL_TYPE, modelType);
-    put(INTEREST_FORM.ENTRY_POWER_BUDGET, powerBudget);
-    put(INTEREST_FORM.ENTRY_UNITS, units);
+    put(INTEREST_FORM.ENTRY_MODEL_SIZE, modelSize);
+    put(INTEREST_FORM.ENTRY_HARDWARE, hardware);
+    put(INTEREST_FORM.ENTRY_VOLUME, volume);
     put(INTEREST_FORM.ENTRY_WHEN, when);
     put(INTEREST_FORM.ENTRY_WHO_DECIDES, whoDecides);
-    put(INTEREST_FORM.ENTRY_IF_UNSOLVED, ifUnsolved);
-    put(INTEREST_FORM.ENTRY_TRIED, tried);
     if (call) body.set(INTEREST_FORM.ENTRY_CALL, "I'd join a 20-minute call");
     const src = new URLSearchParams(window.location.search).get("src") ?? "";
     if (sourceRef.current) sourceRef.current.value = src;
@@ -196,14 +178,14 @@ export function InterestSection() {
       <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
       <Shell className="py-16 md:py-24 lg:py-32">
         <Reveal>
-          <Eyebrow index="08">Register interest</Eyebrow>
+          <Eyebrow index="06">Register interest</Eyebrow>
         </Reveal>
         <Reveal delay={0.06}>
           <h2 className={h2Class}>Register interest.</h2>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
-            A few questions about what the system has to do on its own. Ben reads every reply.
+            A few questions about what you run and what you need. Ben reads every reply.
           </p>
         </Reveal>
 
@@ -225,36 +207,31 @@ export function InterestSection() {
             <Ticks className="text-si-accent/70" />
             <div className="relative z-10 grid gap-8">
               <Choice
-                legend="What do you need your system to do on its own?"
-                value={need}
-                options={NEED}
-                onChange={setNeed}
+                legend="What do you run?"
+                value={modelType}
+                options={MODEL_TYPE}
+                onChange={setModelType}
               />
 
-              <div>
-                <Choice
-                  legend="Where does it run?"
-                  value={where}
-                  options={WHERE}
-                  onChange={setWhere}
-                />
-                <div className="mt-3">
-                  <Check
-                    name={INTEREST_FORM.ENTRY_BATTERY}
-                    value="Battery powered"
-                    checked={battery}
-                    onChange={setBattery}
-                  >
-                    Battery powered
-                  </Check>
-                </div>
-              </div>
+              <Choice
+                legend="What do you want from us?"
+                value={want}
+                options={WANT}
+                onChange={setWant}
+              />
 
               <Choice
-                legend="What is holding you back today?"
-                value={holdingBack}
-                options={HOLDING_BACK}
-                onChange={setHoldingBack}
+                legend="What matters most?"
+                value={priority}
+                options={PRIORITY}
+                onChange={setPriority}
+              />
+
+              <Choice
+                legend="Where does it run?"
+                value={where}
+                options={WHERE}
+                onChange={setWhere}
               />
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -297,79 +274,46 @@ export function InterestSection() {
                   </span>
                 </summary>
                 <div className="grid gap-8 border-t border-si-line px-4 pt-5 pb-5">
+                  <Choice
+                    legend="Model size (parameters)"
+                    value={modelSize}
+                    options={MODEL_SIZE}
+                    onChange={setModelSize}
+                  />
+
                   <label className="grid gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-widest text-si-muted">
-                      What you run today
+                      What hardware runs it today
                     </span>
                     <textarea
-                      name={INTEREST_FORM.ENTRY_RUN_TODAY}
+                      name={INTEREST_FORM.ENTRY_HARDWARE}
                       rows={3}
-                      value={runToday}
-                      onChange={(event) => setRunToday(event.target.value)}
+                      value={hardware}
+                      onChange={(event) => setHardware(event.target.value)}
                       className={textareaClass}
                     />
                   </label>
 
                   <Choice
-                    legend="Model type"
-                    value={modelType}
-                    options={MODEL_TYPE}
-                    onChange={setModelType}
+                    legend="Chips per year"
+                    value={volume}
+                    options={VOLUME}
+                    onChange={setVolume}
                   />
 
                   <Choice
-                    legend="Power budget"
-                    value={powerBudget}
-                    options={POWER_BUDGET}
-                    onChange={setPowerBudget}
-                  />
-
-                  <Choice
-                    legend="Units per year"
-                    value={units}
-                    options={UNITS}
-                    onChange={setUnits}
-                  />
-
-                  <Choice
-                    legend="When you need an answer"
+                    legend="When you need it"
                     value={when}
                     options={WHEN}
                     onChange={setWhen}
                   />
 
                   <Choice
-                    legend="Who decides and pays"
+                    legend="Who decides"
                     value={whoDecides}
                     options={WHO_DECIDES}
                     onChange={setWhoDecides}
                   />
-
-                  <label className="grid gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-si-muted">
-                      What happens if this is not solved in a year
-                    </span>
-                    <textarea
-                      name={INTEREST_FORM.ENTRY_IF_UNSOLVED}
-                      rows={3}
-                      value={ifUnsolved}
-                      onChange={(event) => setIfUnsolved(event.target.value)}
-                      className={textareaClass}
-                    />
-                  </label>
-
-                  <label className="grid gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-si-muted">
-                      What you tried already
-                    </span>
-                    <textarea
-                      name={INTEREST_FORM.ENTRY_TRIED}
-                      rows={3}
-                      value={tried}
-                      onChange={(event) => setTried(event.target.value)}
-                      className={textareaClass}
-                    />
-                  </label>
 
                   <Check
                     name={INTEREST_FORM.ENTRY_CALL}
@@ -392,12 +336,12 @@ export function InterestSection() {
                   }
                 }}
               />
-              <input type="hidden" name={INTEREST_FORM.ENTRY_NEED} value={need} />
-              <input type="hidden" name={INTEREST_FORM.ENTRY_WHERE} value={where} />
-              <input type="hidden" name={INTEREST_FORM.ENTRY_HOLDING_BACK} value={holdingBack} />
               <input type="hidden" name={INTEREST_FORM.ENTRY_MODEL_TYPE} value={modelType} />
-              <input type="hidden" name={INTEREST_FORM.ENTRY_POWER_BUDGET} value={powerBudget} />
-              <input type="hidden" name={INTEREST_FORM.ENTRY_UNITS} value={units} />
+              <input type="hidden" name={INTEREST_FORM.ENTRY_WANT} value={want} />
+              <input type="hidden" name={INTEREST_FORM.ENTRY_PRIORITY} value={priority} />
+              <input type="hidden" name={INTEREST_FORM.ENTRY_WHERE} value={where} />
+              <input type="hidden" name={INTEREST_FORM.ENTRY_MODEL_SIZE} value={modelSize} />
+              <input type="hidden" name={INTEREST_FORM.ENTRY_VOLUME} value={volume} />
               <input type="hidden" name={INTEREST_FORM.ENTRY_WHEN} value={when} />
               <input type="hidden" name={INTEREST_FORM.ENTRY_WHO_DECIDES} value={whoDecides} />
 
@@ -411,7 +355,7 @@ export function InterestSection() {
                   Register interest
                 </button>
                 <p className="mt-3 text-xs text-si-muted">
-                  Please don&apos;t send export-controlled or classified technical data.
+                  Please don&apos;t send confidential model weights or code.
                 </p>
               </div>
             </div>

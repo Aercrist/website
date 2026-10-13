@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const MAILTO = "mailto:info@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 
 export function SiteHeader() {
   return (

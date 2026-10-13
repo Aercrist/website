@@ -17,14 +17,16 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const TITLE = "Aercrist";
+const HEADLINE = "Aercrist | Neuromorphic chips for large language models";
 const DESCRIPTION =
-  "We custom-develop AI chips that run at the edge, offline and at ultra-low power.";
+  "Aercrist turns large language models into chips that are far more efficient than conventional computers, and harder to copy.";
 const SITE_URL = "https://aercrist.com";
+const SHARE_IMAGE = "/aercrist-share.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: TITLE,
+    default: HEADLINE,
     template: "%s | Aercrist",
   },
   description: DESCRIPTION,
@@ -32,24 +34,24 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: TITLE,
-    title: TITLE,
+    title: HEADLINE,
     description: DESCRIPTION,
     url: SITE_URL,
     images: [
       {
-        url: "/aercrist-og.jpg",
+        url: SHARE_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Aercrist",
+        alt: DESCRIPTION,
         type: "image/jpeg",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: TITLE,
+    title: HEADLINE,
     description: DESCRIPTION,
-    images: ["/aercrist-og.jpg"],
+    images: [SHARE_IMAGE],
   },
   icons: {
     icon: "/favicon.png",

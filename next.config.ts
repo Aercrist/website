@@ -1,13 +1,14 @@
 import type { NextConfig } from "next";
 
+// The current share card, and the older card URLs, which now serve the same image.
+const SHARE_CARDS = ["/aercrist-share.jpg", "/aercrist-og.jpg", "/og.jpg"];
+
 const nextConfig: NextConfig = {
   async headers() {
-    return [
-      {
-        source: "/aercrist-og.jpg",
-        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
-      },
-    ];
+    return SHARE_CARDS.map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+    }));
   },
 };
 

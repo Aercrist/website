@@ -1,51 +1,47 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
-const MAILTO = "mailto:info@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist grew out of Ben Blaine's work at Neurabuild. He was a founding member of SnapScan, OfferZen, MoneyBadger, and the Investec Programmable Banking community.",
+    "Aercrist designs brain-inspired neuromorphic chips for transformers and large language models. Ben Blaine founded the company. He was a founding member of SnapScan, OfferZen, MoneyBadger, and the Investec Programmable Banking community.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
 const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Company name", detail: "Aercrist" },
-  { term: "Type", detail: "Custom AI chip design" },
-  { term: "Founded", detail: "2026, out of Ben Blaine's work at Neurabuild" },
+  { term: "Type", detail: "Neuromorphic chip design" },
+  { term: "Founded", detail: "2026" },
   { term: "Founder", detail: "Ben Blaine", href: "https://x.com/benblainex" },
   { term: "Headquarters", detail: "Cape Town, South Africa" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
   {
     term: "Core offering",
     detail:
-      "A custom AI chip for hardware you already own. It makes one decision, next to the sensors, on a small battery, with no network. You own the design.",
-  },
-  {
-    term: "Pricing",
-    detail: "Quoted per project, after we know the machine, the decision, and the sensors.",
-  },
-  {
-    term: "Contract terms",
-    detail:
-      "Agreed per project. You own the specification, the data from the prototype, and the chip design.",
+      "Brain-inspired neuromorphic chips for transformers and large language models. They use ten to a thousand times less power than conventional computers, and they protect the model in silicon.",
   },
   {
     term: "Services",
-    detail: "Define the job. Build a prototype board on your machine. Design the custom chip.",
+    detail:
+      "Design services and design licences for AI labs. Chips for teams that run models, tuned for power, speed or context capacity.",
   },
-  { term: "Communication", detail: "Email Ben at info@aercrist.com. He reads it." },
   {
-    term: "Notable clients",
-    detail: "Named only when the customer asks us to name them.",
+    term: "Pricing",
+    detail: "Quoted on request, once we know the model and the balance you need.",
   },
+  {
+    term: "Contract terms",
+    detail: "Agreed per project. Your model stays yours.",
+  },
+  { term: "Communication", detail: "Email Ben at ben@aercrist.com. He reads it." },
   { term: "Customers served", detail: "Not published." },
   { term: "Projects delivered", detail: "Not published." },
   {
     term: "Competitors",
-    detail:
-      "General-purpose edge modules such as NVIDIA Jetson, Hailo, and Google Coral, and other catalogue AI chips.",
+    detail: "Conventional computers for AI, such as GPUs and other general-purpose accelerators.",
   },
   { term: "Social", detail: "@benblainex", href: "https://x.com/benblainex" },
 ];
@@ -53,23 +49,27 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
 const FAQ = [
   {
     q: "What does Aercrist do?",
-    a: "We design a custom AI chip for a machine you already own. The chip makes one decision, next to the sensors, on a small battery, with no network. You own the design.",
+    a: "Aercrist designs brain-inspired neuromorphic chips for transformers and large language models. We offer design services and design licences to AI labs, and we sell chips to teams that run models.",
   },
   {
-    q: "Why a custom chip instead of a Jetson, Hailo, or Coral?",
-    a: "Those modules are built to run many kinds of model for many customers. That flexibility costs power, space, and money on every unit. A custom chip only contains what your one decision needs, which is how it reaches ten to a thousand times the efficiency of a general-purpose processor.",
+    q: "How does a chip protect a model?",
+    a: "A design licence builds the model into the chip. The algorithm becomes circuitry, and silicon is very hard to reverse engineer, so the model is far harder to copy than weights or code.",
   },
   {
-    q: "Who owns the chip?",
-    a: "You do. You own the specification, the data collected on the prototype board, and the finished design. A catalogue part stays on the vendor's roadmap. This one does not.",
+    q: "How much power do the chips save?",
+    a: "Our chips use ten to a thousand times less power than conventional computers. Where a chip falls in that range depends on the model and on the balance you choose between power, speed and context capacity.",
   },
   {
-    q: "Do you build the machine?",
-    a: "You already have the machine. We design the chip that runs on it. The pictures on the site are ideas for where a chip like that could sit.",
+    q: "What does tuning for power, speed or context capacity mean?",
+    a: "The three compete for the same silicon. A chip tuned for power uses as little energy as possible for each token. A chip tuned for speed returns each answer as quickly as possible. A chip tuned for context capacity holds as much context as possible. You pick the balance, and we build the chip for it.",
+  },
+  {
+    q: "Who owns the model?",
+    a: "You do. The terms of each design service and design licence are agreed per project, and your model stays yours.",
   },
   {
     q: "How do we start?",
-    a: "Email Ben at info@aercrist.com. Say what the machine is, what it has to decide, and which sensors it has. That is step 1.",
+    a: "Register interest on the home page, or email Ben at ben@aercrist.com. Tell us what you run and what matters most. Please don't send confidential model weights or code.",
   },
 ];
 
@@ -88,14 +88,14 @@ export default function AboutPage() {
           jobTitle: "Founder",
           sameAs: ["https://x.com/benblainex", "https://github.com/benblaine", "https://benblaine.org"],
         },
-        email: "info@aercrist.com",
+        email: "ben@aercrist.com",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Cape Town",
           addressCountry: "ZA",
         },
         description:
-          "Aercrist grew out of Ben Blaine's work at Neurabuild. It designs a custom AI chip for hardware you already own.",
+          "Aercrist designs brain-inspired neuromorphic chips for transformers and large language models. It offers design services and design licences to AI labs, and sells chips to teams that run models.",
       },
       {
         "@type": "FAQPage",
@@ -114,39 +114,41 @@ export default function AboutPage() {
 
       <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-si-accent">About</p>
       <h1 className="mt-4 text-4xl font-light tracking-[-0.03em] text-balance text-si-fg md:text-5xl">
-        Aercrist is a custom AI chip company that designs one chip, for one decision, for teams who already ship the hardware.
+        Aercrist designs brain-inspired neuromorphic chips for transformers and large language models.
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-si-muted">
-        Aercrist grew out of Neurabuild. Ben Blaine founded Neurabuild in 2022. Aercrist is the next
-        step: the same founder, the experience from that work, and the network of researchers,
-        engineers, and customers he built while doing it, now applied to a custom chip.
+        We turn large language models into chips that are far more efficient than conventional
+        computers, and harder to copy. AI labs work with us to design and license chips that protect
+        their models in silicon. Teams that run models buy our chips, tuned for power, speed or
+        context capacity.
       </p>
 
       <section className="mt-16">
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">What Aercrist does</h2>
         <div className="mt-8 space-y-8">
           <div>
-            <h3 className="text-lg font-medium text-si-fg">Define the job</h3>
+            <h3 className="text-lg font-medium text-si-fg">Design services</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              You tell us what the machine is, what it has to decide, and which sensors it already
-              has. Together we write a short specification of the answer the chip must produce.
-              The outcome is a job that is clear enough to build, before any silicon is designed.
+              We design a neuromorphic chip around your model, together with your team. We start
+              from the model, agree what matters most, and carry the design down to the silicon.
+              The outcome is a chip built for your model, rather than a model fitted to a chip
+              that was built for something else.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-medium text-si-fg">Prototype board</h3>
+            <h3 className="text-lg font-medium text-si-fg">Design licences</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              We put a working board on your real machine. It collects data and makes the decision
-              on the device, inside the power and weight you have. You keep the data. We learn
-              exactly what the chip must do, on your hardware, before the design is frozen.
+              We license chip designs to AI labs. The model is built into the chip, so the
+              algorithm is protected in silicon. Silicon is very hard to reverse engineer, which
+              makes the model far harder to copy than weights or code.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-medium text-si-fg">Your custom chip</h3>
+            <h3 className="text-lg font-medium text-si-fg">Chips</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              We design the chip to that specification and have it made. It runs the one decision,
-              next to the sensors, on a small battery, with no network. You own the chip, and you
-              can make it in the volumes your machine already ships at.
+              We sell chips to teams that run transformers and large language models. Each chip
+              can be tuned for power, speed or context capacity, to suit where it runs: in a data
+              centre, on a device, or at the edge.
             </p>
           </div>
         </div>
@@ -156,65 +158,56 @@ export default function AboutPage() {
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">What makes Aercrist different</h2>
         <div className="mt-8 space-y-8">
           <div>
-            <h3 className="text-lg font-medium text-si-fg">One decision, not a general-purpose module</h3>
+            <h3 className="text-lg font-medium text-si-fg">Brain-inspired, not general-purpose</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              An NVIDIA Jetson, a Hailo accelerator, or a Google Coral is built to run many models
-              for many customers. Aercrist designs a chip that only does your job. That is how the
-              chip reaches ten to a thousand times the efficiency of a general-purpose processor,
-              and why it can live on the battery you already have.
+              A conventional computer moves data between memory and processor for every step of a
+              model. Our chips keep memory next to the circuits that use it, and those circuits
+              only work when there is something to compute. That is how they use ten to a
+              thousand times less power.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-medium text-si-fg">You own the design</h3>
+            <h3 className="text-lg font-medium text-si-fg">The model is protected in silicon</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              You own the specification, the prototype data, and the finished design. A catalogue
-              chip stays on the vendor&apos;s roadmap. When they change it, your product changes
-              with it. An Aercrist chip changes only when you decide to change it.
+              Weights and code can be copied once they leave your hands. A model built into a chip
+              is far harder to extract, because silicon is very hard to reverse engineer.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-medium text-si-fg">It runs where the sensors are</h3>
+            <h3 className="text-lg font-medium text-si-fg">Co-designed from the model to the silicon</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              The decision happens on the machine, with no network. A radio costs power, drops out,
-              and sends data you may not want to send. The chip returns the answer, not the raw
-              sensor stream.
+              Most models run on chips that were designed before the model existed. We design the
+              model and the chip together, with your team, so each one fits the other.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-medium text-si-fg">The board comes before the chip</h3>
+            <h3 className="text-lg font-medium text-si-fg">You choose the balance</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              Step 2 puts a prototype on your machine and proves the decision with your data. The
-              chip is designed after that, so the specification is settled on the hardware you
-              ship, not on a slide.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Built for a machine you already make</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              We do not sell you a drone, a wearable, or a finished sensor product. You already
-              make the machine. The chip is the part that lets that machine decide on its own, at
-              the volume you already build.
+              Power, speed and context capacity compete for the same silicon. More of one means
+              less of the others. You pick the balance, and we build the chip for it.
             </p>
           </div>
         </div>
       </section>
 
       <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Who uses Aercrist</h2>
+        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Who Aercrist is for</h2>
         <ul className="mt-6 list-disc space-y-3 pl-5 leading-relaxed text-si-muted">
-          <li>A product team that already ships a machine and needs one decision made on it, offline, on a small battery.</li>
-          <li>A defence, industrial, medical, or field programme whose platform cannot depend on a radio link back to base.</li>
-          <li>A hardware company that wants to own its chip instead of shipping a catalogue module on every unit.</li>
-          <li>An investor in a hardware company who wants that company to own the design.</li>
+          <li>An AI lab that wants its model in silicon, where it is far harder to copy.</li>
+          <li>An AI lab that wants a chip designed around its next model.</li>
+          <li>
+            A team that runs transformers or large language models in a data centre, on a device
+            or at the edge, and needs chips tuned for power, speed or context capacity.
+          </li>
+          <li>An investor in an AI company who wants that company&apos;s models protected in silicon.</li>
         </ul>
       </section>
 
       <section className="mt-16">
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">The team behind Aercrist</h2>
         <p className="mt-4 leading-relaxed text-si-muted">
-          Ben Blaine founded Aercrist out of his work at Neurabuild. He starts every project and
-          stays on it. The people who design the chip are drawn from the network he built there,
-          and they join for that project. You work with Ben, and with them.
+          Our team has taped out three neuromorphic chips. Ben Blaine leads it. He starts every
+          project and stays on it, so you work with him from the first reply.
         </p>
         <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
           <Image
@@ -228,17 +221,11 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">Ben Blaine</h3>
             <div className="mt-2 space-y-3 leading-relaxed text-si-muted">
               <p>
-                Aercrist came from{" "}
-                <a href="https://neurabuild.com" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                  Neurabuild
-                </a>
-                . Ben founded Neurabuild in 2022 and spent the years
-                after that turning research into products, sitting with the people who understood
-                the work, and building the relationships Aercrist now runs on. The chip company is
-                that experience, and that network, pointed at silicon.
+                Ben founded Aercrist in 2026 to put large language models into silicon. He leads the
+                company and is the first person you speak to.
               </p>
               <p>
-                Before Neurabuild, Ben was a founding member of{" "}
+                Before Aercrist, Ben was a founding member of{" "}
                 <a href="https://www.snapscan.co.za" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
                   SnapScan
                 </a>
@@ -261,7 +248,7 @@ export default function AboutPage() {
                 </a>{" "}
                 community.
               </p>
-              <p>He grew up around the Helderberg, studied at Stellenbosch, and lives in Camps Bay.</p>
+              <p>He grew up around the Helderberg and lives in Camps Bay.</p>
             </div>
             <p className="mt-3 text-sm">
               <a href="https://x.com/benblainex" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
@@ -284,21 +271,26 @@ export default function AboutPage() {
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">How Aercrist works</h2>
         <div className="mt-4 space-y-4 leading-relaxed text-si-muted">
           <p>
-            You email Ben at{" "}
+            You{" "}
+            <Link href="/#interest" className="text-si-accent hover:underline">
+              register interest
+            </Link>{" "}
+            on the home page, or email Ben at{" "}
             <a href={MAILTO} className="text-si-accent hover:underline">
-              info@aercrist.com
+              ben@aercrist.com
             </a>
-            . He is the person who reads it and the person you work with from the first reply.
+            . He reads every message and is the person you work with from the first reply.
           </p>
           <p>
-            The project has three steps. First, you define the job: the machine, the decision, and
-            the sensors. Second, we put a prototype board on your machine and prove the decision
-            with your data. Third, we design the chip to that specification and have it made. You
-            own the design.
+            A design project has three steps. First, we start from your model and agree what
+            matters most: power, speed or context capacity. Second, we co-design the chip, from
+            the model down to the silicon. Third, we complete the design and take it to tape-out.
+            The model then ships as a chip, where it is far harder to copy.
           </p>
           <p>
-            There is no catalogue to order from and no self-serve signup. A project starts when
-            the job is specific enough to write down.
+            There is no self-serve signup. A project starts with a conversation about what you
+            run. Please don&apos;t send confidential model weights or code before we have agreed
+            how to handle them.
           </p>
         </div>
       </section>
