@@ -168,7 +168,7 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">You own the design</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
               You own the specification, the prototype data, and the finished design. A catalogue
-              chip stays on the vendor's roadmap. When they change it, your product changes
+              chip stays on the vendor&apos;s roadmap. When they change it, your product changes
               with it. An Aercrist chip changes only when you decide to change it.
             </p>
           </div>

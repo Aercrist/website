@@ -20,6 +20,9 @@ export function SiteHeader() {
         <Link href="/about" className="text-si-mist hover:text-si-paper">
           About
         </Link>
+        <Link href="/#interest" className="text-si-mist hover:text-si-paper">
+          Register interest
+        </Link>
         <a href={MAILTO} className="text-si-teal hover:underline">
           Email Ben
         </a>
