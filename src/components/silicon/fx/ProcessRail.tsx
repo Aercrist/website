@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     n: "02",
-    title: "Co-design the chip",
+    title: "Co-design the core",
     body: "Together we decide which parts of the model are set in silicon and which stay open to change.",
   },
   {

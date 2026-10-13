@@ -76,7 +76,7 @@ function ModuleCard() {
       <span className="si-spot" aria-hidden />
       <p className="relative z-10 text-lg font-medium text-si-paper">Co-designed silicon</p>
       <p className="relative z-10 mt-1 max-w-[30ch] text-sm text-si-mist">
-        The chip is shaped around the model, and the model around the chip.
+        The core is shaped around the model, and the model around the core.
       </p>
     </div>
   );
@@ -302,7 +302,7 @@ export function CoDesignDiagram() {
         </div>
       </PauseScope>
       <figcaption className="sr-only">
-        Diagram: your model, with its weights, attention and context, your balance of power, speed and capacity, and a brain-inspired neuromorphic design come together in one co-designed chip, which carries your model in silicon.
+        Diagram: your model, with its weights, attention and context, your balance of power, speed and capacity, and a brain-inspired neuromorphic design come together in one co-designed core, which carries your model in silicon.
       </figcaption>
     </figure>
   );

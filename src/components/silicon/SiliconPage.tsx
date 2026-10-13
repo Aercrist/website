@@ -13,17 +13,17 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 const BALANCE = [
   { term: "Power", detail: "Each token costs as little energy as possible." },
   { term: "Speed", detail: "Each answer comes back as quickly as possible." },
-  { term: "Capacity", detail: "Each chip holds as much context as possible." },
+  { term: "Capacity", detail: "Each core holds as much context as possible." },
 ];
 
 const PROBLEMS = [
   {
     title: "AI costs too much power.",
-    body: "A conventional computer moves data between memory and processor at every step of a model. Our chips keep memory next to the circuits that use it, and those circuits work only when there is something to compute.",
+    body: "A conventional computer moves data between memory and processor at every step of a model. Our cores keep memory next to the circuits that use it, and those circuits work only when there is something to compute.",
   },
   {
     title: "Models are easy to copy.",
-    body: "Weights and code can be copied once they leave your hands. Built into a chip, the model becomes circuitry, and silicon is very hard to reverse engineer.",
+    body: "Weights and code can be copied once they leave your hands. Built into a core, the model becomes circuitry, and silicon is very hard to reverse engineer.",
   },
 ];
 
@@ -54,7 +54,7 @@ export function SiliconPage() {
                 className="si-rise mt-5 text-[clamp(2.75rem,5.6vw,4.75rem)] font-light leading-[1.02] tracking-[-0.035em] text-balance text-si-paper"
                 style={{ animationDelay: "0.08s" }}
               >
-                Chips built like a brain.
+                Cores built like a brain.
               </h1>
               <p
                 className="si-rise mt-6 max-w-[27em] text-pretty text-[clamp(1.125rem,1.6vw,1.375rem)] leading-relaxed text-si-mist"
@@ -91,7 +91,7 @@ export function SiliconPage() {
                 style={{ animationDelay: "0.34s" }}
               >
                 <span aria-hidden className="h-px w-8 shrink-0 bg-si-teal/50" />
-                Three neuromorphic chips taped out.
+                Your model, sealed in a core.
               </p>
             </div>
             <div className="relative z-0 mt-10 min-w-0 lg:absolute lg:inset-y-0 lg:right-[calc(50%-50vw+1.25rem-4.7vw)] lg:mt-0 lg:w-[51vw] lg:max-w-[72rem]">
@@ -111,7 +111,7 @@ export function SiliconPage() {
               />
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <Eyebrow index="01">The problem</Eyebrow>
-                <h2 className={h2Class}>Two problems, one chip.</h2>
+                <h2 className={h2Class}>Two problems, one core.</h2>
               </div>
             </div>
             <div className="mt-8 lg:col-span-7 lg:mt-2">
@@ -145,7 +145,7 @@ export function SiliconPage() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
-              We design neuromorphic chips for the AI labs that build large language models, and the
+              We design neuromorphic cores for the AI labs that build large language models, and the
               teams that run them.
             </p>
           </Reveal>
@@ -162,7 +162,7 @@ export function SiliconPage() {
                 <Eyebrow index="03">The design space</Eyebrow>
               </Reveal>
               <Reveal delay={0.06}>
-                <h2 className={h2Class}>Every chip is a balance.</h2>
+                <h2 className={h2Class}>Every core is a balance.</h2>
               </Reveal>
               <Reveal delay={0.1}>
                 <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
@@ -206,7 +206,7 @@ export function SiliconPage() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
-              Most models run on chips designed before the model existed.
+              Most models run on hardware designed before the model existed.
             </p>
           </Reveal>
           <CoDesignDiagram />

@@ -7,24 +7,22 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist designs brain-inspired neuromorphic chips for transformers and large language models. Ben Blaine founded the company. He was a founding member of SnapScan, OfferZen, MoneyBadger, and the Investec Programmable Banking community.",
+    "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models. Ben Blaine founded the company.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
 const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Company name", detail: "Aercrist" },
-  { term: "Type", detail: "Neuromorphic chip design" },
+  { term: "Type", detail: "Neuromorphic core design" },
   { term: "Founded", detail: "2026" },
   { term: "Founder", detail: "Ben Blaine", href: "https://x.com/benblainex" },
   { term: "Headquarters", detail: "Cape Town, South Africa" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
-  { term: "Core offering", detail: "Neuromorphic chips for transformers and large language models" },
-  { term: "Services", detail: "Design services, design licences and chips" },
+  { term: "Main offering", detail: "Neuromorphic cores for transformers and large language models" },
+  { term: "Services", detail: "Design services, design licences and cores" },
   { term: "Pricing", detail: "Quoted on request" },
   { term: "Contract terms", detail: "Agreed per project" },
   { term: "Contact", detail: "ben@aercrist.com", href: MAILTO },
-  { term: "Customers served", detail: "Not published" },
-  { term: "Projects delivered", detail: "Not published" },
   { term: "Competitors", detail: "GPUs and other general-purpose accelerators" },
   { term: "Social", detail: "@benblainex", href: "https://x.com/benblainex" },
 ];
@@ -36,7 +34,7 @@ const FAQ = [
   },
   {
     q: "What does tuning mean?",
-    a: "A chip tuned for power uses as little energy as possible for each token. A chip tuned for speed returns each answer as quickly as possible. A chip tuned for context capacity holds as much context as possible.",
+    a: "A core tuned for power uses as little energy as possible for each token. A core tuned for speed returns each answer as quickly as possible. A core tuned for context capacity holds as much context as possible.",
   },
   {
     q: "What if the model changes?",
@@ -44,7 +42,7 @@ const FAQ = [
   },
   {
     q: "Who owns the model?",
-    a: "You do. We design the chip, and the model stays yours.",
+    a: "You do. We design the core, and the model stays yours.",
   },
 ];
 
@@ -70,7 +68,7 @@ export default function AboutPage() {
           addressCountry: "ZA",
         },
         description:
-          "Aercrist designs brain-inspired neuromorphic chips for transformers and large language models. It offers design services and design licences to AI labs, and sells chips to teams that run models.",
+          "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models. It offers design services and design licences to AI labs, and sells cores to teams that run models.",
       },
       {
         "@type": "FAQPage",
@@ -89,7 +87,7 @@ export default function AboutPage() {
 
       <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-si-accent">About</p>
       <h1 className="mt-4 text-4xl font-light tracking-[-0.03em] text-balance text-si-fg md:text-5xl">
-        Aercrist designs neuromorphic chips.
+        Aercrist designs neuromorphic cores.
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-si-muted">
         They run large language models on ten to a thousand times less power, and make them hard to
@@ -102,20 +100,20 @@ export default function AboutPage() {
           <div>
             <h3 className="text-lg font-medium text-si-fg">Design services</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              Most models run on chips designed before the model existed. We design the chip and the
-              model together, with your team.
+              Most models run on hardware designed before the model existed. We design the core and
+              the model together, with your team.
             </p>
           </div>
           <div>
             <h3 className="text-lg font-medium text-si-fg">Design licences</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              We license chip designs that carry your model, so you can ship it as silicon.
+              We license core designs that carry your model, so you can ship it as silicon.
             </p>
           </div>
           <div>
-            <h3 className="text-lg font-medium text-si-fg">Chips</h3>
+            <h3 className="text-lg font-medium text-si-fg">Cores</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              We sell chips that run transformers and large language models, in a data centre, on a
+              We sell cores that run transformers and large language models, in a data centre, on a
               device or at the edge.
             </p>
           </div>
@@ -129,7 +127,7 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">Brain-inspired, not general-purpose</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
               A conventional computer moves data between memory and processor at every step of a
-              model. Our chips keep memory next to the circuits that use it, and those circuits work
+              model. Our cores keep memory next to the circuits that use it, and those circuits work
               only when there is something to compute. How much power that saves depends on the model
               and the balance you choose.
             </p>
@@ -137,7 +135,7 @@ export default function AboutPage() {
           <div>
             <h3 className="text-lg font-medium text-si-fg">Protected in silicon</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
-              Weights and code can be copied once they leave your hands. Built into a chip, the model
+              Weights and code can be copied once they leave your hands. Built into a core, the model
               becomes circuitry, and silicon is very hard to reverse engineer.
             </p>
           </div>
@@ -145,18 +143,15 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">You choose the balance</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
               Power, speed and context capacity compete for the same silicon. You pick the balance,
-              and we build the chip for it.
+              and we build the core for it.
             </p>
           </div>
         </div>
       </section>
 
       <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">The team behind Aercrist</h2>
-        <p className="mt-4 leading-relaxed text-si-muted">
-          Our team has taped out three neuromorphic chips. Ben Blaine leads it, and you work with him
-          from the first reply.
-        </p>
+        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Who leads Aercrist</h2>
+        <p className="mt-4 leading-relaxed text-si-muted">You work with Ben Blaine from the first reply.</p>
         <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
           <Image
             src="/images/ben-blaine-headshot.png"
@@ -169,30 +164,6 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">Ben Blaine</h3>
             <div className="mt-2 space-y-3 leading-relaxed text-si-muted">
               <p>Ben founded Aercrist in 2026 to put large language models into silicon.</p>
-              <p>
-                Before Aercrist, he was a founding member of{" "}
-                <a href="https://www.snapscan.co.za" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                  SnapScan
-                </a>
-                ,{" "}
-                <a href="https://www.offerzen.com" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                  OfferZen
-                </a>
-                ,{" "}
-                <a href="https://www.moneybadger.co.za" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                  MoneyBadger
-                </a>
-                , and the{" "}
-                <a
-                  href="https://www.investec.com/en_za/banking/tech-professionals/programmable-banking.html"
-                  className="text-si-accent hover:underline"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Investec Programmable Banking
-                </a>{" "}
-                community.
-              </p>
               <p>He grew up around the Helderberg and lives in Camps Bay.</p>
             </div>
             <p className="mt-3 text-sm">

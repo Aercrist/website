@@ -190,7 +190,7 @@ export function DesignSpace() {
             className="sm:col-start-1 sm:row-start-1"
           />
           <p aria-hidden className="mt-2 text-xs text-si-muted sm:col-start-1 sm:row-start-2">
-            Illustrative. Not a real chip layout.
+            Illustrative. Not a real core layout.
           </p>
           <dl className="mt-5 grid grid-cols-3 border border-si-line bg-si-bg/60 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:grid-cols-1 sm:grid-rows-3">
             {READOUTS.map(({ key, label }) => (
@@ -317,7 +317,7 @@ export function DesignSpace() {
           Drag the crosshair, or use the arrow keys.
         </p>
         <figcaption className="relative z-10 mt-6 border-t border-si-line pt-5 text-lg font-light tracking-[-0.01em] text-balance text-si-fg md:text-xl">
-          Pick your balance. We build the chip for it.
+          Pick your balance. We build the core for it.
         </figcaption>
       </figure>
     </PauseScope>

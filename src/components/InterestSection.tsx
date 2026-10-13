@@ -16,7 +16,7 @@ const MODEL_TYPE = [
 const WANT = [
   "Design service",
   "Design licence to protect our model",
-  "Chips for deployment",
+  "Cores for deployment",
 ] as const;
 
 const PRIORITY = ["Power", "Speed", "Context capacity"] as const;
@@ -295,7 +295,7 @@ export function InterestSection() {
                   </label>
 
                   <Choice
-                    legend="Chips per year"
+                    legend="Cores per year"
                     value={volume}
                     options={VOLUME}
                     onChange={setVolume}

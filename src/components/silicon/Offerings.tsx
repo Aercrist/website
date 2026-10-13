@@ -9,19 +9,19 @@ const OFFERINGS: { icon: MarkName; audience: string; title: string; body: string
     icon: "stack",
     audience: "For AI labs",
     title: "Design services",
-    body: "We design a chip for your next model, together with your team.",
+    body: "We design a core for your next model, together with your team.",
   },
   {
     icon: "lock",
     audience: "For AI labs",
     title: "Design licences",
-    body: "We license a chip design that carries your model, so you can ship it as silicon.",
+    body: "We license a core design that carries your model, so you can ship it as silicon.",
   },
   {
     icon: "die",
     audience: "For teams that run models",
-    title: "Chips",
-    body: "We sell chips for transformers and large language models, in a data centre, on a device or at the edge.",
+    title: "Cores",
+    body: "We sell cores for transformers and large language models, in a data centre, on a device or at the edge.",
   },
 ];
 
