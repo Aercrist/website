@@ -53,7 +53,7 @@ type Pt = [number, number];
 const IN_PAD = { w: 16, h: 12 };
 const OUT_PAD = { w: 18, h: 14 };
 
-/* Sensor routes. Each ends on the core square (x = 468 or y = 468). Pads sit on the first point. */
+/* Input routes. Each ends on the core square (x = 468 or y = 468). Pads sit on the first point. */
 const IO_INPUT_PTS: { id: string; pts: Pt[] }[] = [
   { id: "in-top", pts: [[520.8, 90], [520.8, 468]] },
   { id: "in-high", pts: [[90, 270.8], [492, 270.8], [492, 468]] },
@@ -62,14 +62,14 @@ const IO_INPUT_PTS: { id: string; pts: Pt[] }[] = [
   { id: "in-low", pts: [[90, 504.8], [116, 504.8], [116, 520.8], [468, 520.8]] },
 ];
 
-function sensorPad(x: number, y: number, w: number, h: number) {
+function padAt(x: number, y: number, w: number, h: number) {
   return { x: x - w / 2, y: y - h / 2, w, h };
 }
 
 const IO_INPUTS = IO_INPUT_PTS.map((leg) => ({
   id: leg.id,
   d: route(leg.pts),
-  pad: sensorPad(leg.pts[0][0], leg.pts[0][1], IN_PAD.w, IN_PAD.h),
+  pad: padAt(leg.pts[0][0], leg.pts[0][1], IN_PAD.w, IN_PAD.h),
 }));
 
 const OUT_PIN = { x: 910, y: 456 };
@@ -82,7 +82,7 @@ const IO_OUTPUT = {
     [860, OUT_PIN.y],
     [OUT_PIN.x, OUT_PIN.y],
   ]),
-  pad: sensorPad(OUT_PIN.x, OUT_PIN.y, OUT_PAD.w, OUT_PAD.h),
+  pad: padAt(OUT_PIN.x, OUT_PIN.y, OUT_PAD.w, OUT_PAD.h),
 };
 
 function traces(): Trace[] {

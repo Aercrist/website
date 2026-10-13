@@ -9,18 +9,18 @@ import { cn } from "@/lib/silicon/cn";
 const STEPS = [
   {
     n: "01",
-    title: "Define the job",
-    body: "You tell us what the machine is, what it has to decide, and which sensors it has. Together we write a short specification of what the chip must send back.",
+    title: "Start from the model",
+    body: "We study how your model computes and agree what matters most.",
   },
   {
     n: "02",
-    title: "Prototype board",
-    body: "We put a working board on your real machine. It collects data and makes the decision on the device, within the power and weight you have. You keep the data, and we learn exactly what the chip must do.",
+    title: "Co-design the core",
+    body: "Together we decide which parts of the model are set in silicon and which stay open to change.",
   },
   {
     n: "03",
-    title: "Your custom chip",
-    body: "We design the chip to the specification and have it made. You own the chip.",
+    title: "Silicon",
+    body: "We complete the design and take it to tape-out.",
   },
 ];
 

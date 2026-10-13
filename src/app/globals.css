@@ -1,32 +1,7 @@
 @import "tailwindcss";
 
 /* Palette from the brand board: deep green, bright green, teal, mist, mint. */
-:root {
-  --nb-grad-start: #00BE75;
-  --nb-grad-end: #69CDC2;
-  --nb-accent: #1B795F;
-  --nb-bg: #EEFDF9;
-  --nb-bg-2: #ffffff;
-  --nb-bg-light: #EEFDF9;
-  --nb-text: #0d3a2d;
-  --nb-text-dark: #0d3a2d;
-  --nb-text-muted: #1B795F;
-  --nb-border: #CBDAD4;
-  --nb-gradient: linear-gradient(135deg, #00BE75 0%, #69CDC2 100%);
-}
-
 @theme {
-  --color-nb-bg: #EEFDF9;
-  --color-nb-bg2: #ffffff;
-  --color-nb-bg-light: #EEFDF9;
-  --color-nb-accent: #1B795F;
-  --color-nb-grad-start: #00BE75;
-  --color-nb-grad-end: #69CDC2;
-  --color-nb-text: #0d3a2d;
-  --color-nb-text-dark: #0d3a2d;
-  --color-nb-muted: #1B795F;
-  --color-nb-border: #CBDAD4;
-
   --color-si-bg: #EEFDF9;
   --color-si-fg: #0d3a2d;
   --color-si-muted: #1B795F;
@@ -66,10 +41,6 @@
   color: #0d3a2d;
 }
 
-.nb-gradient {
-  background: var(--nb-gradient);
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -105,14 +76,6 @@ html {
     transform: none;
     transition: none;
   }
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
 }
 
 @property --si-beam-angle {
@@ -348,13 +311,6 @@ html {
   background: linear-gradient(90deg, transparent, #e7fff6 45%, transparent);
   opacity: 0;
   pointer-events: none;
-}
-
-@media (min-width: 40rem) {
-  .si-edge-fade {
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 3.25rem), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 3.25rem), transparent 100%);
-  }
 }
 
 .si-anim {
