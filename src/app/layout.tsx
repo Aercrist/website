@@ -19,7 +19,7 @@ const ibmMono = IBM_Plex_Mono({
 const TITLE = "Aercrist";
 const HEADLINE = "Aercrist | Neuromorphic chips for large language models";
 const DESCRIPTION =
-  "Aercrist turns large language models into chips that are far more efficient than conventional computers, and harder to copy.";
+  "Aercrist designs neuromorphic chips for large language models. They use ten to a thousand times less power, and make models hard to copy.";
 const SITE_URL = "https://aercrist.com";
 const SHARE_IMAGE = "/aercrist-share.jpg";
 

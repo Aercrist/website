@@ -10,17 +10,17 @@ const STEPS = [
   {
     n: "01",
     title: "Start from the model",
-    body: "You tell us what you run and what matters most: power, speed or context capacity. We study how the model computes, layer by layer, before any silicon is designed.",
+    body: "We study how your model computes and agree what matters most.",
   },
   {
     n: "02",
     title: "Co-design the chip",
-    body: "We shape the chip around the model and work with your team on the changes that help the model fit it. Memory sits next to the circuits that use it, and those circuits only work when there is something to compute.",
+    body: "Together we decide which parts of the model are set in silicon and which stay open to change.",
   },
   {
     n: "03",
     title: "Silicon",
-    body: "We complete the design and take it to tape-out. Your model then ships as a chip, where it is far harder to copy than weights or code.",
+    body: "We complete the design and take it to tape-out.",
   },
 ];
 

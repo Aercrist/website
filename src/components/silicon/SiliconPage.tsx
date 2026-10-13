@@ -11,27 +11,20 @@ import { Eyebrow, Shell, Ticks, h2Class } from "@/components/silicon/fx/chrome";
 const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 
 const BALANCE = [
+  { term: "Power", detail: "Each token costs as little energy as possible." },
+  { term: "Speed", detail: "Each answer comes back as quickly as possible." },
+  { term: "Capacity", detail: "Each chip holds as much context as possible." },
+];
+
+const PROBLEMS = [
   {
-    term: "Power",
-    detail: "Use as little energy as possible for each token, for devices on a battery or racks with a power limit.",
+    title: "AI costs too much power.",
+    body: "A conventional computer moves data between memory and processor at every step of a model. Our chips keep memory next to the circuits that use it, and those circuits work only when there is something to compute.",
   },
-  { term: "Speed", detail: "Return each answer as quickly as possible." },
-  { term: "Capacity", detail: "Hold as much context as possible on each chip." },
-];
-
-const WHY = [
-  "Software is easy to copy. Once the weights or the code leave your hands, anyone who has them can run your model.",
-  "A model built into a chip is different. The algorithm becomes circuitry, and silicon is very hard to reverse engineer. A design licence lets an AI lab ship its model in that form.",
-  "It also saves power. Our chips use ten to a thousand times less power than conventional computers.",
-];
-
-const WHY_EFFICIENT = [
-  "A conventional computer keeps memory in one place and compute in another, and moves data between them for every step of a model. A neuromorphic chip is built more like a brain. Memory sits next to the circuits that use it, and those circuits only work when there is something to compute.",
-  "Each chip is also built for the models it runs, so no silicon is spent on work those models never do.",
-];
-
-const WHY_CHANGES = [
-  "We settle that with you before the design is fixed. Together we decide which parts of the model are set in silicon and which stay open to change, so the chip fits the way you release models.",
+  {
+    title: "Models are easy to copy.",
+    body: "Weights and code can be copied once they leave your hands. Built into a chip, the model becomes circuitry, and silicon is very hard to reverse engineer.",
+  },
 ];
 
 export function SiliconPage() {
@@ -58,25 +51,18 @@ export function SiliconPage() {
                 Aercrist
               </p>
               <h1
-                className="si-rise mt-5 text-[clamp(2.25rem,4.1vw,3.6rem)] font-light leading-[1.05] tracking-[-0.03em] text-balance text-si-paper"
+                className="si-rise mt-5 text-[clamp(2.75rem,5.6vw,4.75rem)] font-light leading-[1.02] tracking-[-0.035em] text-balance text-si-paper"
                 style={{ animationDelay: "0.08s" }}
               >
-                Aercrist turns large language models into chips that are far more efficient than conventional computers, and harder to copy.
+                Chips built like a brain.
               </h1>
               <p
-                className="si-rise mt-8 max-w-[40rem] border-l-2 border-si-cta pl-4 text-[clamp(1.25rem,2.1vw,1.75rem)] font-normal leading-snug text-balance text-si-paper"
+                className="si-rise mt-6 max-w-[27em] text-pretty text-[clamp(1.125rem,1.6vw,1.375rem)] leading-relaxed text-si-mist"
                 style={{ animationDelay: "0.18s" }}
               >
-                Our chips use ten to a thousand times less power.
+                They run AI models on ten to a thousand times less power, and make them hard to copy.
               </p>
-              <p
-                className="si-rise mt-5 max-w-[65ch] text-pretty text-lg leading-relaxed text-si-mist"
-                style={{ animationDelay: "0.26s" }}
-              >
-                We design brain-inspired neuromorphic chips for transformers and large language models,
-                for the AI labs that build them and the teams that run them.
-              </p>
-              <div className="si-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "0.34s" }}>
+              <div className="si-rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "0.26s" }}>
                 <a
                   href="#interest"
                   className="si-border-beam si-cta-glow inline-flex min-h-11 items-center bg-si-cta px-5 py-2.5 text-sm font-semibold text-si-ink"
@@ -102,10 +88,10 @@ export function SiliconPage() {
               </div>
               <p
                 className="si-rise mt-10 flex items-center gap-3 text-sm text-si-mist"
-                style={{ animationDelay: "0.42s" }}
+                style={{ animationDelay: "0.34s" }}
               >
                 <span aria-hidden className="h-px w-8 shrink-0 bg-si-teal/50" />
-                Our team has taped out three neuromorphic chips.
+                Three neuromorphic chips taped out.
               </p>
             </div>
             <div className="relative z-0 mt-10 min-w-0 lg:absolute lg:inset-y-0 lg:right-[calc(50%-50vw+1.25rem-4.7vw)] lg:mt-0 lg:w-[51vw] lg:max-w-[72rem]">
@@ -115,22 +101,52 @@ export function SiliconPage() {
         </PauseScope>
       </section>
 
-      <section id="what" className="relative scroll-mt-24 overflow-hidden border-t border-si-hair bg-si-night text-si-paper">
+      <section id="why" className="relative scroll-mt-24 bg-si-bg text-si-fg">
+        <Shell className="py-16 md:py-24 lg:py-32">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-16">
+            <div className="relative lg:col-span-5 lg:self-stretch">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute top-0 -right-8 hidden h-full w-px bg-si-line lg:block"
+              />
+              <div className="lg:sticky lg:top-28 lg:self-start">
+                <Eyebrow index="01">The problem</Eyebrow>
+                <h2 className={h2Class}>Two problems, one chip.</h2>
+              </div>
+            </div>
+            <div className="mt-8 lg:col-span-7 lg:mt-2">
+              {PROBLEMS.map((problem, index) => (
+                <div key={problem.title}>
+                  {index > 0 ? <hr className="my-12 border-si-line" /> : null}
+                  <h3 className="max-w-[20em] text-2xl font-light tracking-[-0.02em] text-balance text-si-fg md:text-3xl">
+                    {problem.title}
+                  </h3>
+                  <p className="mt-6 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted md:text-lg md:leading-8">
+                    {problem.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Shell>
+      </section>
+
+      <section id="what" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
         <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0 opacity-70" />
         <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
-            <Eyebrow index="01" tone="dark">
+            <Eyebrow index="02" tone="dark">
               What we do
             </Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className={h2Class}>Three ways to work with us.</h2>
+            <h2 className={h2Class}>Three ways to work together.</h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
-              AI labs come to us to design a chip around their model, or to license a design that
-              protects it. Teams that run models come to us for chips.
+              We design neuromorphic chips for the AI labs that build large language models, and the
+              teams that run them.
             </p>
           </Reveal>
           <Offerings />
@@ -143,7 +159,7 @@ export function SiliconPage() {
           <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-16">
             <div className="min-w-0 lg:col-span-5">
               <Reveal>
-                <Eyebrow index="02">The design space</Eyebrow>
+                <Eyebrow index="03">The design space</Eyebrow>
               </Reveal>
               <Reveal delay={0.06}>
                 <h2 className={h2Class}>Every chip is a balance.</h2>
@@ -151,7 +167,7 @@ export function SiliconPage() {
               <Reveal delay={0.1}>
                 <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
                   Power, speed and context capacity compete for the same silicon. More of one means
-                  less of the others, so every chip is a choice about where to sit between them.
+                  less of the others.
                 </p>
               </Reveal>
               <Reveal delay={0.14}>
@@ -181,17 +197,16 @@ export function SiliconPage() {
         <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
-            <Eyebrow index="03" tone="dark">
+            <Eyebrow index="04" tone="dark">
               How it works
             </Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className={h2Class}>We co-design from the model to the silicon.</h2>
+            <h2 className={h2Class}>From model to silicon.</h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
-              Most models run on chips that were designed before the model existed. We design the
-              model and the chip together, with your team, so each one fits the other.
+              Most models run on chips designed before the model existed.
             </p>
           </Reveal>
           <CoDesignDiagram />
@@ -199,49 +214,7 @@ export function SiliconPage() {
         </Shell>
       </section>
 
-      <section id="why" className="relative scroll-mt-24 bg-si-bg text-si-fg">
-        <Shell className="py-16 md:py-24 lg:py-32">
-          <div className="lg:grid lg:grid-cols-12 lg:gap-16">
-            <div className="relative lg:col-span-5 lg:self-stretch">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute top-0 -right-8 hidden h-full w-px bg-si-line lg:block"
-              />
-              <div className="lg:sticky lg:top-28 lg:self-start">
-                <Eyebrow index="04">Questions</Eyebrow>
-                <h2 className={h2Class}>Why put a model in silicon?</h2>
-              </div>
-            </div>
-            <div className="mt-8 lg:col-span-7 lg:mt-2">
-              <div className="max-w-[65ch] space-y-5 text-pretty text-base leading-relaxed text-si-muted md:text-lg md:leading-8">
-                {WHY.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-              <hr className="my-12 border-si-line" />
-              <h3 className="max-w-[20em] text-2xl font-light tracking-[-0.02em] text-balance text-si-fg md:text-3xl">
-                What makes a neuromorphic chip efficient?
-              </h3>
-              <div className="mt-6 max-w-[65ch] space-y-5 text-pretty text-base leading-relaxed text-si-muted md:text-lg md:leading-8">
-                {WHY_EFFICIENT.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-              <hr className="my-12 border-si-line" />
-              <h3 className="max-w-[20em] text-2xl font-light tracking-[-0.02em] text-balance text-si-fg md:text-3xl">
-                What happens when the model changes?
-              </h3>
-              <div className="mt-6 max-w-[65ch] space-y-5 text-pretty text-base leading-relaxed text-si-muted md:text-lg md:leading-8">
-                {WHY_CHANGES.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Shell>
-      </section>
-
-      <section id="contact" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
+      <section id="contact" className="relative scroll-mt-24 overflow-hidden border-t border-si-hair bg-si-night text-si-paper">
         <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
         <div
           aria-hidden
@@ -255,11 +228,10 @@ export function SiliconPage() {
                 <Eyebrow index="05" tone="dark">
                   Contact
                 </Eyebrow>
-                <h2 className={h2Class}>Tell us what you run.</h2>
+                <h2 className={h2Class}>Start with a conversation.</h2>
                 <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist md:text-lg">
-                  Tell us which models you run, where they run, and what matters most: power, speed
-                  or context capacity. We would like to hear from AI labs that want their models in
-                  silicon, from teams that need chips, and from investors in AI hardware.
+                  Whether you build models, run them or invest in them, write to Ben. He reads every
+                  message.
                 </p>
               </div>
               <div className="mt-10 min-w-0 lg:col-span-5 lg:mt-0">

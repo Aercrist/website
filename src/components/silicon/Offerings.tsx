@@ -9,19 +9,19 @@ const OFFERINGS: { icon: MarkName; audience: string; title: string; body: string
     icon: "stack",
     audience: "For AI labs",
     title: "Design services",
-    body: "We design a neuromorphic chip around your model, together with your team. The work runs from the model down to the silicon.",
+    body: "We design a chip for your next model, together with your team.",
   },
   {
     icon: "lock",
     audience: "For AI labs",
     title: "Design licences",
-    body: "We license a chip design that carries your model. Your algorithm is protected in silicon, because silicon is very hard to reverse engineer.",
+    body: "We license a chip design that carries your model, so you can ship it as silicon.",
   },
   {
     icon: "die",
     audience: "For teams that run models",
     title: "Chips",
-    body: "We sell chips that run transformers and large language models. Each one can be tuned for power, speed or context capacity.",
+    body: "We sell chips for transformers and large language models, in a data centre, on a device or at the edge.",
   },
 ];
 

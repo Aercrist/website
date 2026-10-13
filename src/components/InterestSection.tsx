@@ -181,11 +181,11 @@ export function InterestSection() {
           <Eyebrow index="06">Register interest</Eyebrow>
         </Reveal>
         <Reveal delay={0.06}>
-          <h2 className={h2Class}>Register interest.</h2>
+          <h2 className={h2Class}>Tell us what you run.</h2>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
-            A few questions about what you run and what you need. Ben reads every reply.
+            Answer what you can. Only email and company are required.
           </p>
         </Reveal>
 
@@ -207,28 +207,28 @@ export function InterestSection() {
             <Ticks className="text-si-accent/70" />
             <div className="relative z-10 grid gap-8">
               <Choice
-                legend="What do you run?"
+                legend="Model type"
                 value={modelType}
                 options={MODEL_TYPE}
                 onChange={setModelType}
               />
 
               <Choice
-                legend="What do you want from us?"
+                legend="What you need"
                 value={want}
                 options={WANT}
                 onChange={setWant}
               />
 
               <Choice
-                legend="What matters most?"
+                legend="What matters most"
                 value={priority}
                 options={PRIORITY}
                 onChange={setPriority}
               />
 
               <Choice
-                legend="Where does it run?"
+                legend="Where it runs"
                 value={where}
                 options={WHERE}
                 onChange={setWhere}
@@ -251,7 +251,7 @@ export function InterestSection() {
                 </label>
                 <label className="grid gap-2">
                   <span className="font-mono text-[11px] uppercase tracking-widest text-si-muted">
-                    Company name
+                    Company
                   </span>
                   <input
                     type="text"
@@ -267,7 +267,7 @@ export function InterestSection() {
 
               <details className="group border border-si-line bg-white">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left text-si-fg hover:bg-si-bg [&::-webkit-details-marker]:hidden [&::marker]:content-none">
-                  <span className="font-mono text-sm tracking-normal text-si-fg">Tell us more</span>
+                  <span className="font-mono text-sm tracking-normal text-si-fg">More detail</span>
                   <span className="relative inline-flex size-4 shrink-0" aria-hidden>
                     <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-current" />
                     <span className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-current transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none" />
@@ -283,7 +283,7 @@ export function InterestSection() {
 
                   <label className="grid gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-widest text-si-muted">
-                      What hardware runs it today
+                      Current hardware
                     </span>
                     <textarea
                       name={INTEREST_FORM.ENTRY_HARDWARE}
