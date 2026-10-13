@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CoDesignDiagram } from "@/components/silicon/CoDesign";
+import { DesignSpace } from "@/components/silicon/DesignSpace";
 import { Offerings } from "@/components/silicon/Offerings";
 import { DieVisual } from "@/components/silicon/fx/DieVisual";
 import { PauseScope } from "@/components/silicon/fx/PauseScope";
@@ -8,6 +9,12 @@ import { Reveal } from "@/components/silicon/fx/Reveal";
 import { Eyebrow, Shell, Ticks, h2Class } from "@/components/silicon/fx/chrome";
 
 const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
+
+const BALANCE = [
+  { term: "Power", detail: "Each token costs as little energy as possible." },
+  { term: "Speed", detail: "Each answer comes back as quickly as possible." },
+  { term: "Capacity", detail: "Each core holds as much context as possible." },
+];
 
 const PROBLEMS = [
   {
@@ -61,6 +68,22 @@ export function SiliconPage() {
                   className="si-border-beam si-cta-glow inline-flex min-h-11 items-center bg-si-cta px-5 py-2.5 text-sm font-semibold text-si-ink"
                 >
                   Register interest
+                </a>
+                <a
+                  href="#design-space"
+                  className="group inline-flex min-h-11 items-center gap-2 border border-si-hair px-5 py-2.5 text-sm text-si-paper transition-colors duration-200 hover:border-si-teal"
+                >
+                  Explore the design space
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden
+                  >
+                    <path d="M4 12h16M14 6l6 6-6 6" />
+                  </svg>
                 </a>
               </div>
               <p
@@ -130,12 +153,51 @@ export function SiliconPage() {
         </Shell>
       </section>
 
-      <section id="how" className="relative scroll-mt-24 overflow-hidden border-t border-si-hair bg-si-night text-si-paper">
+      <section id="design-space" className="relative scroll-mt-24 bg-si-bg text-si-fg">
+        <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
+        <Shell className="py-16 md:py-24 lg:py-32">
+          <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-16">
+            <div className="min-w-0 lg:col-span-5">
+              <Reveal>
+                <Eyebrow index="03">The design space</Eyebrow>
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h2 className={h2Class}>Every core is a balance.</h2>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
+                  Power, speed and context capacity compete for the same silicon. More of one means
+                  less of the others.
+                </p>
+              </Reveal>
+              <Reveal delay={0.14}>
+                <dl className="mt-8 grid max-w-[65ch] gap-4 border-t border-si-line pt-6">
+                  {BALANCE.map((item) => (
+                    <div key={item.term} className="grid gap-1 sm:grid-cols-[6.5rem_1fr] sm:gap-4">
+                      <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-si-accent sm:pt-0.5">
+                        {item.term}
+                      </dt>
+                      <dd className="text-sm leading-relaxed text-si-muted">{item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
+            </div>
+            <div className="mt-10 min-w-0 lg:col-span-7 lg:mt-0">
+              <Reveal delay={0.12}>
+                <DesignSpace />
+              </Reveal>
+            </div>
+          </div>
+        </Shell>
+      </section>
+
+      <section id="how" className="relative scroll-mt-24 overflow-hidden bg-si-night text-si-paper">
         <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0 opacity-50" />
         <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <Reveal>
-            <Eyebrow index="03" tone="dark">
+            <Eyebrow index="04" tone="dark">
               How it works
             </Eyebrow>
           </Reveal>
@@ -163,7 +225,7 @@ export function SiliconPage() {
           <Shell className="relative py-16 md:py-24 lg:py-32">
             <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-16">
               <div className="min-w-0 lg:col-span-7">
-                <Eyebrow index="04" tone="dark">
+                <Eyebrow index="05" tone="dark">
                   Contact
                 </Eyebrow>
                 <h2 className={h2Class}>Start with a conversation.</h2>

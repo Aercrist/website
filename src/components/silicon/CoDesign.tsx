@@ -125,22 +125,22 @@ function boxOf(el: HTMLElement, origin: DOMRect): Box {
   };
 }
 
-/* Offset is a beam's place in its fan, counted from the middle, so beams on either side bend apart evenly. */
-function hCurve(x1: number, y1: number, x2: number, y2: number, offset: number) {
+function hCurve(x1: number, y1: number, x2: number, y2: number, index: number) {
   const dx = Math.max(36, (x2 - x1) * 0.58);
-  const bow = offset * 12;
+  const bow = (index - 1) * 12;
   return `M ${n(x1)} ${n(y1)} C ${n(x1 + dx)} ${n(y1 + bow * 0.25)}, ${n(x2 - dx)} ${n(y2)}, ${n(x2)} ${n(y2)}`;
 }
 
-function vCurve(x1: number, y1: number, x2: number, y2: number, offset: number) {
+function vCurve(x1: number, y1: number, x2: number, y2: number, index: number) {
   const dy = Math.max(32, (y2 - y1) * 0.58);
-  const sway = offset * 18;
+  const sway = (index - 1) * 18;
   return `M ${n(x1)} ${n(y1)} C ${n(x1 + sway)} ${n(y1 + dy)}, ${n(x2 - sway * 0.35)} ${n(y2 - dy)}, ${n(x2)} ${n(y2)}`;
 }
 
 function measureBeams(
   container: HTMLElement,
   model: HTMLElement,
+  balance: HTMLElement,
   design: HTMLElement,
   stack: HTMLElement,
   moduleEl: HTMLElement,
@@ -151,40 +151,40 @@ function measureBeams(
   const desktop = window.matchMedia("(min-width: 768px)").matches;
   const mod = boxOf(moduleEl, origin);
   const out = boxOf(output, origin);
-  const inputs = [model, design];
-  const offsets = inputs.map((_, index) => index - (inputs.length - 1) / 2);
 
   if (!desktop) {
     const group = boxOf(stack, origin);
     const spread = Math.min(22, mod.width * 0.1);
-    const beams = offsets.map((offset, index) => ({
+    const starts = [0.2, 0.5, 0.8];
+    const beams = starts.map((t, index) => ({
       id: `in-${index}`,
-      d: vCurve(group.left + group.width * (0.5 + offset * 0.3), group.bottom, mod.cx + offset * spread, mod.top, offset),
+      d: vCurve(group.left + group.width * t, group.bottom, mod.cx + (index - 1) * spread, mod.top, index),
       delay: `${-index * 0.72}s`,
       duration: "3.2s",
     }));
     beams.push({
       id: "out",
-      d: vCurve(mod.cx, mod.bottom, out.cx, out.top, 0),
+      d: vCurve(mod.cx, mod.bottom, out.cx, out.top, 1),
       delay: "-1.15s",
       duration: "2.5s",
     });
     return beams;
   }
 
+  const inputs = [model, balance, design];
   const spread = Math.min(22, mod.height * 0.2);
   const beams = inputs.map((el, index) => {
     const card = boxOf(el, origin);
     return {
       id: `in-${index}`,
-      d: hCurve(card.right, card.cy, mod.left, mod.cy + offsets[index] * spread, offsets[index]),
+      d: hCurve(card.right, card.cy, mod.left, mod.cy + (index - 1) * spread, index),
       delay: `${-index * 0.72}s`,
       duration: "3.2s",
     };
   });
   beams.push({
     id: "out",
-    d: hCurve(mod.right, mod.cy, out.left, out.cy, 0),
+    d: hCurve(mod.right, mod.cy, out.left, out.cy, 1),
     delay: "-1.15s",
     duration: "2.55s",
   });
@@ -199,6 +199,7 @@ function sameBeams(a: Beam[], b: Beam[]) {
 function Diagram() {
   const containerRef = useRef<HTMLDivElement>(null);
   const modelRef = useRef<HTMLDivElement>(null);
+  const balanceRef = useRef<HTMLDivElement>(null);
   const designRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
   const moduleRef = useRef<HTMLDivElement>(null);
@@ -208,14 +209,15 @@ function Diagram() {
   useLayoutEffect(() => {
     const container = containerRef.current;
     const model = modelRef.current;
+    const balance = balanceRef.current;
     const design = designRef.current;
     const stack = stackRef.current;
     const moduleEl = moduleRef.current;
     const output = outputRef.current;
-    if (!container || !model || !design || !stack || !moduleEl || !output) return;
+    if (!container || !model || !balance || !design || !stack || !moduleEl || !output) return;
 
     const update = () => {
-      const next = measureBeams(container, model, design, stack, moduleEl, output);
+      const next = measureBeams(container, model, balance, design, stack, moduleEl, output);
       setBeams((current) => (sameBeams(current, next) ? current : next));
     };
 
@@ -259,9 +261,16 @@ function Diagram() {
         />
       ))}
       <div className="relative z-10 flex flex-col gap-20 md:flex-row md:items-center md:gap-14 lg:gap-20">
-        <div ref={stackRef} className="grid h-[16rem] grid-rows-2 gap-2.5 md:h-auto md:w-[32%] md:shrink-0 md:grid-rows-none md:gap-3">
+        <div ref={stackRef} className="grid h-[24rem] grid-rows-3 gap-2.5 md:h-auto md:w-[32%] md:shrink-0 md:grid-rows-none md:gap-3">
           <div ref={modelRef} className="min-h-0">
             <ModelCard />
+          </div>
+          <div ref={balanceRef} className="min-h-0">
+            <LabelCard
+              label="Your balance"
+              detail="Power, speed and capacity"
+              icon={<Mark name="balance" className="size-5 shrink-0" />}
+            />
           </div>
           <div ref={designRef} className="min-h-0">
             <LabelCard
@@ -293,7 +302,7 @@ export function CoDesignDiagram() {
         </div>
       </PauseScope>
       <figcaption className="sr-only">
-        Diagram: your model, with its weights, attention and context, comes together with a brain-inspired neuromorphic design in one co-designed core, which carries your model in silicon.
+        Diagram: your model, with its weights, attention and context, your balance of power, speed and capacity, and a brain-inspired neuromorphic design come together in one co-designed core, which carries your model in silicon.
       </figcaption>
     </figure>
   );

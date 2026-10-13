@@ -132,6 +132,16 @@ html {
   }
 }
 
+@keyframes si-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes si-sheen-sweep {
   0%,
   16% {
@@ -244,6 +254,12 @@ html {
   stroke-linecap: round;
   stroke-dasharray: 0.12 0.88;
   animation: si-dash 2.8s linear infinite;
+}
+
+.si-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: si-breathe 4.8s ease-in-out infinite;
 }
 
 /* Process rail. The green fill is a scale, not a stretched stroke-dash,
@@ -779,6 +795,7 @@ html {
 .si-off .si-anim,
 .si-off .si-border-beam::before,
 .si-off .si-dash,
+.si-off .si-breathe,
 .si-off .si-rail-fill,
 .si-off .si-rail-fill-y,
 .si-off .si-rail-pulse,
@@ -859,6 +876,7 @@ html {
   .si-anim,
   .si-border-beam::before,
   .si-dash,
+  .si-breathe,
   .si-rail-fill,
   .si-rail-fill-y,
   .si-rail-pulse,
@@ -889,6 +907,7 @@ html {
 
   .si-dash,
   .si-rail-pulse,
+  .si-breathe,
   .si-trace-pulse,
   .si-sheen,
   .si-beam-head,
