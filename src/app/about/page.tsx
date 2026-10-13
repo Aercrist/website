@@ -128,8 +128,7 @@ export default function AboutPage() {
             <p className="mt-2 leading-relaxed text-si-muted">
               A conventional computer moves data between memory and processor at every step of a
               model. Our cores keep memory next to the circuits that use it, and those circuits work
-              only when there is something to compute. How much power that saves depends on the model
-              and the balance you choose.
+              only when there is something to compute. How much power that saves depends on the model.
             </p>
           </div>
           <div>
@@ -137,13 +136,6 @@ export default function AboutPage() {
             <p className="mt-2 leading-relaxed text-si-muted">
               Weights and code can be copied once they leave your hands. Built into a core, the model
               becomes circuitry, and silicon is very hard to reverse engineer.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">You choose the balance</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              Power, speed and context capacity compete for the same silicon. You pick the balance,
-              and we build the core for it.
             </p>
           </div>
         </div>

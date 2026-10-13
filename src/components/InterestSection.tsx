@@ -135,7 +135,7 @@ export function InterestSection() {
       <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
       <Shell className="py-16 md:py-24 lg:py-32">
         <Reveal>
-          <Eyebrow index="06">Register interest</Eyebrow>
+          <Eyebrow index="05">Register interest</Eyebrow>
         </Reveal>
         <Reveal delay={0.06}>
           <h2 className={h2Class}>Tell us what you run.</h2>

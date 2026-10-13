@@ -52,12 +52,6 @@ const ICONS = {
       <path d="M7.75 8.5v7M12 8.5v7M16.25 8.5v7" />
     </>
   ),
-  balance: (
-    <>
-      <path d="M12 4.5l8 14H4z" />
-      <rect x="10.5" y="11.5" width="3" height="3" />
-    </>
-  ),
   spikes: <path d="M3.5 17h3.5l2-11 2 11h2l2-11 2 11h3.5" />,
 } as const;
 
