@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useId, useRef, useState, type RefObject } from "react";
+import { memo, useEffect, useId, useRef, useState, type RefObject, type SVGProps } from "react";
 import { Ticks } from "@/components/silicon/fx/chrome";
 import { useMotionEnabled } from "@/components/silicon/fx/Reveal";
 import { cn } from "@/lib/silicon/cn";
@@ -29,18 +29,41 @@ const CHANNEL = 8;
 const TILE_GAP = 4;
 const ENTRY = CORE_MAX + MOAT + CHANNEL / 2;
 const GLOW_R = 74;
+const AURA = 7; // the gap between the core and the crisp ring that breathes around it near Power
 
 const HOT: Rgb = [0, 190, 117];
-const COOL: Rgb = [105, 205, 194];
+const ICE: Rgb = [92, 232, 206]; // the calm cyan-green of a core tuned for power
+const DEEP: Rgb = [0, 150, 128]; // the core's fill at the Power corner, deep so its crisp edge stands out
 const SPARK: Rgb = [214, 255, 236];
+const MINT: Rgb = [150, 240, 215];
+const LINE: Rgb = [105, 205, 194]; // the board's teal linework
 const BODY: Rgb = [7, 22, 16];
 const LIME: Rgb = [120, 255, 190]; // the bright green that marks a part that just changed
 
-/* Pulses are single dashes moved along their trace with stroke-dashoffset. */
+/* Pulses are dashes moved along their trace with stroke-dashoffset: a white head, a bright
+   tail in a soft halo, and a faint trail behind. Speed stretches all three, so near the Speed
+   corner each pulse streaks past like a long exposure and leaves its trace lit behind it. */
 const HEAD = 3;
 const GAP = 1200;
 const SLOTS_PER_TRACE = 4;
 const EASE_SECONDS = 0.12;
+
+/* Pulse travel, in viewBox units per second, and launches per second on each lit trace. Both
+   grow exponentially with speed weight, so the middle of the triangle stays calm and the last
+   stretch to the Speed corner turns into a rush. */
+const PACE: [number, number] = [32, 2300];
+const RATE: [number, number] = [0.18, 10];
+
+/* Past WARP_FROM speed weight, streaks race outward from the core as in a jump to hyperspace,
+   and they reach full strength at the Speed corner. Each step toward Speed also sends a brief
+   rush through them and brightens the die, more strongly the nearer the corner it is. */
+const WARP_FROM = 0.35;
+const RUSH_FROM = 0.2;
+const WARP_STREAKS = 44;
+const WARP_SECONDS = 0.7; // one sweep outward, at full warp
+const WARP_REST = 0.3; // where a still frame catches the sweep
+const RUSH_RISE_SECONDS = 0.08;
+const RUSH_FALL_SECONDS = 0.6;
 
 /* A change flashes the part it touches: a burst that rises fast and settles in about 0.4 s.
    Memory blocks pop in past full size and shrink out. Without motion, a still green outline
@@ -69,6 +92,11 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
+/* From a to b on a log scale, so each step of t multiplies the value by the same amount. */
+function grow([a, b]: [number, number], t: number) {
+  return a * (b / a) ** t;
+}
+
 function clamp01(value: number) {
   return Math.max(0, Math.min(1, value));
 }
@@ -77,12 +105,23 @@ function smooth(t: number) {
   return t * t * (3 - 2 * t);
 }
 
+/* Rounds a share to one of 24 levels. The colours and lengths that follow it then change in
+   steps too small to see, and the elements that carry them are rewritten only when a drag
+   crosses a step, not on every frame. */
+function stepped(t: number) {
+  return Math.round(t * 24) / 24;
+}
+
 function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
 
 function css([r, g, b]: Rgb) {
   return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+
+function rgba([r, g, b]: Rgb, alpha: number) {
+  return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${alpha.toFixed(3)})`;
 }
 
 function pathOf(route: Pt[]) {
@@ -97,8 +136,8 @@ function lengthOf(route: Pt[]) {
   return total;
 }
 
-/* Signal traces, in the order they light up; the first two stay lit at full power weight.
-   Four run straight into or out of the core. Four cross the die in the channel ring around
+/* Signal traces. They rank ahead of the fan traces, so all of them stay lit and busy at every
+   weight. Four run straight into or out of the core. Four cross the die in the channel ring around
    the core, so they move inward as the core shrinks. */
 function signalRoutes(core: number): Pt[][] {
   const lane = core + MOAT + CHANNEL / 2;
@@ -167,6 +206,28 @@ const BRACKETS = [
   .map((corner) => pathOf(corner as Pt[]))
   .join("");
 
+/* The warp's streaks: rays from just outside the core, spread round the circle and scattered
+   in start and length by fixed steps, so the server and the browser draw the same ones. Rays
+   further out are longer, as in a jump to hyperspace. Each ray is drawn twice: whole and
+   faint, then its outer end bright, so it fades toward the core. */
+function warpPaths(layer: number) {
+  const whole: string[] = [];
+  const ends: string[] = [];
+  const ray = (dx: number, dy: number, from: number, to: number) =>
+    `M${(CX + dx * from).toFixed(1)} ${(CY + dy * from).toFixed(1)}L${(CX + dx * to).toFixed(1)} ${(CY + dy * to).toFixed(1)}`;
+  for (let i = 0; i < WARP_STREAKS; i += 1) {
+    const angle = ((i + 0.5 * layer + 0.4 * Math.sin(i * 2.3 + layer)) / WARP_STREAKS) * Math.PI * 2;
+    const from = 40 + 110 * ((i * 0.618 + layer * 0.31) % 1);
+    const to = from + 6 + from * (0.25 + 0.3 * ((i * 0.382 + layer * 0.57) % 1));
+    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+    whole.push(ray(dx, dy, from, to));
+    ends.push(ray(dx, dy, lerp(from, to, 0.55), to));
+  }
+  return { whole: whole.join(""), ends: ends.join("") };
+}
+
+const WARP_PATHS = [warpPaths(0), warpPaths(1)];
+
 /* Memory slots around the core, in the order they appear, two at a time on opposite sides.
    The first eight fill the sides, the first four as a pinwheel. The last sixteen tile the
    corners, nearest the core first. A "band" span runs from the channel ring around the core
@@ -220,19 +281,31 @@ function blockCount(capacity: number, current?: number) {
 }
 
 /* Everything the illustration shows, from the mix. Each value moves continuously with the
-   weights; the memory blocks are counted apart, by blockCount. */
+   weights; the memory blocks are counted apart, by blockCount. Toward Power the board turns
+   cool and crisp, the glow settles into a steady breath, the pulses run evenly and the energy
+   gauge drains to a sliver, while every signal trace stays lit and busy. */
 function lookOf({ power, speed, capacity }: Weights) {
+  const warp = stepped(smooth(clamp01((speed - WARP_FROM) / (1 - WARP_FROM))));
+  const tail = 6 + 40 * speed + 50 * warp + 10 * power;
   return {
     power,
     speed,
-    lit: lerp(TRACE_TOTAL, 2, power), // traces lit, counted in rank order
-    glow: lerp(1, 0.2, power),
-    swing: lerp(0.32, 0.08, power), // depth of each breath
-    breath: lerp(1.4, 6.5, power), // seconds per breath
-    reach: lerp(1.4, 0.6, power), // glow radius, as a share of GLOW_R
-    pace: lerp(32, 460, speed), // pulse travel, viewBox units per second
-    rate: lerp(0.18, 2.8, speed), // new pulses per second on each lit trace
-    tail: lerp(6, 46, speed),
+    warp,
+    rush: smooth(clamp01((speed - RUSH_FROM) / (1 - RUSH_FROM))), // strength of a rush toward Speed
+    crisp: stepped(smooth(power)), // how cool and crisp the linework is
+    lit: lerp(TRACE_TOTAL, SIGNAL_COUNT + 16, power), // traces lit, counted in rank order
+    glow: lerp(1, 0.8, power),
+    swing: lerp(0.32, 0.24, power), // depth of each breath
+    breath: lerp(1.4, 3.2, power), // seconds per breath
+    reach: lerp(1.4, 1.05, power), // glow radius, as a share of GLOW_R
+    pace: grow(PACE, speed) + 100 * power,
+    rate: grow(RATE, speed) + 0.8 * power,
+    steady: power, // how evenly pulses are spaced; at the Power corner they run like clockwork
+    head: HEAD + 12 * warp,
+    halo: 6 + 12 * speed + 28 * warp + 6 * power, // the soft glow round the front of a pulse
+    tail,
+    trail: tail + 150 * warp,
+    energy: lerp(0.94, 0.06, power), // the gauge's fill
     core: lerp(CORE_MAX, CORE_MIN, capacity),
   };
 }
@@ -244,20 +317,61 @@ function litness(rank: number, look: Look) {
 }
 
 function signalOpacity(rank: number, look: Look) {
-  return lerp(0.12, 0.7, litness(rank, look)).toFixed(3);
+  return lerp(0.12, 0.7 + 0.15 * Math.max(look.crisp, look.warp), litness(rank, look)).toFixed(3);
 }
 
+/* Unlit fan traces stay visible as fine lines near Power, so the board looks clean, not dark. */
 function fanOpacity(index: number, look: Look) {
-  return lerp(0.07, 0.42, litness(fanRank(index), look)).toFixed(3);
+  return lerp(lerp(0.07, 0.15, look.crisp), 0.42 + 0.14 * look.warp, litness(fanRank(index), look)).toFixed(3);
 }
 
 function hueOf(look: Look) {
-  return mix(HOT, COOL, look.power);
+  return mix(HOT, ICE, look.power);
 }
 
 function centreOf(look: Look) {
-  return mix(mix(SPARK, HOT, 0.3), COOL, look.power);
+  return mix(mix(SPARK, HOT, 0.3), mix(SPARK, ICE, 0.4), look.power);
 }
+
+function energyColour(look: Look) {
+  return css(mix(HOT, ICE, look.crisp));
+}
+
+/* The board's linework: soft teal, turning crisp cyan-green toward Power, with the signal
+   traces brighter toward Speed. */
+function boardLook(look: Look) {
+  return {
+    line: css(mix(LINE, ICE, look.crisp)),
+    edge: lerp(0.62, 0.92, look.crisp).toFixed(3),
+    bracket: lerp(0.45, 0.85, look.crisp).toFixed(3),
+    blockEdge: lerp(0.55, 0.9, look.crisp).toFixed(3),
+    signal: css(mix(mix(LINE, MINT, 0.6 * look.warp), ICE, look.crisp)),
+  };
+}
+
+/* What every pulse's layers share at the moment, as attribute values. Near Power the halos
+   thin out and the pulses read as crisp sparks; a speed flash fattens them for a moment. */
+function pulseLook(look: Look, burst: number) {
+  const dash = (length: number) => `${length.toFixed(1)} ${GAP}`;
+  return {
+    trail: { "stroke-dasharray": dash(look.trail), stroke: rgba(MINT, 0.2 + 0.3 * look.warp) },
+    halo: {
+      "stroke-dasharray": dash(look.halo),
+      stroke: rgba(mix(HOT, ICE, look.crisp), lerp(0.24, 0.12, look.crisp) + 0.08 * look.warp),
+      "stroke-width": (7 + 8 * burst).toFixed(2),
+    },
+    tail: {
+      "stroke-dasharray": dash(look.tail),
+      stroke: rgba(mix(MINT, ICE, look.crisp), 0.5 + 0.25 * look.warp),
+      "stroke-width": lerp(3, 2.2, look.warp).toFixed(2),
+    },
+    head: { "stroke-dasharray": dash(look.head), "stroke-width": (1.8 + 1.2 * burst + 0.6 * look.warp).toFixed(2) },
+  };
+}
+
+type PulseLook = ReturnType<typeof pulseLook>;
+type Layer = keyof PulseLook;
+const LAYERS: Layer[] = ["trail", "halo", "tail", "head"];
 
 function scaleOf(look: Look, swell = 1) {
   return `translate(${CX} ${CY}) scale(${((look.core / CORE_MAX) * swell).toFixed(4)})`;
@@ -298,22 +412,36 @@ function glowOf(look: Look, wave: number) {
   const heat = look.glow * (1 + look.swing * wave);
   return {
     opacity: clamp01(0.9 * heat),
-    body: mix(BODY, hueOf(look), 0.16 + 0.42 * heat),
+    body: mix(BODY, mix(HOT, DEEP, look.power), 0.16 + 0.42 * heat),
   };
 }
 
-function tailDash(look: Look) {
-  return `${look.tail.toFixed(1)} ${GAP}`;
+/* The crisp ring around the core breathes with the glow, and only shows toward Power. */
+function auraOpacity(look: Look, wave: number) {
+  return (look.crisp * (0.5 + 0.3 * wave)).toFixed(3);
 }
 
-/* A still frame of pulses: one per lit trace when slow, two when fast, with longer tails.
-   Used for reduced motion, for the first paint, and to seed the animation. */
+/* One of the warp's two layers of streaks, at a point in its sweep. The layers take turns
+   sweeping outward from the core and fade in and out as they go, so the flow has no seam.
+   Only their transform and opacity change, which the compositor handles alone. */
+function warpFrame(look: Look, layer: number, sweep: number, rush: number) {
+  const u = (sweep + layer / WARP_PATHS.length) % 1;
+  return {
+    opacity: Math.max(0.9 * look.warp, rush) * Math.sin(Math.PI * u),
+    scale: grow([0.6, 1.9], u),
+  };
+}
+
+/* A still frame of pulses: one per lit trace when calm, two when fast or tuned for power, each
+   head partway along its trace with its tail behind it. Used for reduced motion, for the first
+   paint, and to seed the animation. */
 function restingPulses(rank: number, length: number, look: Look) {
   const lit = litness(rank, look);
+  const busy = Math.max(look.speed, look.power);
   return Array.from({ length: SLOTS_PER_TRACE }, (_, slot) => {
-    const share = clamp01(1 + look.speed - slot);
+    const share = clamp01(1 + busy - slot);
     const along = (0.17 + rank * 0.41 + slot * 0.5) % 1;
-    return { at: look.tail + (length - look.tail) * (0.12 + 0.76 * along), weight: lit * share };
+    return { at: length * (0.3 + 0.62 * along), weight: lit * share };
   });
 }
 
@@ -348,32 +476,33 @@ function blockState(block: Block, now: number) {
   };
 }
 
-/* A flash's brightness: it climbs for RISE_SECONDS after each kick, then falls. Age drives
+/* A flash's brightness: it climbs for its rise time after each kick, then falls. Age drives
    the rim outward from the last kick. */
 type Burst = { level: number; rise: number; age: number };
 
-function stepBurst(burst: Burst, dt: number) {
+function stepBurst(burst: Burst, dt: number, rise = RISE_SECONDS, fall = FALL_SECONDS) {
   burst.age += dt;
   if (burst.rise > 0) {
     burst.rise -= dt;
-    burst.level = Math.min(1, burst.level + dt / RISE_SECONDS);
+    burst.level = Math.min(1, burst.level + dt / rise);
   } else {
-    burst.level = Math.max(0, burst.level - dt / FALL_SECONDS);
+    burst.level = Math.max(0, burst.level - dt / fall);
   }
 }
 
 type Flashy = "power" | "speed";
 const FLASHY: Flashy[] = ["power", "speed"];
 
-/* Where the illustration is heading. Flashes counts the changes big enough to flash. */
-type Goal = Weights & { blocks: number; flashes: Record<Flashy, number> };
+/* Where the illustration is heading. Flashes counts the changes big enough to flash; rushes
+   counts the speed flashes that came from a move toward Speed. */
+type Goal = Weights & { blocks: number; flashes: Record<Flashy, number>; rushes: number };
 
 /* What a reader just saw change, biggest first. Memory counts only when blocks come or go. */
 function wordsFor(from: Goal, to: Goal) {
   const changes: [number, string][] = [];
   const power = to.power - from.power;
   const speed = to.speed - from.speed;
-  if (Math.abs(power) >= FIRST_STEP) changes.push([Math.abs(power), power > 0 ? "Lower power" : "Higher power"]);
+  if (Math.abs(power) >= FIRST_STEP) changes.push([Math.abs(power), power > 0 ? "Sips power" : "Higher power"]);
   if (Math.abs(speed) >= FIRST_STEP) changes.push([Math.abs(speed), speed > 0 ? "Faster" : "Slower"]);
   if (to.blocks !== from.blocks) {
     changes.push([Math.abs(to.capacity - from.capacity), to.blocks > from.blocks ? "More memory" : "Less memory"]);
@@ -385,8 +514,13 @@ type Lane = { charge: number; due: number; at: number[]; live: boolean[] };
 
 type Layered<T extends SVGElement> = { group: SVGGElement; halo: T; line: T };
 
+type Pulse = { group: SVGGElement } & Record<Layer, SVGPathElement>;
+
 type Parts = {
+  edge: SVGRectElement;
+  brackets: SVGPathElement;
   core: SVGGElement;
+  aura: SVGRectElement;
   rim: SVGRectElement;
   stops: SVGStopElement[];
   glow: SVGCircleElement;
@@ -396,7 +530,12 @@ type Parts = {
   signals: SVGPathElement[];
   traceFlashes: Layered<SVGPathElement>[];
   fans: SVGPathElement[];
-  pulses: { group: SVGGElement; halo: SVGPathElement; tail: SVGPathElement; head: SVGPathElement }[][];
+  pulses: Pulse[][];
+  warps: SVGSVGElement[];
+  bloom: HTMLElement;
+  gaugeFill: HTMLElement;
+  gaugeFlash: HTMLElement;
+  gaugeMark: HTMLElement;
 };
 
 function collect(panel: HTMLElement): Parts {
@@ -408,7 +547,10 @@ function collect(panel: HTMLElement): Parts {
     });
   const groups = all<SVGGElement>("pulse");
   return {
+    edge: all<SVGRectElement>("edge")[0],
+    brackets: all<SVGPathElement>("brackets")[0],
     core: all<SVGGElement>("core")[0],
+    aura: all<SVGRectElement>("aura")[0],
     rim: all<SVGRectElement>("rim")[0],
     stops: all<SVGStopElement>("stop"),
     glow: all<SVGCircleElement>("glow")[0],
@@ -420,14 +562,19 @@ function collect(panel: HTMLElement): Parts {
     fans: all<SVGPathElement>("fan"),
     pulses: Array.from({ length: SIGNAL_COUNT }, (_, rank) =>
       groups.slice(rank * SLOTS_PER_TRACE, (rank + 1) * SLOTS_PER_TRACE).map((group) => {
-        const [halo, tail, head] = Array.from(group.querySelectorAll<SVGPathElement>("path"));
-        return { group, halo, tail, head };
+        const [trail, halo, tail, head] = Array.from(group.querySelectorAll<SVGPathElement>("path"));
+        return { group, trail, halo, tail, head };
       }),
     ),
+    warps: all<SVGSVGElement>("warp"),
+    bloom: all<HTMLElement>("bloom")[0],
+    gaugeFill: all<HTMLElement>("gauge-fill")[0],
+    gaugeFlash: all<HTMLElement>("gauge-flash")[0],
+    gaugeMark: all<HTMLElement>("gauge-mark")[0],
   };
 }
 
-/* Writes an attribute only when its value changes. */
+/* Writes an attribute, or with a "style:" prefix a style property, only when its value changes. */
 function writer() {
   const seen = new Map<Element, Map<string, string>>();
   return (el: Element, name: string, value: string) => {
@@ -438,7 +585,8 @@ function writer() {
     }
     if (attrs.get(name) === value) return;
     attrs.set(name, value);
-    el.setAttribute(name, value);
+    if (name.startsWith("style:")) (el as HTMLElement | SVGElement).style.setProperty(name.slice(6), value);
+    else el.setAttribute(name, value);
   };
 }
 
@@ -451,39 +599,78 @@ function writeRect(el: Element, rect: Record<"x" | "y" | "width" | "height", str
   write(el, "height", rect.height);
 }
 
+/* The board and the traces' shapes. Returns the traces' paths, which the pulses take up as
+   they run. */
 function paintShape(parts: Parts, look: Look, write: Write) {
   const paths = signalRoutes(look.core).map(pathOf);
-  const dash = tailDash(look);
+  const board = boardLook(look);
+  write(parts.edge, "stroke", board.line);
+  write(parts.edge, "stroke-opacity", board.edge);
+  write(parts.brackets, "stroke", board.line);
+  write(parts.brackets, "stroke-opacity", board.bracket);
+  for (const block of parts.blocks) {
+    write(block, "stroke", board.line);
+    write(block, "stroke-opacity", board.blockEdge);
+  }
   parts.signals.forEach((path, rank) => {
     write(path, "d", paths[rank]);
+    write(path, "stroke", board.signal);
     write(path, "stroke-opacity", signalOpacity(rank, look));
     write(parts.traceFlashes[rank].halo, "d", paths[rank]);
     write(parts.traceFlashes[rank].line, "d", paths[rank]);
-    for (const pulse of parts.pulses[rank]) {
-      for (const layer of [pulse.halo, pulse.tail, pulse.head]) write(layer, "d", paths[rank]);
-      write(pulse.halo, "stroke-dasharray", dash);
-      write(pulse.tail, "stroke-dasharray", dash);
-    }
   });
-  parts.fans.forEach((path, index) => write(path, "stroke-opacity", fanOpacity(index, look)));
+  parts.fans.forEach((path, index) => {
+    write(path, "stroke", board.line);
+    write(path, "stroke-opacity", fanOpacity(index, look));
+  });
+  return paths;
 }
 
-/* The glow, the core and its rim. A power flash swells and brightens all three, and the rim
-   spreads outward as the flash fades. Without motion, "marked" shows the rim, still. */
-function paintCore(parts: Parts, look: Look, wave: number, burst: number, spread: number, marked: boolean, write: Write) {
+/* The glow, the core, its crisp ring and its rim. A power flash swells and brightens them, and
+   the rim spreads outward as the flash fades; a rush toward Speed floods the glow with light.
+   Without motion, "marked" shows the rim, still. */
+function paintCore(
+  parts: Parts,
+  look: Look,
+  wave: number,
+  burst: number,
+  spread: number,
+  rush: number,
+  marked: boolean,
+  write: Write,
+) {
   const hue = hueOf(look);
   const glow = glowOf(look, wave);
   const swell = 1 + 0.14 * burst;
-  write(parts.glow, "r", (glowRadius(look) + 30 * burst).toFixed(2));
-  write(parts.glow, "opacity", clamp01(glow.opacity + 0.8 * burst).toFixed(3));
-  write(parts.stops[0], "stop-color", css(mix(centreOf(look), SPARK, burst)));
+  write(parts.glow, "r", (glowRadius(look) + 30 * burst + 26 * rush).toFixed(2));
+  write(parts.glow, "opacity", clamp01(glow.opacity + 0.8 * burst + 0.5 * rush).toFixed(3));
+  write(parts.stops[0], "stop-color", css(mix(centreOf(look), SPARK, Math.max(burst, rush))));
   for (const stop of parts.stops.slice(1)) write(stop, "stop-color", css(mix(hue, HOT, burst)));
   write(parts.core, "transform", scaleOf(look, swell));
   write(parts.body, "fill", css(mix(glow.body, HOT, 0.5 * burst)));
   write(parts.body, "stroke", css(mix(hue, LIME, burst)));
   write(parts.body, "stroke-width", (1.3 + 1.2 * burst).toFixed(2));
+  write(parts.aura, "opacity", auraOpacity(look, wave));
   writeRect(parts.rim, rimRect(look, look.core * swell + 5 + 12 * spread), write);
   write(parts.rim, "opacity", (marked ? 1 : burst).toFixed(3));
+}
+
+/* The gauge drains as power weight rises. A power flash lights its fill; without motion, an
+   outline marks it instead. */
+function paintGauge(parts: Parts, look: Look, burst: number, marked: boolean, write: Write) {
+  write(parts.gaugeFill, "style:transform", `scaleX(${look.energy.toFixed(4)})`);
+  write(parts.gaugeFill, "style:background-color", energyColour(look));
+  write(parts.gaugeFlash, "style:opacity", burst.toFixed(3));
+  write(parts.gaugeMark, "style:opacity", marked ? "1" : "0");
+}
+
+function paintWarp(parts: Parts, look: Look, sweep: number, rush: number, write: Write) {
+  parts.warps.forEach((layer, index) => {
+    const frame = warpFrame(look, index, sweep, rush);
+    write(layer, "style:opacity", frame.opacity.toFixed(3));
+    if (frame.opacity > 0) write(layer, "style:transform", `scale(${frame.scale.toFixed(4)})`);
+  });
+  write(parts.bloom, "style:opacity", (0.6 * rush).toFixed(3));
 }
 
 /* A speed flash lights every signal trace, the lit ones brightest. */
@@ -512,28 +699,26 @@ function paintBlocks(parts: Parts, look: Look, blocks: Block[], now: number, mot
   });
 }
 
-function paintPulse(
-  pulse: Parts["pulses"][number][number],
-  at: number,
-  opacity: number,
-  look: Look,
-  burst: number,
-  write: Write,
-) {
+/* Writes a pulse only while it shows, so the hidden ones cost nothing. Each layer's dash ends
+   at the head, so its offset is its own length less the distance run. Away from Speed the
+   trail is no longer than the tail and lies under it, so it is hidden and left alone. */
+function paintPulse(pulse: Pulse, d: string, at: number, opacity: number, look: Look, shared: PulseLook, write: Write) {
   write(pulse.group, "opacity", opacity.toFixed(3));
   if (opacity <= 0) return;
-  const tail = (look.tail - at).toFixed(1);
-  write(pulse.halo, "stroke-dashoffset", tail);
-  write(pulse.tail, "stroke-dashoffset", tail);
-  write(pulse.head, "stroke-dashoffset", (HEAD - at).toFixed(1));
-  write(pulse.halo, "stroke-width", (7 + 8 * burst).toFixed(2));
-  write(pulse.head, "stroke-width", (1.8 + 1.2 * burst).toFixed(2));
+  write(pulse.trail, "visibility", look.warp > 0 ? "visible" : "hidden");
+  for (const layer of LAYERS) {
+    if (layer === "trail" && look.warp <= 0) continue;
+    const el = pulse[layer];
+    write(el, "d", d);
+    for (const [name, value] of Object.entries(shared[layer])) write(el, name, value);
+    write(el, "stroke-dashoffset", (look[layer] - at).toFixed(1));
+  }
 }
 
 /* Runs the illustration until the returned cleanup. With motion, a frame loop eases toward
-   the latest weights, breathes the glow, moves the pulses and plays the flashes while the
-   illustration is on screen. Without motion, each change paints one still frame, and a timer
-   clears its outlines. */
+   the latest weights, breathes the glow, moves the pulses and the warp, and plays the flashes
+   while the illustration is on screen. Without motion, each change paints one still frame,
+   and a timer clears its outlines. */
 function drive(
   panel: HTMLElement,
   target: RefObject<Goal>,
@@ -546,6 +731,7 @@ function drive(
   let shown: Weights = { power: start.power, speed: start.speed, capacity: start.capacity };
   let look = lookOf(shown);
   let lengths = signalRoutes(look.core).map(lengthOf);
+  let paths = signalRoutes(look.core).map(pathOf);
   let painted: Weights | null = null;
   const lanes: Lane[] = lengths.map((length, rank) => {
     const resting = restingPulses(rank, length, look);
@@ -568,7 +754,10 @@ function drive(
     speed: { level: 0, rise: 0, age: RING_SECONDS },
   };
   const marks: Record<Flashy, number> = { power: -Infinity, speed: -Infinity };
+  let rushes = start.rushes;
+  const rush: Burst = { level: 0, rise: 0, age: 0 };
   let phase = 0;
+  let sweep = WARP_REST;
   let last = 0;
   let frame = 0;
   let timer = 0;
@@ -581,6 +770,7 @@ function drive(
   const settle = () => {
     const goal = target.current;
     Object.assign(seen, goal.flashes);
+    rushes = goal.rushes;
     count = goal.blocks;
     blocks.forEach((block, index) => {
       block.on = index < count;
@@ -619,7 +809,7 @@ function drive(
     ) {
       painted = shown;
       lengths = signalRoutes(look.core).map(lengthOf);
-      paintShape(parts, look, write);
+      paths = paintShape(parts, look, write);
     }
 
     if (goal.blocks !== count) {
@@ -643,14 +833,24 @@ function drive(
         marks[key] = now;
       }
     }
+    if (goal.rushes !== rushes) {
+      rushes = goal.rushes;
+      if (motion) rush.rise = RUSH_RISE_SECONDS;
+    }
 
+    /* Without motion every part holds still: the warp's streaks and the pulses' long trails
+       are drawn once, where a frame of the motion would catch them. */
     if (!motion) {
-      paintCore(parts, look, 0, 0, 0, now - marks.power < MARK_MS, write);
+      const powerMarked = now - marks.power < MARK_MS;
+      paintCore(parts, look, 0, 0, 0, 0, powerMarked, write);
+      paintWarp(parts, look, WARP_REST, 0, write);
+      paintGauge(parts, look, 0, powerMarked, write);
       paintTraceFlash(parts, look, now - marks.speed < MARK_MS ? 1 : 0, write);
       paintBlocks(parts, look, blocks, now, false, write);
+      const shared = pulseLook(look, 0);
       lengths.forEach((length, rank) => {
         restingPulses(rank, length, look).forEach((pulse, slot) => {
-          paintPulse(parts.pulses[rank][slot], pulse.at, pulse.weight, look, 0, write);
+          paintPulse(parts.pulses[rank][slot], paths[rank], pulse.at, pulse.weight, look, shared, write);
         });
       });
       const ends = [marks.power, marks.speed, ...blocks.map((block) => block.at)]
@@ -662,15 +862,21 @@ function drive(
     }
 
     for (const key of FLASHY) stepBurst(bursts[key], dt);
+    stepBurst(rush, dt, RUSH_RISE_SECONDS, RUSH_FALL_SECONDS);
     const power = smooth(bursts.power.level);
     const speed = smooth(bursts.speed.level);
+    const rushing = smooth(rush.level) * look.rush;
     const spread = 1 - (1 - clamp01(bursts.power.age / RING_SECONDS)) ** 2;
 
     phase = (phase + (dt * Math.PI * 2) / look.breath) % (Math.PI * 2);
-    paintCore(parts, look, Math.sin(phase), power, spread, false, write);
+    sweep = (sweep + (dt * (0.4 + 0.6 * look.warp + 2.5 * rushing)) / WARP_SECONDS) % 1;
+    paintCore(parts, look, Math.sin(phase), power, spread, rushing, false, write);
+    paintWarp(parts, look, sweep, rushing, write);
+    paintGauge(parts, look, power, false, write);
     paintTraceFlash(parts, look, speed, write);
     paintBlocks(parts, look, blocks, now, true, write);
 
+    const shared = pulseLook(look, speed);
     lanes.forEach((lane, rank) => {
       const lit = litness(rank, look);
       lane.charge += dt * look.rate * lit;
@@ -680,18 +886,18 @@ function drive(
           lane.live[free] = true;
           lane.at[free] = 0;
           lane.charge = 0;
-          lane.due = 0.5 + Math.random();
+          lane.due = lerp(0.5 + Math.random(), 1, look.steady);
         }
       }
       lane.at.forEach((at, slot) => {
         if (!lane.live[slot]) {
-          paintPulse(parts.pulses[rank][slot], at, 0, look, speed, write);
+          paintPulse(parts.pulses[rank][slot], paths[rank], at, 0, look, shared, write);
           return;
         }
         const next = at + dt * look.pace;
         lane.at[slot] = next;
-        if (next - look.tail > lengths[rank]) lane.live[slot] = false;
-        paintPulse(parts.pulses[rank][slot], next, lane.live[slot] ? lit : 0, look, speed, write);
+        if (next - look.trail > lengths[rank]) lane.live[slot] = false;
+        paintPulse(parts.pulses[rank][slot], paths[rank], next, lane.live[slot] ? lit : 0, look, shared, write);
       });
     });
 
@@ -725,20 +931,64 @@ function drive(
   };
 }
 
+/* Attribute values as JSX props, for the first paint. */
+function propsOf(attrs: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(attrs).map(([name, value]) => [name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()), value]),
+  );
+}
+
+/* What each pulse layer keeps for good: the trail is fine and the head is white. */
+const LAYER_BASE: Record<Layer, SVGProps<SVGPathElement>> = {
+  trail: { strokeWidth: 1.4 },
+  halo: {},
+  tail: {},
+  head: { stroke: "#f2fff9" },
+};
+
+/* The energy gauge: how much energy the core draws, with no numbers. It sits in the corner
+   away from the caption, so the two never meet: top left from md up, bottom left on phones,
+   where it is a little smaller to stay clear of the die. */
+function Gauge({ first }: { first: Look }) {
+  const lime = css(LIME);
+  return (
+    <div className="pointer-events-none absolute bottom-[3px] left-4 flex flex-col gap-[3px] bg-si-night/80 px-[3px] py-[2px] md:top-[3px] md:bottom-auto md:left-[18px] md:gap-1 md:px-1 md:py-[3px]">
+      <span className="font-mono text-[7px] leading-none tracking-[0.2em] text-si-teal uppercase md:text-[8px]">Energy</span>
+      <span className="relative h-1 w-9 border border-si-teal/50 bg-si-night md:h-1.5 md:w-12">
+        <span
+          data-part="gauge-fill"
+          className="absolute inset-0 origin-left will-change-transform"
+          style={{ transform: `scaleX(${first.energy.toFixed(4)})`, backgroundColor: energyColour(first) }}
+        >
+          <span data-part="gauge-flash" className="absolute inset-0 opacity-0" style={{ backgroundColor: lime }} />
+        </span>
+        {[1, 2, 3].map((quarter) => (
+          <span key={quarter} className="absolute inset-y-0 w-px bg-si-night/80" style={{ left: `${quarter * 25}%` }} />
+        ))}
+        <span data-part="gauge-mark" className="absolute -inset-[3px] border opacity-0" style={{ borderColor: lime }} />
+      </span>
+    </div>
+  );
+}
+
 /* The drawing, painted from the first weights. Later changes are written straight to the
-   elements by drive(), so this never re-renders. It is two layers: the board, which changes
-   only with the weights and while a block pops, and above it the glow, flashes, pulses and
-   core, which change every frame and sit on their own compositing layer so the board is not
-   repainted with them. */
+   elements by drive(), so this never re-renders. It is layered: the board, which changes only
+   with the weights and while a block pops; the warp's two layers of streaks, which only move
+   and fade; the glow, flashes, pulses and core, which change every frame and sit on their own
+   compositing layer so the board is not repainted with them; then the light a rush adds, and
+   the energy gauge. */
 const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: number }) {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const glowId = `${rawId}-glow`;
   const gridId = `${rawId}-grid`;
   const cellsId = `${rawId}-cells`;
+  const warpId = `${rawId}-warp`;
 
   const hue = hueOf(first);
   const glow = glowOf(first, 0);
   const routes = signalRoutes(first.core);
+  const board = boardLook(first);
+  const shared = pulseLook(first, 0);
   const lime = css(LIME);
 
   return (
@@ -760,23 +1010,32 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
             data-part="fan"
             d={d}
             fill="none"
-            stroke="rgb(105,205,194)"
+            stroke={board.line}
             strokeWidth="0.7"
             strokeOpacity={fanOpacity(index, first)}
           />
         ))}
 
         <rect
+          data-part="edge"
           x={CX - DIE}
           y={CY - DIE}
           width={DIE * 2}
           height={DIE * 2}
           fill="#071610"
-          stroke="rgba(105,205,194,0.62)"
+          stroke={board.line}
+          strokeOpacity={board.edge}
           strokeWidth="1.2"
         />
         <rect x={CX - DIE} y={CY - DIE} width={DIE * 2} height={DIE * 2} fill={`url(#${gridId})`} />
-        <path d={BRACKETS} fill="none" stroke="rgba(105,205,194,0.45)" strokeWidth="1" />
+        <path
+          data-part="brackets"
+          d={BRACKETS}
+          fill="none"
+          stroke={board.line}
+          strokeOpacity={board.bracket}
+          strokeWidth="1"
+        />
 
         {DIE_PADS.map((pad) => (
           <rect
@@ -798,7 +1057,8 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
             {...blockRect(index, first)}
             opacity={index < blocks ? 1 : 0}
             fill={`url(#${cellsId})`}
-            stroke="rgba(105,205,194,0.55)"
+            stroke={board.line}
+            strokeOpacity={board.blockEdge}
             strokeWidth="0.8"
           />
         ))}
@@ -809,12 +1069,38 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
             data-part="signal"
             d={pathOf(route)}
             fill="none"
-            stroke="rgb(105,205,194)"
+            stroke={board.signal}
             strokeWidth="1.1"
             strokeOpacity={signalOpacity(rank, first)}
           />
         ))}
       </svg>
+
+      {WARP_PATHS.map((rays, layer) => {
+        const still = warpFrame(first, layer, WARP_REST, 0);
+        return (
+          <svg
+            key={layer}
+            data-part="warp"
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 size-full will-change-[transform,opacity]"
+            style={{ opacity: still.opacity.toFixed(3), transform: `scale(${still.scale.toFixed(4)})` }}
+          >
+            <defs>
+              <radialGradient id={`${warpId}-${layer}`} gradientUnits="userSpaceOnUse" cx={CX} cy={CY} r="200">
+                <stop offset="0.2" stopColor={css(MINT)} stopOpacity="0" />
+                <stop offset="0.45" stopColor={css(MINT)} stopOpacity="0.55" />
+                <stop offset="1" stopColor={css(SPARK)} stopOpacity="1" />
+              </radialGradient>
+            </defs>
+            <g fill="none" stroke={`url(#${warpId}-${layer})`} strokeLinecap="round">
+              <path d={rays.whole} strokeWidth="0.9" strokeOpacity="0.5" />
+              <path d={rays.ends} strokeWidth="1.4" />
+            </g>
+          </svg>
+        );
+      })}
 
       <svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -868,38 +1154,35 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
           const d = pathOf(route);
           return restingPulses(rank, lengthOf(route), first).map((pulse, slot) => (
             <g key={`${rank}-${slot}`} data-part="pulse" opacity={pulse.weight.toFixed(3)}>
-              <path
-                d={d}
-                fill="none"
-                stroke="rgba(0,190,117,0.24)"
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeDasharray={tailDash(first)}
-                strokeDashoffset={(first.tail - pulse.at).toFixed(1)}
-              />
-              <path
-                d={d}
-                fill="none"
-                stroke="rgba(150,240,215,0.5)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray={tailDash(first)}
-                strokeDashoffset={(first.tail - pulse.at).toFixed(1)}
-              />
-              <path
-                d={d}
-                fill="none"
-                stroke="#f2fff9"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeDasharray={`${HEAD} ${GAP}`}
-                strokeDashoffset={(HEAD - pulse.at).toFixed(1)}
-              />
+              {LAYERS.map((layer) => (
+                <path
+                  key={layer}
+                  d={d}
+                  fill="none"
+                  strokeLinecap="round"
+                  {...LAYER_BASE[layer]}
+                  {...propsOf(shared[layer])}
+                  visibility={layer === "trail" && first.warp <= 0 ? "hidden" : undefined}
+                  strokeDashoffset={(first[layer] - pulse.at).toFixed(1)}
+                />
+              ))}
             </g>
           ));
         })}
 
         <g data-part="core" transform={scaleOf(first)}>
+          <rect
+            data-part="aura"
+            x={-CORE_MAX - AURA}
+            y={-CORE_MAX - AURA}
+            width={(CORE_MAX + AURA) * 2}
+            height={(CORE_MAX + AURA) * 2}
+            fill="none"
+            stroke={css(ICE)}
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            opacity={auraOpacity(first, 0)}
+          />
           <rect
             data-part="body"
             x={-CORE_MAX}
@@ -936,6 +1219,13 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
           />
         ))}
       </svg>
+
+      <div
+        data-part="bloom"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(214,255,236,0.5),rgba(0,190,117,0.2)_32%,transparent_62%)] opacity-0 will-change-[opacity]"
+      />
+
+      <Gauge first={first} />
     </>
   );
 });
@@ -947,7 +1237,14 @@ export function BalanceChip({ power, speed, capacity, className }: Weights & { c
   const panelRef = useRef<HTMLDivElement>(null);
   const motion = useMotionEnabled();
   const [first] = useState(() => ({ look: lookOf({ power, speed, capacity }), blocks: blockCount(capacity) }));
-  const target = useRef<Goal>({ power, speed, capacity, blocks: first.blocks, flashes: { power: 0, speed: 0 } });
+  const target = useRef<Goal>({
+    power,
+    speed,
+    capacity,
+    blocks: first.blocks,
+    flashes: { power: 0, speed: 0 },
+    rushes: 0,
+  });
   const wake = useRef<(() => void) | null>(null);
   const flashed = useRef({ power: { at: -Infinity, value: power }, speed: { at: -Infinity, value: speed } });
   const story = useRef<{ from: Goal; waiting: number | null } | null>(null);
@@ -962,14 +1259,16 @@ export function BalanceChip({ power, speed, capacity, className }: Weights & { c
 
     const values = { power, speed };
     const flashes = { ...before.flashes };
+    let rushes = before.rushes;
     for (const key of FLASHY) {
       const mark = flashed.current[key];
       const step = now - mark.at > CALM_MS ? FIRST_STEP : NEXT_STEP;
       if (Math.abs(values[key] - mark.value) < step) continue;
+      if (key === "speed" && values.speed > mark.value) rushes += 1;
       flashed.current[key] = { at: now, value: values[key] };
       flashes[key] += 1;
     }
-    target.current = { power, speed, capacity, blocks: blockCount(capacity, before.blocks), flashes };
+    target.current = { power, speed, capacity, blocks: blockCount(capacity, before.blocks), flashes, rushes };
     wake.current?.();
 
     // The caption tells the whole change since it last went away, not each step of a drag.
