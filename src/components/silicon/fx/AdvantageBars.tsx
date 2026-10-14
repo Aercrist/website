@@ -37,7 +37,9 @@ function spoken(decades: number) {
 }
 
 /* Bars that follow the design-space crosshair. Each corner's weight sets its bar on the log
-   axis, and the bars glide to each new value unless the reader prefers reduced motion. */
+   axis, and the bars glide to each new value unless the reader prefers reduced motion.
+   Below md the panel is short enough to sit under the triangle on a phone screen, so the axis
+   title runs across the top: up the side it would be taller than the plot. */
 export function AdvantageBars({ power, speed, capacity, className }: Weights & { className?: string }) {
   const decades = { power: decadesOf(power), speed: decadesOf(speed), capacity: decadesOf(capacity) };
   const description = `The bars show an advantage over the state of the art of about ${spoken(decades.power)} times for power, ${spoken(decades.speed)} times for speed and ${spoken(decades.capacity)} times for capacity.`;
@@ -47,11 +49,11 @@ export function AdvantageBars({ power, speed, capacity, className }: Weights & {
       role="img"
       aria-label={description}
       className={cn(
-        "@container grid h-60 grid-cols-[auto_auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] border border-si-line bg-si-bg/60 px-3 pt-4 pb-3 sm:h-auto",
+        "@container grid grid-cols-[auto_auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] border border-si-line bg-si-bg/60 px-3 pt-4 pb-3 max-md:h-38 max-md:grid-cols-[auto_minmax(0,1fr)] max-md:grid-rows-[auto_minmax(0,1fr)_auto] max-md:pt-3",
         className,
       )}
     >
-      <span className="mr-1.5 rotate-180 self-center text-[11px] leading-none whitespace-nowrap text-si-muted [writing-mode:vertical-rl]">
+      <span className="mr-1.5 rotate-180 self-center text-[11px] leading-none whitespace-nowrap text-si-muted [writing-mode:vertical-rl] max-md:col-span-2 max-md:mr-0 max-md:mb-3 max-md:rotate-0 max-md:[writing-mode:horizontal-tb]">
         Advantage over state of the art
       </span>
 
@@ -89,7 +91,7 @@ export function AdvantageBars({ power, speed, capacity, className }: Weights & {
       </div>
 
       {/* Labels stay centred under their bars; a narrow panel drops the letter-spacing so they fit. */}
-      <div className="col-start-3 grid grid-cols-3 pt-2">
+      <div className="col-start-3 grid grid-cols-3 pt-2 max-md:col-start-2">
         {BARS.map(({ key, label }) => (
           <span
             key={key}

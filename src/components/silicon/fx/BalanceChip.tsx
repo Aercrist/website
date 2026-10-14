@@ -23,9 +23,10 @@ const JOG = 89.5;
 const FLOOR = 86;
 const BOARD_PAD = 140;
 const CORE_MAX = 30;
-const CORE_MIN = 23;
+const CORE_MIN = 19;
 const MOAT = 2;
 const CHANNEL = 8;
+const TILE_GAP = 4;
 const ENTRY = CORE_MAX + MOAT + CHANNEL / 2;
 const GLOW_R = 74;
 
@@ -33,6 +34,7 @@ const HOT: Rgb = [0, 190, 117];
 const COOL: Rgb = [105, 205, 194];
 const SPARK: Rgb = [214, 255, 236];
 const BODY: Rgb = [7, 22, 16];
+const LIME: Rgb = [120, 255, 190]; // the bright green that marks a part that just changed
 
 /* Pulses are single dashes moved along their trace with stroke-dashoffset. */
 const HEAD = 3;
@@ -40,12 +42,39 @@ const GAP = 1200;
 const SLOTS_PER_TRACE = 4;
 const EASE_SECONDS = 0.12;
 
+/* A change flashes the part it touches: a burst that rises fast and settles in about 0.4 s.
+   Memory blocks pop in past full size and shrink out. Without motion, a still green outline
+   marks each change instead, for about as long as the caption stays up. */
+const RISE_SECONDS = 0.07;
+const FALL_SECONDS = 0.33;
+const RING_SECONDS = 0.45;
+const POP_IN_MS = 420;
+const POP_OUT_MS = 300;
+const MARK_MS = 1400;
+
+/* Power and speed flash when they move by a step: a small one after a calm spell, a bigger
+   one while a flash is still fading, so a slow drag pulses and a fast one stays lit. */
+const FIRST_STEP = 0.015;
+const NEXT_STEP = 0.05;
+const CALM_MS = 450;
+
+/* The caption waits for a pause in the drag, or at most NOTE_MAX_WAIT_MS while it goes on,
+   so its words don't flicker. It holds after the last change, then fades out. */
+const NOTE_WAIT_MS = 180;
+const NOTE_MAX_WAIT_MS = 450;
+const NOTE_FADE_IN_MS = 200;
+const NOTE_HOLD_MS = 1200;
+
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
 function clamp01(value: number) {
   return Math.max(0, Math.min(1, value));
+}
+
+function smooth(t: number) {
+  return t * t * (3 - 2 * t);
 }
 
 function mix(a: Rgb, b: Rgb, t: number): Rgb {
@@ -138,13 +167,28 @@ const BRACKETS = [
   .map((corner) => pathOf(corner as Pt[]))
   .join("");
 
-/* Memory slots around the core, in the order they appear. Each pair sits on opposite sides,
-   so four make a pinwheel, eight fill every side, and the corners come last. A "band" span
-   runs from the channel ring around the core out to the edge of the floorplan, so the slots
-   deepen into the room a shrinking core leaves. A "side" span runs from the centre channel
-   to the edge of the core's ring. */
-type Span = "band" | "side";
-const SLOTS: { sx: 1 | -1; sy: 1 | -1; x: Span; y: Span }[] = [
+/* Memory slots around the core, in the order they appear, two at a time on opposite sides.
+   The first eight fill the sides, the first four as a pinwheel. The last sixteen tile the
+   corners, nearest the core first. A "band" span runs from the channel ring around the core
+   out to the edge of the floorplan, so the blocks deepen into the room a shrinking core
+   leaves; a corner splits it into a "near" and a "far" tile. A "side" span runs from the
+   centre channel to the edge of the core's ring. */
+type Span = "band" | "near" | "far" | "side";
+type Slot = { sx: 1 | -1; sy: 1 | -1; x: Span; y: Span };
+
+const CORNERS: Pick<Slot, "sx" | "sy">[] = [
+  { sx: -1, sy: -1 },
+  { sx: 1, sy: 1 },
+  { sx: 1, sy: -1 },
+  { sx: -1, sy: 1 },
+];
+const TILES: Pick<Slot, "x" | "y">[] = [
+  { x: "near", y: "near" },
+  { x: "far", y: "near" },
+  { x: "near", y: "far" },
+  { x: "far", y: "far" },
+];
+const SLOTS: Slot[] = [
   { sx: -1, sy: -1, x: "band", y: "side" },
   { sx: 1, sy: 1, x: "band", y: "side" },
   { sx: 1, sy: -1, x: "side", y: "band" },
@@ -153,30 +197,42 @@ const SLOTS: { sx: 1 | -1; sy: 1 | -1; x: Span; y: Span }[] = [
   { sx: -1, sy: 1, x: "band", y: "side" },
   { sx: 1, sy: 1, x: "side", y: "band" },
   { sx: -1, sy: -1, x: "side", y: "band" },
-  { sx: -1, sy: -1, x: "band", y: "band" },
-  { sx: 1, sy: 1, x: "band", y: "band" },
-  { sx: 1, sy: -1, x: "band", y: "band" },
-  { sx: -1, sy: 1, x: "band", y: "band" },
+  ...TILES.flatMap((tile) => CORNERS.map((corner) => ({ ...corner, ...tile }))),
 ];
 
 function spanOf(kind: Span, core: number): [number, number] {
   const inner = core + MOAT;
-  return kind === "band" ? [inner + CHANNEL, FLOOR] : [CHANNEL / 2, inner];
+  if (kind === "side") return [CHANNEL / 2, inner];
+  const start = inner + CHANNEL;
+  const middle = (start + FLOOR) / 2;
+  if (kind === "near") return [start, middle - TILE_GAP / 2];
+  if (kind === "far") return [middle + TILE_GAP / 2, FLOOR];
+  return [start, FLOOR];
 }
 
-/* Everything the chip shows, from the mix. Each value moves continuously with the weights. */
+/* Memory comes in pairs: one pair with no weight on capacity, every slot at full weight. A
+   count holds until the weight is well past halfway to the next one, so a hand resting on
+   the boundary doesn't make a pair blink in and out. */
+function blockCount(capacity: number, current?: number) {
+  const pairs = lerp(1, SLOTS.length / 2, capacity);
+  if (current !== undefined && Math.abs(pairs - current / 2) < 0.62) return current;
+  return Math.round(pairs) * 2;
+}
+
+/* Everything the illustration shows, from the mix. Each value moves continuously with the
+   weights; the memory blocks are counted apart, by blockCount. */
 function lookOf({ power, speed, capacity }: Weights) {
   return {
     power,
     speed,
     lit: lerp(TRACE_TOTAL, 2, power), // traces lit, counted in rank order
-    glow: lerp(1, 0.36, power),
-    swing: lerp(0.32, 0.1, power), // depth of each breath
-    breath: lerp(1.4, 5.6, power), // seconds per breath
-    pace: lerp(55, 330, speed), // pulse travel, viewBox units per second
-    rate: lerp(0.3, 1.8, speed), // new pulses per second on each lit trace
-    tail: lerp(9, 30, speed),
-    blocks: lerp(2, 12, capacity),
+    glow: lerp(1, 0.2, power),
+    swing: lerp(0.32, 0.08, power), // depth of each breath
+    breath: lerp(1.4, 6.5, power), // seconds per breath
+    reach: lerp(1.4, 0.6, power), // glow radius, as a share of GLOW_R
+    pace: lerp(32, 460, speed), // pulse travel, viewBox units per second
+    rate: lerp(0.18, 2.8, speed), // new pulses per second on each lit trace
+    tail: lerp(6, 46, speed),
     core: lerp(CORE_MAX, CORE_MIN, capacity),
   };
 }
@@ -188,49 +244,61 @@ function litness(rank: number, look: Look) {
 }
 
 function signalOpacity(rank: number, look: Look) {
-  return lerp(0.16, 0.62, litness(rank, look)).toFixed(3);
+  return lerp(0.12, 0.7, litness(rank, look)).toFixed(3);
 }
 
 function fanOpacity(index: number, look: Look) {
-  return lerp(0.1, 0.36, litness(fanRank(index), look)).toFixed(3);
+  return lerp(0.07, 0.42, litness(fanRank(index), look)).toFixed(3);
 }
 
 function hueOf(look: Look) {
   return mix(HOT, COOL, look.power);
 }
 
-function scaleOf(look: Look) {
-  return `translate(${CX} ${CY}) scale(${(look.core / CORE_MAX).toFixed(4)})`;
+function centreOf(look: Look) {
+  return mix(mix(SPARK, HOT, 0.3), COOL, look.power);
 }
 
-function blockOf(index: number, look: Look) {
+function scaleOf(look: Look, swell = 1) {
+  return `translate(${CX} ${CY}) scale(${((look.core / CORE_MAX) * swell).toFixed(4)})`;
+}
+
+/* A block's rectangle, scaled about its centre while it pops in or out. */
+function blockRect(index: number, look: Look, scale = 1) {
   const slot = SLOTS[index];
   const [x1, x2] = spanOf(slot.x, look.core);
   const [y1, y2] = spanOf(slot.y, look.core);
-  const shown = clamp01(look.blocks - index);
-  const grow = 0.55 + 0.45 * (1 - (1 - shown) ** 3);
-  const w = (x2 - x1) * grow;
-  const h = (y2 - y1) * grow;
+  const w = (x2 - x1) * scale;
+  const h = (y2 - y1) * scale;
   return {
     x: (CX + (slot.sx * (x1 + x2)) / 2 - w / 2).toFixed(2),
     y: (CY + (slot.sy * (y1 + y2)) / 2 - h / 2).toFixed(2),
     width: w.toFixed(2),
     height: h.toFixed(2),
-    opacity: (shown * shown * (3 - 2 * shown)).toFixed(3),
+  };
+}
+
+/* The outline around the core that a power change lights. */
+function rimRect(look: Look, half: number) {
+  return {
+    x: (CX - half).toFixed(2),
+    y: (CY - half).toFixed(2),
+    width: (half * 2).toFixed(2),
+    height: (half * 2).toFixed(2),
   };
 }
 
 /* The glow's size follows power only, so a smaller core at high capacity keeps the same glow. */
 function glowRadius(look: Look) {
-  return (GLOW_R * lerp(1.12, 0.82, look.power)).toFixed(2);
+  return GLOW_R * look.reach;
 }
 
 /* Breathing changes colour and opacity only, so a frame never needs layout. Wave runs from -1 to 1. */
 function glowOf(look: Look, wave: number) {
   const heat = look.glow * (1 + look.swing * wave);
   return {
-    opacity: clamp01(0.9 * heat).toFixed(3),
-    body: css(mix(BODY, hueOf(look), 0.16 + 0.42 * heat)),
+    opacity: clamp01(0.9 * heat),
+    body: mix(BODY, hueOf(look), 0.16 + 0.42 * heat),
   };
 }
 
@@ -249,29 +317,106 @@ function restingPulses(rank: number, length: number, look: Look) {
   });
 }
 
+/* Overshoots to about 1.2 before it settles at 1. */
+function popCurve(t: number) {
+  const u = t - 1;
+  return 1 + 3.6 * u ** 3 + 2.6 * u ** 2;
+}
+
+/* A memory block on screen: whether it is in, when it last came or went, and how it looked
+   then, so a pop that reverses halfway starts from where the last one left off. */
+type Block = { on: boolean; at: number; from: { scale: number; opacity: number } };
+
+function blockState(block: Block, now: number) {
+  const ms = now - block.at;
+  if (block.on) {
+    if (ms >= POP_IN_MS) return { scale: 1, opacity: 1, glow: 0 };
+    const t = ms / POP_IN_MS;
+    return {
+      scale: lerp(block.from.scale, 1, popCurve(t)),
+      opacity: lerp(block.from.opacity, 1, clamp01(t / 0.25)),
+      glow: t < 0.18 ? t / 0.18 : ((1 - t) / 0.82) ** 1.5,
+    };
+  }
+  if (ms >= POP_OUT_MS) return { scale: 0.4, opacity: 0, glow: 0 };
+  const t = ms / POP_OUT_MS;
+  const fade = (1 - t) ** 2;
+  return {
+    scale: block.from.scale * (1 - 0.6 * t * t),
+    opacity: block.from.opacity * fade,
+    glow: 0.6 * block.from.opacity * fade,
+  };
+}
+
+/* A flash's brightness: it climbs for RISE_SECONDS after each kick, then falls. Age drives
+   the rim outward from the last kick. */
+type Burst = { level: number; rise: number; age: number };
+
+function stepBurst(burst: Burst, dt: number) {
+  burst.age += dt;
+  if (burst.rise > 0) {
+    burst.rise -= dt;
+    burst.level = Math.min(1, burst.level + dt / RISE_SECONDS);
+  } else {
+    burst.level = Math.max(0, burst.level - dt / FALL_SECONDS);
+  }
+}
+
+type Flashy = "power" | "speed";
+const FLASHY: Flashy[] = ["power", "speed"];
+
+/* Where the illustration is heading. Flashes counts the changes big enough to flash. */
+type Goal = Weights & { blocks: number; flashes: Record<Flashy, number> };
+
+/* What a reader just saw change, biggest first. Memory counts only when blocks come or go. */
+function wordsFor(from: Goal, to: Goal) {
+  const changes: [number, string][] = [];
+  const power = to.power - from.power;
+  const speed = to.speed - from.speed;
+  if (Math.abs(power) >= FIRST_STEP) changes.push([Math.abs(power), power > 0 ? "Lower power" : "Higher power"]);
+  if (Math.abs(speed) >= FIRST_STEP) changes.push([Math.abs(speed), speed > 0 ? "Faster" : "Slower"]);
+  if (to.blocks !== from.blocks) {
+    changes.push([Math.abs(to.capacity - from.capacity), to.blocks > from.blocks ? "More memory" : "Less memory"]);
+  }
+  return changes.sort((a, b) => b[0] - a[0]).map(([, words]) => words);
+}
+
 type Lane = { charge: number; due: number; at: number[]; live: boolean[] };
+
+type Layered<T extends SVGElement> = { group: SVGGElement; halo: T; line: T };
 
 type Parts = {
   core: SVGGElement;
+  rim: SVGRectElement;
   stops: SVGStopElement[];
   glow: SVGCircleElement;
   body: SVGRectElement;
   blocks: SVGRectElement[];
+  blockFlashes: Layered<SVGRectElement>[];
   signals: SVGPathElement[];
+  traceFlashes: Layered<SVGPathElement>[];
   fans: SVGPathElement[];
   pulses: { group: SVGGElement; halo: SVGPathElement; tail: SVGPathElement; head: SVGPathElement }[][];
 };
 
 function collect(panel: HTMLElement): Parts {
   const all = <T extends Element>(part: string) => Array.from(panel.querySelectorAll<T>(`[data-part="${part}"]`));
+  const layered = <T extends SVGElement>(part: string, tag: string) =>
+    all<SVGGElement>(part).map((group) => {
+      const [halo, line] = Array.from(group.querySelectorAll<T>(tag));
+      return { group, halo, line };
+    });
   const groups = all<SVGGElement>("pulse");
   return {
     core: all<SVGGElement>("core")[0],
+    rim: all<SVGRectElement>("rim")[0],
     stops: all<SVGStopElement>("stop"),
     glow: all<SVGCircleElement>("glow")[0],
     body: all<SVGRectElement>("body")[0],
     blocks: all<SVGRectElement>("block"),
+    blockFlashes: layered<SVGRectElement>("block-flash", "rect"),
     signals: all<SVGPathElement>("signal"),
+    traceFlashes: layered<SVGPathElement>("trace-flash", "path"),
     fans: all<SVGPathElement>("fan"),
     pulses: Array.from({ length: SIGNAL_COUNT }, (_, rank) =>
       groups.slice(rank * SLOTS_PER_TRACE, (rank + 1) * SLOTS_PER_TRACE).map((group) => {
@@ -299,28 +444,21 @@ function writer() {
 
 type Write = ReturnType<typeof writer>;
 
+function writeRect(el: Element, rect: Record<"x" | "y" | "width" | "height", string>, write: Write) {
+  write(el, "x", rect.x);
+  write(el, "y", rect.y);
+  write(el, "width", rect.width);
+  write(el, "height", rect.height);
+}
+
 function paintShape(parts: Parts, look: Look, write: Write) {
-  const hue = hueOf(look);
-  write(parts.core, "transform", scaleOf(look));
-  write(parts.glow, "r", glowRadius(look));
-  write(parts.stops[0], "stop-color", css(mix(mix(SPARK, HOT, 0.3), COOL, look.power)));
-  for (const stop of parts.stops.slice(1)) write(stop, "stop-color", css(hue));
-  write(parts.body, "stroke", css(hue));
-
-  parts.blocks.forEach((rect, index) => {
-    const block = blockOf(index, look);
-    write(rect, "x", block.x);
-    write(rect, "y", block.y);
-    write(rect, "width", block.width);
-    write(rect, "height", block.height);
-    write(rect, "opacity", block.opacity);
-  });
-
   const paths = signalRoutes(look.core).map(pathOf);
   const dash = tailDash(look);
   parts.signals.forEach((path, rank) => {
     write(path, "d", paths[rank]);
     write(path, "stroke-opacity", signalOpacity(rank, look));
+    write(parts.traceFlashes[rank].halo, "d", paths[rank]);
+    write(parts.traceFlashes[rank].line, "d", paths[rank]);
     for (const pulse of parts.pulses[rank]) {
       for (const layer of [pulse.halo, pulse.tail, pulse.head]) write(layer, "d", paths[rank]);
       write(pulse.halo, "stroke-dasharray", dash);
@@ -330,10 +468,48 @@ function paintShape(parts: Parts, look: Look, write: Write) {
   parts.fans.forEach((path, index) => write(path, "stroke-opacity", fanOpacity(index, look)));
 }
 
-function paintGlow(parts: Parts, look: Look, wave: number, write: Write) {
+/* The glow, the core and its rim. A power flash swells and brightens all three, and the rim
+   spreads outward as the flash fades. Without motion, "marked" shows the rim, still. */
+function paintCore(parts: Parts, look: Look, wave: number, burst: number, spread: number, marked: boolean, write: Write) {
+  const hue = hueOf(look);
   const glow = glowOf(look, wave);
-  write(parts.glow, "opacity", glow.opacity);
-  write(parts.body, "fill", glow.body);
+  const swell = 1 + 0.14 * burst;
+  write(parts.glow, "r", (glowRadius(look) + 30 * burst).toFixed(2));
+  write(parts.glow, "opacity", clamp01(glow.opacity + 0.8 * burst).toFixed(3));
+  write(parts.stops[0], "stop-color", css(mix(centreOf(look), SPARK, burst)));
+  for (const stop of parts.stops.slice(1)) write(stop, "stop-color", css(mix(hue, HOT, burst)));
+  write(parts.core, "transform", scaleOf(look, swell));
+  write(parts.body, "fill", css(mix(glow.body, HOT, 0.5 * burst)));
+  write(parts.body, "stroke", css(mix(hue, LIME, burst)));
+  write(parts.body, "stroke-width", (1.3 + 1.2 * burst).toFixed(2));
+  writeRect(parts.rim, rimRect(look, look.core * swell + 5 + 12 * spread), write);
+  write(parts.rim, "opacity", (marked ? 1 : burst).toFixed(3));
+}
+
+/* A speed flash lights every signal trace, the lit ones brightest. */
+function paintTraceFlash(parts: Parts, look: Look, level: number, write: Write) {
+  parts.traceFlashes.forEach((flash, rank) => {
+    write(flash.group, "opacity", (level * (0.45 + 0.55 * litness(rank, look))).toFixed(3));
+  });
+}
+
+/* Blocks pop with motion. Without it they appear and vanish at once, and an outline marks
+   each one for a moment: solid where a block arrived, dashed where one left. */
+function paintBlocks(parts: Parts, look: Look, blocks: Block[], now: number, motion: boolean, write: Write) {
+  blocks.forEach((block, index) => {
+    const state = motion
+      ? blockState(block, now)
+      : { scale: 1, opacity: block.on ? 1 : 0, glow: now - block.at < MARK_MS ? 1 : 0 };
+    const rect = blockRect(index, look, state.scale);
+    writeRect(parts.blocks[index], rect, write);
+    write(parts.blocks[index], "opacity", state.opacity.toFixed(3));
+    const flash = parts.blockFlashes[index];
+    write(flash.group, "opacity", state.glow.toFixed(3));
+    if (state.glow <= 0) return;
+    writeRect(flash.halo, rect, write);
+    writeRect(flash.line, rect, write);
+    write(flash.line, "stroke-dasharray", motion || block.on ? "none" : "3 2");
+  });
 }
 
 function paintPulse(
@@ -341,6 +517,7 @@ function paintPulse(
   at: number,
   opacity: number,
   look: Look,
+  burst: number,
   write: Write,
 ) {
   write(pulse.group, "opacity", opacity.toFixed(3));
@@ -349,20 +526,24 @@ function paintPulse(
   write(pulse.halo, "stroke-dashoffset", tail);
   write(pulse.tail, "stroke-dashoffset", tail);
   write(pulse.head, "stroke-dashoffset", (HEAD - at).toFixed(1));
+  write(pulse.halo, "stroke-width", (7 + 8 * burst).toFixed(2));
+  write(pulse.head, "stroke-width", (1.8 + 1.2 * burst).toFixed(2));
 }
 
-/* Runs the chip until the returned cleanup. With motion, a frame loop eases toward the
-   latest weights, breathes the glow and moves the pulses while the chip is on screen.
-   Without motion, each change of weights paints one still frame. */
+/* Runs the illustration until the returned cleanup. With motion, a frame loop eases toward
+   the latest weights, breathes the glow, moves the pulses and plays the flashes while the
+   illustration is on screen. Without motion, each change paints one still frame, and a timer
+   clears its outlines. */
 function drive(
   panel: HTMLElement,
-  target: RefObject<Weights>,
+  target: RefObject<Goal>,
   wake: RefObject<(() => void) | null>,
   motion: boolean,
 ) {
   const parts = collect(panel);
   const write = writer();
-  let shown = { ...target.current };
+  const start = target.current;
+  let shown: Weights = { power: start.power, speed: start.speed, capacity: start.capacity };
   let look = lookOf(shown);
   let lengths = signalRoutes(look.core).map(lengthOf);
   let painted: Weights | null = null;
@@ -375,10 +556,37 @@ function drive(
       live: resting.map((pulse) => pulse.weight > 0.5),
     };
   });
+  let count = start.blocks;
+  const blocks: Block[] = SLOTS.map((_, index) => ({
+    on: index < count,
+    at: -Infinity,
+    from: { scale: 1, opacity: 1 },
+  }));
+  const seen = { ...start.flashes };
+  const bursts: Record<Flashy, Burst> = {
+    power: { level: 0, rise: 0, age: RING_SECONDS },
+    speed: { level: 0, rise: 0, age: RING_SECONDS },
+  };
+  const marks: Record<Flashy, number> = { power: -Infinity, speed: -Infinity };
   let phase = 0;
   let last = 0;
   let frame = 0;
+  let timer = 0;
   let onScreen = false;
+
+  // The soft halos are part of the motion; a still outline is just the line.
+  for (const flash of [...parts.traceFlashes, ...parts.blockFlashes]) write(flash.halo, "opacity", motion ? "1" : "0");
+
+  /* Takes in changes made while the loop was paused off screen, without flashing them. */
+  const settle = () => {
+    const goal = target.current;
+    Object.assign(seen, goal.flashes);
+    count = goal.blocks;
+    blocks.forEach((block, index) => {
+      block.on = index < count;
+      block.at = -Infinity;
+    });
+  };
 
   const step = (now: number) => {
     frame = 0;
@@ -397,9 +605,9 @@ function drive(
         Math.abs(goal.power - shown.power) < 5e-4 &&
         Math.abs(goal.speed - shown.speed) < 5e-4 &&
         Math.abs(goal.capacity - shown.capacity) < 5e-4;
-      if (near) shown = { ...goal };
+      if (near) shown = { power: goal.power, speed: goal.speed, capacity: goal.capacity };
     } else {
-      shown = { ...goal };
+      shown = { power: goal.power, speed: goal.speed, capacity: goal.capacity };
     }
 
     look = lookOf(shown);
@@ -414,18 +622,54 @@ function drive(
       paintShape(parts, look, write);
     }
 
+    if (goal.blocks !== count) {
+      count = goal.blocks;
+      blocks.forEach((block, index) => {
+        const on = index < count;
+        if (block.on === on) return;
+        const was = blockState(block, now);
+        block.from = { scale: lerp(0.2, was.scale, was.opacity), opacity: was.opacity };
+        block.on = on;
+        block.at = now;
+      });
+    }
+    for (const key of FLASHY) {
+      if (goal.flashes[key] === seen[key]) continue;
+      seen[key] = goal.flashes[key];
+      if (motion) {
+        bursts[key].rise = RISE_SECONDS;
+        bursts[key].age = 0;
+      } else {
+        marks[key] = now;
+      }
+    }
+
     if (!motion) {
-      paintGlow(parts, look, 0, write);
+      paintCore(parts, look, 0, 0, 0, now - marks.power < MARK_MS, write);
+      paintTraceFlash(parts, look, now - marks.speed < MARK_MS ? 1 : 0, write);
+      paintBlocks(parts, look, blocks, now, false, write);
       lengths.forEach((length, rank) => {
         restingPulses(rank, length, look).forEach((pulse, slot) => {
-          paintPulse(parts.pulses[rank][slot], pulse.at, pulse.weight, look, write);
+          paintPulse(parts.pulses[rank][slot], pulse.at, pulse.weight, look, 0, write);
         });
       });
+      const ends = [marks.power, marks.speed, ...blocks.map((block) => block.at)]
+        .map((at) => at + MARK_MS)
+        .filter((end) => end > now);
+      window.clearTimeout(timer);
+      if (ends.length) timer = window.setTimeout(request, Math.min(...ends) - now + 20);
       return;
     }
 
+    for (const key of FLASHY) stepBurst(bursts[key], dt);
+    const power = smooth(bursts.power.level);
+    const speed = smooth(bursts.speed.level);
+    const spread = 1 - (1 - clamp01(bursts.power.age / RING_SECONDS)) ** 2;
+
     phase = (phase + (dt * Math.PI * 2) / look.breath) % (Math.PI * 2);
-    paintGlow(parts, look, Math.sin(phase), write);
+    paintCore(parts, look, Math.sin(phase), power, spread, false, write);
+    paintTraceFlash(parts, look, speed, write);
+    paintBlocks(parts, look, blocks, now, true, write);
 
     lanes.forEach((lane, rank) => {
       const lit = litness(rank, look);
@@ -441,13 +685,13 @@ function drive(
       }
       lane.at.forEach((at, slot) => {
         if (!lane.live[slot]) {
-          paintPulse(parts.pulses[rank][slot], at, 0, look, write);
+          paintPulse(parts.pulses[rank][slot], at, 0, look, speed, write);
           return;
         }
         const next = at + dt * look.pace;
         lane.at[slot] = next;
         if (next - look.tail > lengths[rank]) lane.live[slot] = false;
-        paintPulse(parts.pulses[rank][slot], next, lane.live[slot] ? lit : 0, look, write);
+        paintPulse(parts.pulses[rank][slot], next, lane.live[slot] ? lit : 0, look, speed, write);
       });
     });
 
@@ -465,6 +709,7 @@ function drive(
       onScreen = entry.isIntersecting;
       if (!onScreen) return;
       last = 0;
+      if (motion) settle();
       request();
     },
     { rootMargin: "100px" },
@@ -475,15 +720,17 @@ function drive(
   return () => {
     observer.disconnect();
     cancelAnimationFrame(frame);
+    window.clearTimeout(timer);
     wake.current = null;
   };
 }
 
 /* The drawing, painted from the first weights. Later changes are written straight to the
    elements by drive(), so this never re-renders. It is two layers: the board, which changes
-   only with the weights, and above it the glow, pulses and core, which change every frame
-   and sit on their own compositing layer so the board is not repainted with them. */
-const ChipArt = memo(function ChipArt({ first }: { first: Look }) {
+   only with the weights and while a block pops, and above it the glow, flashes, pulses and
+   core, which change every frame and sit on their own compositing layer so the board is not
+   repainted with them. */
+const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: number }) {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const glowId = `${rawId}-glow`;
   const gridId = `${rawId}-grid`;
@@ -492,6 +739,7 @@ const ChipArt = memo(function ChipArt({ first }: { first: Look }) {
   const hue = hueOf(first);
   const glow = glowOf(first, 0);
   const routes = signalRoutes(first.core);
+  const lime = css(LIME);
 
   return (
     <>
@@ -543,23 +791,17 @@ const ChipArt = memo(function ChipArt({ first }: { first: Look }) {
           />
         ))}
 
-        {SLOTS.map((slot, index) => {
-          const block = blockOf(index, first);
-          return (
-            <rect
-              key={`${slot.sx}${slot.sy}${slot.x}${slot.y}`}
-              data-part="block"
-              x={block.x}
-              y={block.y}
-              width={block.width}
-              height={block.height}
-              opacity={block.opacity}
-              fill={`url(#${cellsId})`}
-              stroke="rgba(105,205,194,0.55)"
-              strokeWidth="0.8"
-            />
-          );
-        })}
+        {SLOTS.map((slot, index) => (
+          <rect
+            key={`${slot.sx}${slot.sy}${slot.x}${slot.y}`}
+            data-part="block"
+            {...blockRect(index, first)}
+            opacity={index < blocks ? 1 : 0}
+            fill={`url(#${cellsId})`}
+            stroke="rgba(105,205,194,0.55)"
+            strokeWidth="0.8"
+          />
+        ))}
 
         {routes.map((route, rank) => (
           <path
@@ -581,14 +823,46 @@ const ChipArt = memo(function ChipArt({ first }: { first: Look }) {
       >
         <defs>
           <radialGradient id={glowId}>
-            <stop data-part="stop" offset="0%" stopColor={css(mix(mix(SPARK, HOT, 0.3), COOL, first.power))} stopOpacity="1" />
+            <stop data-part="stop" offset="0%" stopColor={css(centreOf(first))} stopOpacity="1" />
             <stop data-part="stop" offset="40%" stopColor={css(hue)} stopOpacity="0.55" />
             <stop data-part="stop" offset="70%" stopColor={css(hue)} stopOpacity="0.16" />
             <stop data-part="stop" offset="100%" stopColor={css(hue)} stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        <circle data-part="glow" cx={CX} cy={CY} r={glowRadius(first)} opacity={glow.opacity} fill={`url(#${glowId})`} />
+        <circle
+          data-part="glow"
+          cx={CX}
+          cy={CY}
+          r={glowRadius(first).toFixed(2)}
+          opacity={glow.opacity.toFixed(3)}
+          fill={`url(#${glowId})`}
+        />
+
+        {/* Flash layers: a soft halo and a crisp line, hidden until a change lights them. */}
+        {routes.map((route, rank) => (
+          <g key={rank} data-part="trace-flash" opacity="0">
+            <path d={pathOf(route)} fill="none" stroke="rgba(0,190,117,0.45)" strokeWidth="6" strokeLinecap="round" />
+            <path
+              d={pathOf(route)}
+              fill="none"
+              stroke={lime}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </g>
+        ))}
+
+        {SLOTS.map((slot, index) => {
+          const rect = blockRect(index, first);
+          return (
+            <g key={`${slot.sx}${slot.sy}${slot.x}${slot.y}`} data-part="block-flash" opacity="0">
+              <rect {...rect} fill="rgba(0,190,117,0.24)" stroke="rgba(0,190,117,0.5)" strokeWidth="5" />
+              <rect {...rect} fill="none" stroke={lime} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            </g>
+          );
+        })}
 
         {routes.map((route, rank) => {
           const d = pathOf(route);
@@ -632,13 +906,22 @@ const ChipArt = memo(function ChipArt({ first }: { first: Look }) {
             y={-CORE_MAX}
             width={CORE_MAX * 2}
             height={CORE_MAX * 2}
-            fill={glow.body}
+            fill={css(glow.body)}
             stroke={css(hue)}
             strokeWidth="1.3"
           />
           <rect x="-13" y="-13" width="26" height="26" fill="none" stroke="rgba(238,253,249,0.72)" strokeWidth="0.9" />
           <path d="M0 -21V21M-21 0H21" fill="none" stroke="rgba(238,253,249,0.45)" strokeWidth="0.6" />
         </g>
+        <rect
+          data-part="rim"
+          {...rimRect(first, first.core + 5)}
+          opacity="0"
+          fill="none"
+          stroke={lime}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
 
         {BOARD_PADS.map(([x, y]) => (
           <rect
@@ -658,18 +941,66 @@ const ChipArt = memo(function ChipArt({ first }: { first: Look }) {
 });
 
 /* A live, illustrative die for the design-space triangle. It is decorative: the triangle is
-   the control and carries the values for assistive technology. */
+   the control and carries the values for assistive technology. When the weights move, the
+   parts that changed flash and a short caption says what changed. */
 export function BalanceChip({ power, speed, capacity, className }: Weights & { className?: string }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const target = useRef<Weights>({ power, speed, capacity });
-  const wake = useRef<(() => void) | null>(null);
   const motion = useMotionEnabled();
-  const [first] = useState(() => lookOf({ power, speed, capacity }));
+  const [first] = useState(() => ({ look: lookOf({ power, speed, capacity }), blocks: blockCount(capacity) }));
+  const target = useRef<Goal>({ power, speed, capacity, blocks: first.blocks, flashes: { power: 0, speed: 0 } });
+  const wake = useRef<(() => void) | null>(null);
+  const flashed = useRef({ power: { at: -Infinity, value: power }, speed: { at: -Infinity, value: speed } });
+  const story = useRef<{ from: Goal; waiting: number | null } | null>(null);
+  const timers = useRef({ flush: 0, hide: 0 });
+  const [note, setNote] = useState<string[]>([]);
+  const [noteOn, setNoteOn] = useState(false);
 
   useEffect(() => {
-    target.current = { power, speed, capacity };
+    const before = target.current;
+    if (before.power === power && before.speed === speed && before.capacity === capacity) return;
+    const now = performance.now();
+
+    const values = { power, speed };
+    const flashes = { ...before.flashes };
+    for (const key of FLASHY) {
+      const mark = flashed.current[key];
+      const step = now - mark.at > CALM_MS ? FIRST_STEP : NEXT_STEP;
+      if (Math.abs(values[key] - mark.value) < step) continue;
+      flashed.current[key] = { at: now, value: values[key] };
+      flashes[key] += 1;
+    }
+    target.current = { power, speed, capacity, blocks: blockCount(capacity, before.blocks), flashes };
     wake.current?.();
+
+    // The caption tells the whole change since it last went away, not each step of a drag.
+    const open = story.current ?? { from: before, waiting: null };
+    story.current = open;
+    open.waiting ??= now;
+    const pending = timers.current;
+    window.clearTimeout(pending.flush);
+    window.clearTimeout(pending.hide);
+    pending.flush = window.setTimeout(
+      () => {
+        open.waiting = null;
+        const words = wordsFor(open.from, target.current);
+        if (words.length) setNote(words);
+        setNoteOn(words.length > 0);
+        pending.hide = window.setTimeout(() => {
+          story.current = null;
+          setNoteOn(false);
+        }, NOTE_FADE_IN_MS + NOTE_HOLD_MS);
+      },
+      Math.min(NOTE_WAIT_MS, open.waiting + NOTE_MAX_WAIT_MS - now),
+    );
   }, [power, speed, capacity]);
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      window.clearTimeout(pending.flush);
+      window.clearTimeout(pending.hide);
+    };
+  }, []);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -677,14 +1008,34 @@ export function BalanceChip({ power, speed, capacity, className }: Weights & { c
     return drive(panel, target, wake, motion);
   }, [motion]);
 
+  const [lead, ...rest] = note;
+
   return (
     <div
       ref={panelRef}
       aria-hidden
-      className={cn("relative aspect-[16/10] overflow-hidden bg-si-night sm:aspect-square", className)}
+      className={cn("relative aspect-[16/10] overflow-hidden bg-si-night md:aspect-square", className)}
     >
       <div className="si-blueprint-fine pointer-events-none absolute inset-0 opacity-50" />
-      <ChipArt first={first} />
+      <ChipArt first={first.look} blocks={first.blocks} />
+      {/* Sits in the board margin on the edge nearest the triangle, clear of the memory blocks.
+          On phones that is the thin margin above the die, so it names only the biggest change;
+          from md up it sits under the die and names the others too. */}
+      <p
+        className={cn(
+          "pointer-events-none absolute inset-x-2 top-1 flex justify-center transition-opacity motion-reduce:transition-none md:top-auto md:bottom-2.5",
+          noteOn ? "opacity-100 duration-200" : "opacity-0 duration-500",
+        )}
+      >
+        {lead ? (
+          <span className="flex flex-col items-center gap-1 border border-si-cta/50 bg-si-night/85 px-2 py-1 text-center font-mono leading-none uppercase shadow-[0_0_18px_rgba(0,190,117,0.35)] md:px-2.5 md:py-1.5">
+            <span className="text-[10px] tracking-[0.16em] text-si-cta md:text-[11px] md:tracking-[0.18em]">{lead}</span>
+            {rest.length ? (
+              <span className="text-[9px] tracking-[0.1em] text-si-teal max-md:hidden">{rest.join(" · ")}</span>
+            ) : null}
+          </span>
+        ) : null}
+      </p>
       <Ticks />
     </div>
   );
