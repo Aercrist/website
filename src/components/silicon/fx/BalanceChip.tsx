@@ -54,16 +54,22 @@ const EASE_SECONDS = 0.12;
 const PACE: [number, number] = [32, 2300];
 const RATE: [number, number] = [0.18, 10];
 
-/* Past WARP_FROM speed weight, streaks race outward from the core as in a jump to hyperspace,
-   and they reach full strength at the Speed corner. Each step toward Speed also sends a brief
-   rush through them and brightens the die, more strongly the nearer the corner it is. */
+/* Past WARP_FROM speed weight, streaks race out along the fan traces from the die, as in a jump
+   to hyperspace, and they reach full strength at the Speed corner. Each step toward Speed also
+   sends a brief rush through them and brightens the die, more strongly the nearer the corner
+   it is. */
 const WARP_FROM = 0.35;
 const RUSH_FROM = 0.2;
-const WARP_STREAKS = 44;
-const WARP_SECONDS = 0.7; // one sweep outward, at full warp
-const WARP_REST = 0.3; // where a still frame catches the sweep
 const RUSH_RISE_SECONDS = 0.08;
 const RUSH_FALL_SECONDS = 0.6;
+
+/* A streak's dashes repeat every STREAK_GAP along its fan trace, and TRACES_PER_SET traces run
+   in step. Streaks run at a share of the pulses' pace, slow enough to follow one out to the
+   edge, and a rush speeds them up. */
+const STREAK_GAP = 150;
+const TRACES_PER_SET = 4;
+const STREAK_PACE = 0.33;
+const RUSH_PACE = 2;
 
 /* A change flashes the part it touches: a burst that rises fast and settles in about 0.4 s.
    Memory blocks pop in past full size and shrink out. Without motion, a still green outline
@@ -187,6 +193,20 @@ function fanRank(index: number) {
   return SIGNAL_COUNT + ((index * 29) % FAN_PATHS.length);
 }
 
+/* The fan traces in the order they light up, cut into sets that carry streaks together. Each
+   set draws its streaks as one path per layer, so it costs a few writes a frame, not a few per
+   trace. Consecutive ranks fall on different sides of the die, so a set's streaks are never
+   neighbours. A set is only as lit as its last trace. */
+function streakSets() {
+  const byRank = FAN_PATHS.map((d, index) => ({ d, rank: fanRank(index) })).sort((a, b) => a.rank - b.rank);
+  return Array.from({ length: byRank.length / TRACES_PER_SET }, (_, set) => {
+    const fans = byRank.slice(set * TRACES_PER_SET, (set + 1) * TRACES_PER_SET);
+    return { d: fans.map((fan) => fan.d).join(""), rank: fans[fans.length - 1].rank };
+  });
+}
+
+const STREAK_SETS = streakSets();
+
 const DIE_PADS: { x: number; y: number; w: number; h: number }[] = [];
 for (let u = -84; u <= 84; u += 12) {
   DIE_PADS.push({ x: CX - PAD_RING - 2.25, y: CY + u - 3, w: 4.5, h: 6 });
@@ -205,28 +225,6 @@ const BRACKETS = [
 ]
   .map((corner) => pathOf(corner as Pt[]))
   .join("");
-
-/* The warp's streaks: rays from just outside the core, spread round the circle and scattered
-   in start and length by fixed steps, so the server and the browser draw the same ones. Rays
-   further out are longer, as in a jump to hyperspace. Each ray is drawn twice: whole and
-   faint, then its outer end bright, so it fades toward the core. */
-function warpPaths(layer: number) {
-  const whole: string[] = [];
-  const ends: string[] = [];
-  const ray = (dx: number, dy: number, from: number, to: number) =>
-    `M${(CX + dx * from).toFixed(1)} ${(CY + dy * from).toFixed(1)}L${(CX + dx * to).toFixed(1)} ${(CY + dy * to).toFixed(1)}`;
-  for (let i = 0; i < WARP_STREAKS; i += 1) {
-    const angle = ((i + 0.5 * layer + 0.4 * Math.sin(i * 2.3 + layer)) / WARP_STREAKS) * Math.PI * 2;
-    const from = 40 + 110 * ((i * 0.618 + layer * 0.31) % 1);
-    const to = from + 6 + from * (0.25 + 0.3 * ((i * 0.382 + layer * 0.57) % 1));
-    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
-    whole.push(ray(dx, dy, from, to));
-    ends.push(ray(dx, dy, lerp(from, to, 0.55), to));
-  }
-  return { whole: whole.join(""), ends: ends.join("") };
-}
-
-const WARP_PATHS = [warpPaths(0), warpPaths(1)];
 
 /* Memory slots around the core, in the order they appear, two at a time on opposite sides.
    The first eight fill the sides, the first four as a pinwheel. The last sixteen tile the
@@ -287,6 +285,7 @@ function blockCount(capacity: number, current?: number) {
 function lookOf({ power, speed, capacity }: Weights) {
   const warp = stepped(smooth(clamp01((speed - WARP_FROM) / (1 - WARP_FROM))));
   const tail = 6 + 40 * speed + 50 * warp + 10 * power;
+  const pace = grow(PACE, speed) + 100 * power;
   return {
     power,
     speed,
@@ -298,13 +297,15 @@ function lookOf({ power, speed, capacity }: Weights) {
     swing: lerp(0.32, 0.24, power), // depth of each breath
     breath: lerp(1.4, 3.2, power), // seconds per breath
     reach: lerp(1.4, 1.05, power), // glow radius, as a share of GLOW_R
-    pace: grow(PACE, speed) + 100 * power,
+    pace,
+    stream: STREAK_PACE * pace, // how fast streaks run out along the fan traces
     rate: grow(RATE, speed) + 0.8 * power,
     steady: power, // how evenly pulses are spaced; at the Power corner they run like clockwork
     head: HEAD + 12 * warp,
     halo: 6 + 12 * speed + 28 * warp + 6 * power, // the soft glow round the front of a pulse
     tail,
-    trail: tail + 150 * warp,
+    trail: tail + 180 * warp,
+    streak: 16 + 74 * warp, // a streak's length on a fan trace, trail and all
     energy: lerp(0.94, 0.06, power), // the gauge's fill
     core: lerp(CORE_MAX, CORE_MIN, capacity),
   };
@@ -323,6 +324,18 @@ function signalOpacity(rank: number, look: Look) {
 /* Unlit fan traces stay visible as fine lines near Power, so the board looks clean, not dark. */
 function fanOpacity(index: number, look: Look) {
   return lerp(lerp(0.07, 0.15, look.crisp), 0.42 + 0.14 * look.warp, litness(fanRank(index), look)).toFixed(3);
+}
+
+/* A set of fan traces carries streaks only while it is lit, and more sets join in, in the order
+   they light up, as the warp builds. */
+function streakOpacity(set: number, look: Look, level: number) {
+  return litness(STREAK_SETS[set].rank, look) * clamp01(2 * level - set / STREAK_SETS.length);
+}
+
+/* How far along its fan traces a set's streaks have run at the start, scattered by a fixed step
+   so the server and the browser agree and the sets leave the die at different times. */
+function streakStart(set: number) {
+  return ((0.3 + set * 0.618) % 1) * STREAK_GAP;
 }
 
 function hueOf(look: Look) {
@@ -354,15 +367,15 @@ function boardLook(look: Look) {
 function pulseLook(look: Look, burst: number) {
   const dash = (length: number) => `${length.toFixed(1)} ${GAP}`;
   return {
-    trail: { "stroke-dasharray": dash(look.trail), stroke: rgba(MINT, 0.2 + 0.3 * look.warp) },
+    trail: { "stroke-dasharray": dash(look.trail), stroke: rgba(mix(MINT, SPARK, 0.4 * look.warp), 0.2 + 0.45 * look.warp) },
     halo: {
       "stroke-dasharray": dash(look.halo),
-      stroke: rgba(mix(HOT, ICE, look.crisp), lerp(0.24, 0.12, look.crisp) + 0.08 * look.warp),
+      stroke: rgba(mix(HOT, ICE, look.crisp), lerp(0.24, 0.12, look.crisp) + 0.12 * look.warp),
       "stroke-width": (7 + 8 * burst).toFixed(2),
     },
     tail: {
       "stroke-dasharray": dash(look.tail),
-      stroke: rgba(mix(MINT, ICE, look.crisp), 0.5 + 0.25 * look.warp),
+      stroke: rgba(mix(MINT, ICE, look.crisp), 0.5 + 0.35 * look.warp),
       "stroke-width": lerp(3, 2.2, look.warp).toFixed(2),
     },
     head: { "stroke-dasharray": dash(look.head), "stroke-width": (1.8 + 1.2 * burst + 0.6 * look.warp).toFixed(2) },
@@ -372,6 +385,26 @@ function pulseLook(look: Look, burst: number) {
 type PulseLook = ReturnType<typeof pulseLook>;
 type Layer = keyof PulseLook;
 const LAYERS: Layer[] = ["trail", "halo", "tail", "head"];
+
+type StreakLayer = Exclude<Layer, "halo">;
+const STREAK_LAYERS: StreakLayer[] = ["trail", "tail", "head"];
+
+/* What every streak's layers share at the moment: a fine trail, a bright tail and a white tip,
+   longer and brighter toward Speed, each dash ending at the tip. */
+function streakLook(look: Look) {
+  const length: Record<StreakLayer, number> = {
+    trail: look.streak,
+    tail: 0.4 * look.streak,
+    head: 2 + 0.1 * look.streak,
+  };
+  const dash = (layer: StreakLayer) => `${length[layer].toFixed(1)} ${(STREAK_GAP - length[layer]).toFixed(1)}`;
+  const attrs: Record<StreakLayer, Record<string, string>> = {
+    trail: { "stroke-dasharray": dash("trail"), stroke: rgba(MINT, 0.4 + 0.35 * look.warp) },
+    tail: { "stroke-dasharray": dash("tail"), stroke: rgba(mix(MINT, SPARK, look.warp), 0.65 + 0.3 * look.warp) },
+    head: { "stroke-dasharray": dash("head") },
+  };
+  return { length, attrs };
+}
 
 function scaleOf(look: Look, swell = 1) {
   return `translate(${CX} ${CY}) scale(${((look.core / CORE_MAX) * swell).toFixed(4)})`;
@@ -419,17 +452,6 @@ function glowOf(look: Look, wave: number) {
 /* The crisp ring around the core breathes with the glow, and only shows toward Power. */
 function auraOpacity(look: Look, wave: number) {
   return (look.crisp * (0.5 + 0.3 * wave)).toFixed(3);
-}
-
-/* One of the warp's two layers of streaks, at a point in its sweep. The layers take turns
-   sweeping outward from the core and fade in and out as they go, so the flow has no seam.
-   Only their transform and opacity change, which the compositor handles alone. */
-function warpFrame(look: Look, layer: number, sweep: number, rush: number) {
-  const u = (sweep + layer / WARP_PATHS.length) % 1;
-  return {
-    opacity: Math.max(0.9 * look.warp, rush) * Math.sin(Math.PI * u),
-    scale: grow([0.6, 1.9], u),
-  };
 }
 
 /* A still frame of pulses: one per lit trace when calm, two when fast or tuned for power, each
@@ -516,6 +538,8 @@ type Layered<T extends SVGElement> = { group: SVGGElement; halo: T; line: T };
 
 type Pulse = { group: SVGGElement } & Record<Layer, SVGPathElement>;
 
+type Streak = { group: SVGGElement } & Record<StreakLayer, SVGPathElement>;
+
 type Parts = {
   edge: SVGRectElement;
   brackets: SVGPathElement;
@@ -531,7 +555,7 @@ type Parts = {
   traceFlashes: Layered<SVGPathElement>[];
   fans: SVGPathElement[];
   pulses: Pulse[][];
-  warps: SVGSVGElement[];
+  streaks: Streak[];
   bloom: HTMLElement;
   gaugeFill: HTMLElement;
   gaugeFlash: HTMLElement;
@@ -566,7 +590,10 @@ function collect(panel: HTMLElement): Parts {
         return { group, trail, halo, tail, head };
       }),
     ),
-    warps: all<SVGSVGElement>("warp"),
+    streaks: all<SVGGElement>("streak").map((group) => {
+      const [trail, tail, head] = Array.from(group.querySelectorAll<SVGPathElement>("path"));
+      return { group, trail, tail, head };
+    }),
     bloom: all<HTMLElement>("bloom")[0],
     gaugeFill: all<HTMLElement>("gauge-fill")[0],
     gaugeFlash: all<HTMLElement>("gauge-flash")[0],
@@ -664,11 +691,22 @@ function paintGauge(parts: Parts, look: Look, burst: number, marked: boolean, wr
   write(parts.gaugeMark, "style:opacity", marked ? "1" : "0");
 }
 
-function paintWarp(parts: Parts, look: Look, sweep: number, rush: number, write: Write) {
-  parts.warps.forEach((layer, index) => {
-    const frame = warpFrame(look, index, sweep, rush);
-    write(layer, "style:opacity", frame.opacity.toFixed(3));
-    if (frame.opacity > 0) write(layer, "style:transform", `scale(${frame.scale.toFixed(4)})`);
+/* The warp: streaks that have run a given distance out along the fan traces, and the light a
+   rush adds. A rush lights the streaks at least as much as its own strength, even before the
+   warp sets in. Each dash's offset is its own length less the distance run, so it ends at the
+   tip; hidden sets are left alone. */
+function paintWarp(parts: Parts, look: Look, run: number, rush: number, write: Write) {
+  const shared = streakLook(look);
+  const level = Math.max(look.warp, rush);
+  parts.streaks.forEach((streak, set) => {
+    const opacity = streakOpacity(set, look, level);
+    write(streak.group, "opacity", opacity.toFixed(3));
+    if (opacity <= 0) return;
+    const at = (run + streakStart(set)) % STREAK_GAP;
+    for (const layer of STREAK_LAYERS) {
+      for (const [name, value] of Object.entries(shared.attrs[layer])) write(streak[layer], name, value);
+      write(streak[layer], "stroke-dashoffset", (shared.length[layer] - at).toFixed(1));
+    }
   });
   write(parts.bloom, "style:opacity", (0.6 * rush).toFixed(3));
 }
@@ -757,7 +795,7 @@ function drive(
   let rushes = start.rushes;
   const rush: Burst = { level: 0, rise: 0, age: 0 };
   let phase = 0;
-  let sweep = WARP_REST;
+  let run = 0;
   let last = 0;
   let frame = 0;
   let timer = 0;
@@ -838,12 +876,12 @@ function drive(
       if (motion) rush.rise = RUSH_RISE_SECONDS;
     }
 
-    /* Without motion every part holds still: the warp's streaks and the pulses' long trails
-       are drawn once, where a frame of the motion would catch them. */
+    /* Without motion every part holds still: the streaks and the pulses' long trails are drawn
+       once, where a frame of the motion would catch them. */
     if (!motion) {
       const powerMarked = now - marks.power < MARK_MS;
       paintCore(parts, look, 0, 0, 0, 0, powerMarked, write);
-      paintWarp(parts, look, WARP_REST, 0, write);
+      paintWarp(parts, look, 0, 0, write);
       paintGauge(parts, look, 0, powerMarked, write);
       paintTraceFlash(parts, look, now - marks.speed < MARK_MS ? 1 : 0, write);
       paintBlocks(parts, look, blocks, now, false, write);
@@ -869,9 +907,9 @@ function drive(
     const spread = 1 - (1 - clamp01(bursts.power.age / RING_SECONDS)) ** 2;
 
     phase = (phase + (dt * Math.PI * 2) / look.breath) % (Math.PI * 2);
-    sweep = (sweep + (dt * (0.4 + 0.6 * look.warp + 2.5 * rushing)) / WARP_SECONDS) % 1;
+    run = (run + dt * look.stream * (1 + RUSH_PACE * rushing)) % STREAK_GAP;
     paintCore(parts, look, Math.sin(phase), power, spread, rushing, false, write);
-    paintWarp(parts, look, sweep, rushing, write);
+    paintWarp(parts, look, run, rushing, write);
     paintGauge(parts, look, power, false, write);
     paintTraceFlash(parts, look, speed, write);
     paintBlocks(parts, look, blocks, now, true, write);
@@ -946,6 +984,13 @@ const LAYER_BASE: Record<Layer, SVGProps<SVGPathElement>> = {
   head: { stroke: "#f2fff9" },
 };
 
+/* What each streak layer keeps for good: finer than a pulse, with a white tip. */
+const STREAK_BASE: Record<StreakLayer, SVGProps<SVGPathElement>> = {
+  trail: { strokeWidth: 1.2 },
+  tail: { strokeWidth: 1.4 },
+  head: { stroke: "#f2fff9", strokeWidth: 1.6 },
+};
+
 /* The energy gauge: how much energy the core draws, with no numbers. It sits in the corner
    away from the caption, so the two never meet: top left from md up, bottom left on phones,
    where it is a little smaller to stay clear of the die. */
@@ -973,22 +1018,21 @@ function Gauge({ first }: { first: Look }) {
 
 /* The drawing, painted from the first weights. Later changes are written straight to the
    elements by drive(), so this never re-renders. It is layered: the board, which changes only
-   with the weights and while a block pops; the warp's two layers of streaks, which only move
-   and fade; the glow, flashes, pulses and core, which change every frame and sit on their own
-   compositing layer so the board is not repainted with them; then the light a rush adds, and
-   the energy gauge. */
+   with the weights and while a block pops; the glow, flashes, streaks, pulses and core, which
+   change every frame and sit on their own compositing layer so the board is not repainted with
+   them; then the light a rush adds, and the energy gauge. */
 const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: number }) {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const glowId = `${rawId}-glow`;
   const gridId = `${rawId}-grid`;
   const cellsId = `${rawId}-cells`;
-  const warpId = `${rawId}-warp`;
 
   const hue = hueOf(first);
   const glow = glowOf(first, 0);
   const routes = signalRoutes(first.core);
   const board = boardLook(first);
   const shared = pulseLook(first, 0);
+  const streaks = streakLook(first);
   const lime = css(LIME);
 
   return (
@@ -1076,32 +1120,6 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
         ))}
       </svg>
 
-      {WARP_PATHS.map((rays, layer) => {
-        const still = warpFrame(first, layer, WARP_REST, 0);
-        return (
-          <svg
-            key={layer}
-            data-part="warp"
-            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-            preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 size-full will-change-[transform,opacity]"
-            style={{ opacity: still.opacity.toFixed(3), transform: `scale(${still.scale.toFixed(4)})` }}
-          >
-            <defs>
-              <radialGradient id={`${warpId}-${layer}`} gradientUnits="userSpaceOnUse" cx={CX} cy={CY} r="200">
-                <stop offset="0.2" stopColor={css(MINT)} stopOpacity="0" />
-                <stop offset="0.45" stopColor={css(MINT)} stopOpacity="0.55" />
-                <stop offset="1" stopColor={css(SPARK)} stopOpacity="1" />
-              </radialGradient>
-            </defs>
-            <g fill="none" stroke={`url(#${warpId}-${layer})`} strokeLinecap="round">
-              <path d={rays.whole} strokeWidth="0.9" strokeOpacity="0.5" />
-              <path d={rays.ends} strokeWidth="1.4" />
-            </g>
-          </svg>
-        );
-      })}
-
       <svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid slice"
@@ -1149,6 +1167,22 @@ const ChipArt = memo(function ChipArt({ first, blocks }: { first: Look; blocks: 
             </g>
           );
         })}
+
+        {STREAK_SETS.map(({ d }, set) => (
+          <g key={d} data-part="streak" opacity={streakOpacity(set, first, first.warp).toFixed(3)}>
+            {STREAK_LAYERS.map((layer) => (
+              <path
+                key={layer}
+                d={d}
+                fill="none"
+                strokeLinecap="round"
+                {...STREAK_BASE[layer]}
+                {...propsOf(streaks.attrs[layer])}
+                strokeDashoffset={(streaks.length[layer] - streakStart(set)).toFixed(1)}
+              />
+            ))}
+          </g>
+        ))}
 
         {routes.map((route, rank) => {
           const d = pathOf(route);
