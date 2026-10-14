@@ -1,27 +1,18 @@
 /**
  * Google Form destination for Register interest.
- * Replace FORM_ACTION_URL and every ENTRY_* placeholder with values from the live form.
+ * Entry IDs and choice values must match the live form exactly. The no-cors response is opaque,
+ * so a mismatch loses the answer, or the whole response, without an error.
  */
 export const INTEREST_FORM = {
-  // PLACEHOLDER: Google Form formResponse URL
-  FORM_ACTION_URL: "https://docs.google.com/forms/d/e/PLACEHOLDER_FORM_ID/formResponse",
+  FORM_ACTION_URL:
+    "https://docs.google.com/forms/d/e/1FAIpQLSf2kwuhx3KyKYbdC0YGOtBd34WnRyr7p64rt8iznLpKSGT_Og/formResponse",
 
-  // PLACEHOLDER: Google Form entry IDs (entry.XXXXXXXXX)
-  ENTRY_MODEL_TYPE: "entry.PLACEHOLDER_MODEL_TYPE",
-  ENTRY_WANT: "entry.PLACEHOLDER_WANT",
-  ENTRY_PRIORITY: "entry.PLACEHOLDER_PRIORITY",
-  ENTRY_WHERE: "entry.PLACEHOLDER_WHERE",
-  ENTRY_EMAIL: "entry.PLACEHOLDER_EMAIL",
-  ENTRY_COMPANY: "entry.PLACEHOLDER_COMPANY",
-  ENTRY_MODEL_SIZE: "entry.PLACEHOLDER_MODEL_SIZE",
-  ENTRY_HARDWARE: "entry.PLACEHOLDER_HARDWARE",
-  ENTRY_VOLUME: "entry.PLACEHOLDER_VOLUME",
-  ENTRY_WHEN: "entry.PLACEHOLDER_WHEN",
-  ENTRY_WHO_DECIDES: "entry.PLACEHOLDER_WHO_DECIDES",
-  ENTRY_CALL: "entry.PLACEHOLDER_CALL",
-  ENTRY_SOURCE: "entry.PLACEHOLDER_SOURCE",
+  ENTRY_NAME: "entry.1717833330",
+  ENTRY_EMAIL: "entry.1054655064",
+  ENTRY_COMPANY: "entry.534120540",
+  ENTRY_ROLE: "entry.1761905599",
+  ENTRY_MESSAGE: "entry.79413820",
 } as const;
 
-export function isInterestFormConfigured(): boolean {
-  return Object.values(INTEREST_FORM).every((value) => !value.includes("PLACEHOLDER"));
-}
+/** Choices for "Which describes you?" (ENTRY_ROLE), sent verbatim. */
+export const ROLE_OPTIONS = ["We build AI models", "We run AI models", "We invest", "Other"] as const;
