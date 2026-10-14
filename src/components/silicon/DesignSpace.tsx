@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { AdvantageBars } from "@/components/silicon/fx/AdvantageBars";
 import { BalanceChip } from "@/components/silicon/fx/BalanceChip";
 import { Ticks } from "@/components/silicon/fx/chrome";
 import { PauseScope } from "@/components/silicon/fx/PauseScope";
@@ -23,11 +24,7 @@ const START: Mix = { power: 0.4, speed: 0.3, capacity: 0.3 };
 const STEP = 0.02;
 const BIG_STEP = 0.1;
 
-const READOUTS = [
-  { key: "power", label: "Power" },
-  { key: "speed", label: "Speed" },
-  { key: "capacity", label: "Capacity" },
-] as const;
+const KEYS = ["power", "speed", "capacity"] as const;
 
 function lerp(a: Pt, b: Pt, t: number): Pt {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
@@ -103,7 +100,7 @@ function mixAt(point: Pt): Mix {
 
 /* Whole percentages that always add up to 100 (largest remainder). */
 function percentages(mix: Mix): Mix {
-  const raw = READOUTS.map(({ key }) => mix[key] * 100);
+  const raw = KEYS.map((key) => mix[key] * 100);
   const whole = raw.map(Math.floor);
   let left = 100 - whole.reduce((sum, value) => sum + value, 0);
   const byRemainder = raw
@@ -192,24 +189,13 @@ export function DesignSpace() {
           <p aria-hidden className="mt-2 text-xs text-si-muted sm:col-start-1 sm:row-start-2">
             Illustrative. Not a real core layout.
           </p>
-          <dl className="mt-5 grid grid-cols-3 border border-si-line bg-si-bg/60 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:grid-cols-1 sm:grid-rows-3">
-            {READOUTS.map(({ key, label }) => (
-              <div
-                key={key}
-                className="min-w-0 border-r border-si-line px-3 py-3 last:border-r-0 sm:flex sm:flex-col sm:justify-center sm:border-r-0 sm:border-b sm:px-5 sm:py-2 sm:last:border-b-0"
-              >
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-si-muted sm:leading-none">{label}</dt>
-                <dd className="mt-1 sm:mt-1.5">
-                  <span className="block text-2xl font-light tracking-[-0.02em] tabular-nums text-si-fg sm:text-3xl sm:leading-none">
-                    {shown[key]}%
-                  </span>
-                  <span aria-hidden className="mt-2.5 block h-0.5 bg-si-line sm:mt-2">
-                    <span className="block h-full bg-si-cta" style={{ width: `${shown[key]}%` }} />
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <AdvantageBars
+            power={mix.power}
+            speed={mix.speed}
+            capacity={mix.capacity}
+            className="mt-5 sm:col-start-2 sm:row-start-1 sm:mt-0"
+          />
+          <p className="mt-2 text-xs text-si-muted sm:col-start-2 sm:row-start-2">Illustrative.</p>
         </div>
 
         <div className="relative z-10 mx-auto mt-16 mb-14 w-full max-w-[34rem] px-1">
