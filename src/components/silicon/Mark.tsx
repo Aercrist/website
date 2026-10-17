@@ -59,6 +59,13 @@ const ICONS = {
     </>
   ),
   spikes: <path d="M3.5 17h3.5l2-11 2 11h2l2-11 2 11h3.5" />,
+  pipeline: (
+    <>
+      <rect x="3.5" y="5" width="9" height="3" />
+      <rect x="7.5" y="10.5" width="9" height="3" />
+      <rect x="11.5" y="16" width="9" height="3" />
+    </>
+  ),
 } as const;
 
 export type MarkName = keyof typeof ICONS;
