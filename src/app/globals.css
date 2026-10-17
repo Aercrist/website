@@ -317,6 +317,46 @@ html {
   /* marker for offscreen pause */
 }
 
+/* Pipeline playhead. The sweep layer is as wide as the timeline, so translating it by 100%
+   carries its left-edge line from the first quarter to the last. */
+@keyframes si-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes si-ship {
+  0% {
+    background: #00be75;
+    color: #0d3a2d;
+    box-shadow: 0 0 0 0 rgba(0, 190, 117, 0.6);
+  }
+  10% {
+    box-shadow: 0 0 0 10px rgba(0, 190, 117, 0);
+  }
+  22% {
+    background: #00be75;
+    color: #0d3a2d;
+  }
+  34%,
+  100% {
+    background: #0d3a2d;
+    color: #00be75;
+    box-shadow: none;
+  }
+}
+
+.si-sweep {
+  animation: si-sweep 14s linear infinite;
+}
+
+.si-ship {
+  animation: si-ship 14s ease-out infinite;
+}
+
 .si-trace {
   fill: none;
   stroke: rgba(105, 205, 194, 0.34);
@@ -911,7 +951,8 @@ html {
   .si-trace-pulse,
   .si-sheen,
   .si-beam-head,
-  .si-beam-comet {
+  .si-beam-comet,
+  .si-sweep {
     opacity: 0 !important;
     filter: none !important;
   }

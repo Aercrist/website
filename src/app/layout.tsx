@@ -19,7 +19,7 @@ const ibmMono = IBM_Plex_Mono({
 const TITLE = "Aercrist";
 const HEADLINE = "Aercrist | Neuromorphic cores for large language models";
 const DESCRIPTION =
-  "Aercrist designs neuromorphic cores for large language models. They use ten to a thousand times less power, and make models hard to copy.";
+  "Aercrist designs neuromorphic cores for large language models, and ships a new one every three months. They use ten to a thousand times less power, and make models hard to copy.";
 const SITE_URL = "https://aercrist.com";
 const SHARE_IMAGE = "/aercrist-card.jpg";
 
