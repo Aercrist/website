@@ -7,7 +7,7 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models, with a pipeline that ships a new core every three months. Ben Blaine founded the company.",
+    "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models, as a single run or a production line that ships a new core every three months. Ben Blaine founded the company.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
@@ -19,8 +19,8 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Headquarters", detail: "Cape Town, South Africa" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
   { term: "Main offering", detail: "Neuromorphic cores for transformers and large language models" },
-  { term: "Services", detail: "Core pipelines, design services, design licences and cores" },
-  { term: "Release cadence", detail: "A new core every three months, with a core pipeline" },
+  { term: "Services", detail: "Design services, design licences and cores" },
+  { term: "Design options", detail: "A single run, or a core production line that ships a new core every three months" },
   { term: "Pricing", detail: "Quoted on request" },
   { term: "Contract terms", detail: "Agreed per project" },
   { term: "Contact", detail: "ben@aercrist.com", href: MAILTO },
@@ -38,12 +38,16 @@ const FAQ = [
     a: "A core tuned for power uses as little energy as possible for each token. A core tuned for speed returns each answer as quickly as possible. A core tuned for context capacity holds as much context as possible.",
   },
   {
-    q: "What is a core pipeline?",
-    a: "A pipeline that designs and ships a new core every three months. Building a core takes longer than that, so we overlap the work: while one core ships, the next ones are already under way. Each core is built for your latest model, and improves on the last.",
+    q: "What is a core production line?",
+    a: "A production line that designs and ships a new core every three months. Building a core takes longer than that, so we overlap the work: while one core ships, the next ones are already under way. Each core is built for your latest model, and improves on the last.",
+  },
+  {
+    q: "Do we have to commit to a production line?",
+    a: "No. A single run takes one core from your model to silicon.",
   },
   {
     q: "What if the model changes?",
-    a: "With a core pipeline, the next core is built for the new model, and it ships within months. Within each core, we decide together which parts of the model are set in silicon and which stay open to change.",
+    a: "With a core production line, the next core is built for the new model, and it ships within months. Within each core, we decide together which parts of the model are set in silicon and which stay open to change.",
   },
   {
     q: "Who owns the model?",
@@ -73,7 +77,7 @@ export default function AboutPage() {
           addressCountry: "ZA",
         },
         description:
-          "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models. It builds core pipelines that ship a new core every three months, offers design services and design licences to AI labs, and sells cores to teams that run models.",
+          "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models. It designs cores for AI labs as a single run or as a production line that ships a new core every three months, licenses core designs, and sells cores to teams that run models.",
       },
       {
         "@type": "FAQPage",
@@ -96,26 +100,30 @@ export default function AboutPage() {
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-si-muted">
         They run large language models on ten to a thousand times less power, and make them hard to
-        copy. With a core pipeline, a new core ships every three months, built for your latest model.
+        copy. You can have one core designed, or a production line that ships a new core every three
+        months, built for your latest model.
       </p>
 
       <section className="mt-16">
         <h2 className="text-2xl font-medium tracking-tight text-si-fg">What Aercrist does</h2>
         <div className="mt-8 space-y-8">
           <div>
-            <h3 className="text-lg font-medium text-si-fg">Core pipelines</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              We build a pipeline that designs and ships a new core every three months. We overlap the
-              work, so while one core ships, the next ones are already under way. Each core is built
-              for your latest model, and improves on the last.
-            </p>
-          </div>
-          <div>
             <h3 className="text-lg font-medium text-si-fg">Design services</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
               Most models run on hardware designed before the model existed. We design the core and
-              the model together, with your team.
+              the model together, with your team, in one of two ways.
             </p>
+            <ul className="mt-3 space-y-2 leading-relaxed text-si-muted">
+              <li>
+                <span className="font-medium text-si-fg">Single run.</span> One core, designed around
+                your next model and taken to tape-out.
+              </li>
+              <li>
+                <span className="font-medium text-si-fg">Core production line.</span> A new core every
+                three months. We overlap the work, so while one core ships, the next ones are already
+                under way. Each core is built for your latest model, and improves on the last.
+              </li>
+            </ul>
           </div>
           <div>
             <h3 className="text-lg font-medium text-si-fg">Design licences</h3>
@@ -156,7 +164,7 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">A new core every three months</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
               Most chips are designed once and fixed for years, while models change every few months.
-              Our pipeline ships a new core every three months, so your silicon keeps pace with your
+              Our production line ships a new core every three months, so your silicon keeps pace with your
               models.
             </p>
           </div>
@@ -164,7 +172,7 @@ export default function AboutPage() {
             <h3 className="text-lg font-medium text-si-fg">You choose the balance</h3>
             <p className="mt-2 leading-relaxed text-si-muted">
               Power, speed and context capacity compete for the same silicon. You pick the balance,
-              and we build the core for it. With a pipeline, you can shift it with each new core.
+              and we build the core for it. With a production line, you can shift it with each new core.
             </p>
           </div>
         </div>

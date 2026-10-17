@@ -28,7 +28,7 @@ const PROBLEMS = [
   },
   {
     title: "Chips take years. Models take months.",
-    body: "Most models run on hardware designed before the model existed, and by the time a new chip ships, the model has moved on. Our pipeline ships a new core every three months, built for your latest model.",
+    body: "Most models run on hardware designed before the model existed, and by the time a new chip ships, the model has moved on. Our production line ships a new core every three months, built for your latest model.",
   },
 ];
 
@@ -71,8 +71,9 @@ export function SiliconPage() {
                 className="si-rise mt-6 max-w-[27em] text-pretty text-[clamp(1.125rem,1.6vw,1.375rem)] leading-relaxed text-si-mist"
                 style={{ animationDelay: "0.18s" }}
               >
-                A new core every three months, each one built for your latest model. They run AI models
-                on ten to a thousand times less power, and make them hard to copy.
+                One core for your next model, or a production line that ships a new one every three
+                months. They run AI models on ten to a thousand times less power, and make them hard to
+                copy.
               </p>
               <div className="si-rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "0.26s" }}>
                 <a
@@ -82,10 +83,10 @@ export function SiliconPage() {
                   Register interest
                 </a>
                 <a
-                  href="#pipeline"
+                  href="#production-line"
                   className="group inline-flex min-h-11 items-center gap-2 border border-si-hair px-5 py-2.5 text-sm text-si-paper transition-colors duration-200 hover:border-si-teal"
                 >
-                  See the pipeline
+                  See the production line
                   <svg
                     viewBox="0 0 24 24"
                     className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none"
@@ -123,7 +124,7 @@ export function SiliconPage() {
               />
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <Eyebrow index="01">The problem</Eyebrow>
-                <h2 className={h2Class}>Three problems, one pipeline.</h2>
+                <h2 className={h2Class}>Three problems, one answer.</h2>
               </div>
             </div>
             <div className="mt-8 lg:col-span-7 lg:mt-2">
@@ -153,13 +154,13 @@ export function SiliconPage() {
             </Eyebrow>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className={h2Class}>Four ways to work together.</h2>
+            <h2 className={h2Class}>Three ways to work together.</h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-mist">
               We design neuromorphic cores for the AI labs that build large language models, and the
-              teams that run them. We can design one core, or build the pipeline that ships a new one
-              every three months.
+              teams that run them. Labs can choose a single run, or a production line that ships a new
+              core every three months.
             </p>
           </Reveal>
           <Offerings />
@@ -180,7 +181,7 @@ export function SiliconPage() {
               <Reveal delay={0.1}>
                 <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted">
                   Power, speed and context capacity compete for the same silicon. More of one means
-                  less of the others. With a pipeline, you can shift the balance with each new core.
+                  less of the others. With a production line, you can shift the balance with each new core.
                 </p>
               </Reveal>
               <Reveal delay={0.14}>
@@ -227,13 +228,13 @@ export function SiliconPage() {
         </Shell>
       </section>
 
-      <section id="pipeline" className="relative scroll-mt-24 bg-si-bg text-si-fg">
+      <section id="production-line" className="relative scroll-mt-24 bg-si-bg text-si-fg">
         <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
         <Shell className="py-16 md:py-24 lg:py-32">
           <div className="lg:grid lg:grid-cols-12 lg:items-end lg:gap-16">
             <div className="min-w-0 lg:col-span-6">
               <Reveal>
-                <Eyebrow index="05">The pipeline</Eyebrow>
+                <Eyebrow index="05">The production line</Eyebrow>
               </Reveal>
               <Reveal delay={0.06}>
                 <h2 className={h2Class}>A new core every three months.</h2>
@@ -241,8 +242,8 @@ export function SiliconPage() {
             </div>
             <Reveal delay={0.1} className="min-w-0 lg:col-span-6">
               <p className="mt-5 max-w-[65ch] text-pretty text-base leading-relaxed text-si-muted md:text-lg md:leading-8 lg:mt-0">
-                Building a core takes longer than three months, so we overlap the work. While one core
-                ships, the next ones are already under way.
+                A single run takes one core from your model to silicon. A production line keeps going:
+                we overlap the work, so while one core ships, the next ones are already under way.
               </p>
             </Reveal>
           </div>
