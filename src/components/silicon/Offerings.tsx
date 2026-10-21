@@ -20,7 +20,7 @@ const DESIGN_OPTIONS: {
   },
   {
     icon: "pipeline",
-    name: "Core production line",
+    name: "Core design pipeline",
     title: "A new core every three months.",
     body: "Each one built for your latest model, and better than the last.",
     featured: true,
@@ -92,7 +92,7 @@ function DesignServices() {
                   href="#production-line"
                   className="group mt-auto inline-flex min-h-11 items-center gap-2 pt-3 text-sm text-si-teal hover:text-si-paper"
                 >
-                  See the production line
+                  See the design pipeline
                   <svg
                     viewBox="0 0 24 24"
                     className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none"
