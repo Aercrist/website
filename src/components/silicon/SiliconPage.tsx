@@ -104,7 +104,7 @@ export function SiliconPage() {
                 style={{ animationDelay: "0.34s" }}
               >
                 <span aria-hidden className="h-px w-8 shrink-0 bg-si-teal/50" />
-                Our team has taped out three neuromorphic AI cores. We&apos;re choosing our first design partner now.
+                The engineers behind Aercrist have taped out three neuromorphic AI cores. We&apos;re choosing our first design partner now.
               </p>
             </div>
             <div className="relative z-0 mt-10 min-w-0 lg:absolute lg:inset-y-0 lg:right-[calc(50%-50vw+1.25rem-4.7vw)] lg:mt-0 lg:w-[51vw] lg:max-w-[72rem]">
