@@ -1,8 +1,10 @@
 # Aercrist
 
-Aercrist turns large language models into cores that use ten to a thousand times less power, and are hard to copy.
+Aercrist builds an AI lab's model into a brain-inspired core, so the lab can ship it as a chip with no weights file to hand over.
 
-We design brain-inspired neuromorphic cores for transformers and large language models. AI labs can use our design services, as a single run or a core production line that ships a new core every three months, and our design licences to protect their models in silicon. Teams that run models can buy our cores, tuned for power, speed or context capacity.
+We design neuromorphic cores for transformers and large language models, with memory next to the circuits that use it. Our first customers are AI labs and AI software vendors: they can use our design services, as a single run or a core production line that ships a new core every three months, and our design licences. Teams that run models can buy our cores, tuned for power, speed or context capacity. Every core ships with its measured energy per token and the conditions behind it.
+
+The design system is locked in `DESIGN.md`; the tokens are in `src/app/tokens.css`.
 
 The public site is this app. The domain is expected to be [aercrist.com](https://aercrist.com). Contact mail is ben@aercrist.com.
 

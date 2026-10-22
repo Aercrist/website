@@ -2,9 +2,6 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Mark, type MarkName } from "@/components/silicon/Mark";
-import { Ticks } from "@/components/silicon/fx/chrome";
-import { PauseScope } from "@/components/silicon/fx/PauseScope";
-import { spotMove } from "@/components/silicon/fx/spot";
 
 function NetworkIcon() {
   return (
@@ -18,8 +15,6 @@ function NetworkIcon() {
   );
 }
 
-const NODE = "si-spotlight relative h-full border border-si-hair bg-si-night-3/85 p-3 md:h-auto md:min-h-[4.75rem]";
-
 function ModelCard() {
   const parts: { label: string; icon: MarkName }[] = [
     { label: "Weights", icon: "dots" },
@@ -27,17 +22,16 @@ function ModelCard() {
     { label: "Context", icon: "context" },
   ];
   return (
-    <div className={`${NODE} flex flex-col justify-center`} onPointerMove={spotMove}>
-      <span className="si-spot" aria-hidden />
-      <div className="relative z-10 flex items-center gap-2 text-si-teal">
+    <div className="codesign__node">
+      <p className="codesign__node-title">
         <NetworkIcon />
-        <span className="text-sm font-medium text-si-paper">Your model</span>
-      </div>
-      <ul className="relative z-10 mt-3 grid grid-cols-3 gap-1">
+        Your model
+      </p>
+      <ul className="codesign__parts">
         {parts.map((item) => (
-          <li key={item.label} className="flex flex-col items-center gap-1 text-center text-si-teal">
+          <li key={item.label}>
             <Mark name={item.icon} className="size-5" />
-            <span className="text-[10px] leading-tight text-si-mist">{item.label}</span>
+            <span>{item.label}</span>
           </li>
         ))}
       </ul>
@@ -47,52 +41,38 @@ function ModelCard() {
 
 function LabelCard({ label, detail, icon }: { label: string; detail: string; icon: ReactNode }) {
   return (
-    <div className={`${NODE} flex items-center`} onPointerMove={spotMove}>
-      <span className="si-spot" aria-hidden />
-      <div className="relative z-10 flex min-w-0 items-center gap-2.5 text-si-teal">
+    <div className="codesign__node">
+      <p className="codesign__node-title">
         {icon}
-        <span className="min-w-0">
-          <span className="block text-sm font-medium text-si-paper">{label}</span>
-          <span className="mt-0.5 block text-xs text-si-mist">{detail}</span>
-        </span>
-      </div>
+        {label}
+      </p>
+      <p className="codesign__node-line">{detail}</p>
     </div>
   );
 }
 
 function ModuleCard() {
   return (
-    <div
-      className="si-border-beam si-spotlight relative flex min-h-40 w-full flex-col justify-center bg-si-night-2 p-5 shadow-[0_0_48px_rgba(0,190,117,0.18)]"
-      onPointerMove={spotMove}
-    >
-      <div aria-hidden className="si-blueprint-fine pointer-events-none absolute inset-0 opacity-90" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(0,190,117,0.1),transparent_68%)]"
-      />
-      <Ticks />
-      <Mark name="die" className="pointer-events-none absolute top-2.5 right-2.5 z-10 size-4 text-si-teal" />
-      <span className="si-spot" aria-hidden />
-      <p className="relative z-10 text-lg font-medium text-si-paper">Co-designed silicon</p>
-      <p className="relative z-10 mt-1 max-w-[30ch] text-sm text-si-mist">
-        The core is shaped around the model, and the model around the core.
+    <div className="codesign__core">
+      <p className="codesign__node-title codesign__core-title">
+        <Mark name="die" className="size-5" />
+        Co-designed silicon
       </p>
+      <p className="codesign__core-line">The core is shaped around the model, and the model around the core.</p>
     </div>
   );
 }
 
 function OutputCard() {
   return (
-    <div className="si-spotlight relative flex w-full items-center gap-3 border border-si-hair bg-si-night-3/85 p-4" onPointerMove={spotMove}>
-      <span className="si-spot" aria-hidden />
-      <Mark name="packet" className="relative z-10 size-5 shrink-0 text-si-teal" />
-      <span className="relative z-10 text-sm font-medium text-si-paper">Your model, in silicon</span>
+    <div className="codesign__node">
+      <p className="codesign__node-title">
+        <Mark name="packet" className="size-5" />
+        Your model, in silicon
+      </p>
     </div>
   );
 }
-
-type Beam = { id: string; d: string; delay: string; duration: string };
 
 type Box = {
   left: number;
@@ -139,13 +119,11 @@ function vCurve(x1: number, y1: number, x2: number, y2: number, index: number) {
 
 function measureBeams(
   container: HTMLElement,
-  model: HTMLElement,
-  balance: HTMLElement,
-  design: HTMLElement,
+  inputs: HTMLElement[],
   stack: HTMLElement,
   moduleEl: HTMLElement,
   output: HTMLElement,
-): Beam[] {
+): string[] {
   const origin = container.getBoundingClientRect();
   if (origin.width < 8 || origin.height < 8) return [];
   const desktop = window.matchMedia("(min-width: 768px)").matches;
@@ -155,45 +133,24 @@ function measureBeams(
   if (!desktop) {
     const group = boxOf(stack, origin);
     const spread = Math.min(22, mod.width * 0.1);
-    const starts = [0.2, 0.5, 0.8];
-    const beams = starts.map((t, index) => ({
-      id: `in-${index}`,
-      d: vCurve(group.left + group.width * t, group.bottom, mod.cx + (index - 1) * spread, mod.top, index),
-      delay: `${-index * 0.72}s`,
-      duration: "3.2s",
-    }));
-    beams.push({
-      id: "out",
-      d: vCurve(mod.cx, mod.bottom, out.cx, out.top, 1),
-      delay: "-1.15s",
-      duration: "2.5s",
-    });
+    const beams = [0.2, 0.5, 0.8].map((t, index) =>
+      vCurve(group.left + group.width * t, group.bottom, mod.cx + (index - 1) * spread, mod.top, index),
+    );
+    beams.push(vCurve(mod.cx, mod.bottom, out.cx, out.top, 1));
     return beams;
   }
 
-  const inputs = [model, balance, design];
   const spread = Math.min(22, mod.height * 0.2);
   const beams = inputs.map((el, index) => {
     const card = boxOf(el, origin);
-    return {
-      id: `in-${index}`,
-      d: hCurve(card.right, card.cy, mod.left, mod.cy + (index - 1) * spread, index),
-      delay: `${-index * 0.72}s`,
-      duration: "3.2s",
-    };
+    return hCurve(card.right, card.cy, mod.left, mod.cy + (index - 1) * spread, index);
   });
-  beams.push({
-    id: "out",
-    d: hCurve(mod.right, mod.cy, out.left, out.cy, 1),
-    delay: "-1.15s",
-    duration: "2.55s",
-  });
+  beams.push(hCurve(mod.right, mod.cy, out.left, out.cy, 1));
   return beams;
 }
 
-function sameBeams(a: Beam[], b: Beam[]) {
-  if (a.length !== b.length) return false;
-  return a.every((beam, index) => beam.d === b[index]?.d && beam.delay === b[index]?.delay);
+function sameBeams(a: string[], b: string[]) {
+  return a.length === b.length && a.every((beam, index) => beam === b[index]);
 }
 
 function Diagram() {
@@ -204,7 +161,7 @@ function Diagram() {
   const stackRef = useRef<HTMLDivElement>(null);
   const moduleRef = useRef<HTMLDivElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
-  const [beams, setBeams] = useState<Beam[]>([]);
+  const [beams, setBeams] = useState<string[]>([]);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -217,7 +174,7 @@ function Diagram() {
     if (!container || !model || !balance || !design || !stack || !moduleEl || !output) return;
 
     const update = () => {
-      const next = measureBeams(container, model, balance, design, stack, moduleEl, output);
+      const next = measureBeams(container, [model, balance, design], stack, moduleEl, output);
       setBeams((current) => (sameBeams(current, next) ? current : next));
     };
 
@@ -234,34 +191,13 @@ function Diagram() {
 
   return (
     <div ref={containerRef} className="relative">
-      <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible" aria-hidden>
+      <svg className="codesign__beams" aria-hidden>
         {beams.map((beam) => (
-          <g key={beam.id}>
-            <path d={beam.d} className="si-beam-path" />
-            <path
-              d={beam.d}
-              pathLength={1}
-              strokeDasharray="0.18 0.82"
-              className="si-beam-comet si-anim"
-              style={{ animationDelay: beam.delay, animationDuration: beam.duration }}
-            />
-          </g>
+          <path key={beam} d={beam} className="codesign__beam" />
         ))}
       </svg>
-      {beams.map((beam) => (
-        <span
-          key={`${beam.id}-head`}
-          aria-hidden
-          className="si-beam-head si-anim"
-          style={{
-            offsetPath: `path('${beam.d}')`,
-            animationDelay: beam.delay,
-            animationDuration: beam.duration,
-          }}
-        />
-      ))}
-      <div className="relative z-10 flex flex-col gap-20 md:flex-row md:items-center md:gap-14 lg:gap-20">
-        <div ref={stackRef} className="grid h-[24rem] grid-rows-3 gap-2.5 md:h-auto md:w-[32%] md:shrink-0 md:grid-rows-none md:gap-3">
+      <div className="relative z-10 flex flex-col gap-16 md:flex-row md:items-center md:gap-16">
+        <div ref={stackRef} className="grid gap-3 md:w-[32%] md:shrink-0">
           <div ref={modelRef} className="min-h-0">
             <ModelCard />
           </div>
@@ -269,21 +205,21 @@ function Diagram() {
             <LabelCard
               label="Your balance"
               detail="Power, speed and capacity"
-              icon={<Mark name="balance" className="size-5 shrink-0" />}
+              icon={<Mark name="balance" className="size-5" />}
             />
           </div>
           <div ref={designRef} className="min-h-0">
             <LabelCard
               label="Neuromorphic design"
               detail="Brain-inspired circuits"
-              icon={<Mark name="spikes" className="size-5 shrink-0" />}
+              icon={<Mark name="spikes" className="size-5" />}
             />
           </div>
         </div>
         <div ref={moduleRef} className="min-w-0 md:flex-1">
           <ModuleCard />
         </div>
-        <div ref={outputRef} className="min-w-0 md:w-[28%] md:shrink-0">
+        <div ref={outputRef} className="min-w-0 md:w-[24%] md:shrink-0">
           <OutputCard />
         </div>
       </div>
@@ -293,15 +229,11 @@ function Diagram() {
 
 export function CoDesignDiagram() {
   return (
-    <figure className="mt-12">
-      <PauseScope>
-        <div aria-hidden="true" className="relative border border-si-hair bg-si-night-2/50 p-3 sm:p-5 md:p-6">
-          <div aria-hidden className="si-blueprint-fine pointer-events-none absolute inset-0 opacity-80" />
-          <Ticks />
-          <Diagram />
-        </div>
-      </PauseScope>
-      <figcaption className="sr-only">
+    <figure className="codesign__figure diagram" aria-label="Diagram of how a core is co-designed">
+      <div aria-hidden="true">
+        <Diagram />
+      </div>
+      <figcaption className="visually-hidden">
         Diagram: your model, with its weights, attention and context, your balance of power, speed and capacity, and a brain-inspired neuromorphic design come together in one co-designed core, which carries your model in silicon.
       </figcaption>
     </figure>

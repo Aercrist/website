@@ -5,27 +5,28 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 
 export function SiteHeader() {
   return (
-    <header className="fixed top-0 z-50 flex w-full items-center justify-between border-b border-si-hair bg-si-night/90 px-5 py-3 backdrop-blur-md">
-      <Link href="/" className="inline-flex items-center">
-        <Image
-          src="/images/aercrist-logo.png"
-          alt="Aercrist"
-          width={1355}
-          height={528}
-          priority
-          className="h-8 w-auto md:h-9"
-        />
-      </Link>
-      <nav className="flex items-center gap-5 text-sm">
-        <Link href="/about" className="text-si-mist hover:text-si-paper">
-          About
+    <header className="nav">
+      <nav className="nav__pill band-night" aria-label="Main">
+        <Link href="/" className="nav__home" aria-label="Aercrist home">
+          <Image src="/images/aercrist-logo.png" alt="Aercrist" width={1355} height={528} priority />
         </Link>
-        <Link href="/#interest" className="text-si-mist hover:text-si-paper">
-          Register interest
-        </Link>
-        <a href={MAILTO} className="text-si-teal hover:underline">
-          Email Ben
-        </a>
+        <ul className="nav__links">
+          <li>
+            <Link href="/about" className="nav__link">
+              About
+            </Link>
+          </li>
+          <li>
+            <a href={MAILTO} className="nav__link">
+              Email Ben
+            </a>
+          </li>
+          <li>
+            <Link href="/#interest" className="btn btn--small">
+              Register interest
+            </Link>
+          </li>
+        </ul>
       </nav>
     </header>
   );
