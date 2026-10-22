@@ -1,12 +1,12 @@
 const OFFERINGS: { title: string; audience: string; body: string }[] = [
   {
     title: "Core production line",
-    audience: "For AI labs.",
+    audience: "Design services for AI labs.",
     body: "A new core every three months, each one built for your latest model and better than the last.",
   },
   {
     title: "Single run",
-    audience: "For AI labs.",
+    audience: "Design services for AI labs.",
     body: "One core, designed around your next model, together with your team, and taken to tape-out.",
   },
   {

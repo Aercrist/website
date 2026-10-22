@@ -21,7 +21,7 @@ export function SiteHeader() {
               Email Ben
             </a>
           </li>
-          <li>
+          <li className="nav__action">
             <Link href="/#interest" className="btn btn--small">
               Register interest
             </Link>

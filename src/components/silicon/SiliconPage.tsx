@@ -31,7 +31,7 @@ export function SiliconPage() {
         <div className="container cols hero__grid">
           <h1>Your model, sealed in a core.</h1>
           <div className="hero__side">
-            <p className="lead">Brain-inspired chips that carry your model, with no weights to hand over.</p>
+            <p className="lead">One brain-inspired core for your model, or a production line of them.</p>
             <div className="hero__actions">
               <a href="#interest" className="btn btn--accent">
                 Register interest
@@ -46,7 +46,7 @@ export function SiliconPage() {
 
       <section id="production-line" className="line">
         <div className="container">
-          <div className="cols head-split">
+          <div className="cols head-split head-split--wide">
             <h2>A new core every three months.</h2>
             <p className="lead">Chips take years and models take months, so we overlap the work.</p>
           </div>
@@ -54,7 +54,7 @@ export function SiliconPage() {
         </div>
       </section>
 
-      <section id="design-space" className="section--s band-well">
+      <section id="design-space" className="stage">
         <div className="container">
           <DesignSpace>
             <h2>1. Start from your model.</h2>
@@ -63,10 +63,12 @@ export function SiliconPage() {
         </div>
       </section>
 
-      <section id="why" className="section--l">
+      <section id="why" className="stage">
         <div className="container">
-          <h2>2. Co-design the core.</h2>
-          <p className="lead stage-lead">We decide together what is set in silicon and what stays open to change.</p>
+          <div className="cols head-split">
+            <h2>2. Co-design the core.</h2>
+            <p className="lead">We decide together what is set in silicon and what stays open to change.</p>
+          </div>
           <CoDesignDiagram />
           <dl className="cols facts">
             {FACTS.map((fact) => (
@@ -79,29 +81,33 @@ export function SiliconPage() {
         </div>
       </section>
 
-      <section id="how" className="section">
-        <div className="container cols sheet">
-          <div className="sheet__head">
-            <h2>3. Take it to silicon.</h2>
-            <p className="lead stage-lead">We complete the design, take it to tape-out and measure the result.</p>
+      <section id="how" className="stage">
+        <div className="container">
+          <div className="cols sheet">
+            <div className="sheet__head">
+              <h2>3. Take it to silicon.</h2>
+              <p className="lead stage-lead">We complete the design, take it to tape-out and measure the result.</p>
+            </div>
+            <figure className="sheet__figure">
+              <figcaption className="sheet__caption">
+                Core datasheet <small>Every core ships with one</small>
+              </figcaption>
+              <dl className="sheet__rows">
+                {SHEET.map((row) => (
+                  <div key={row.term}>
+                    <dt>{row.term}</dt>
+                    <dd>{row.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </figure>
           </div>
-          <figure className="sheet__figure">
-            <figcaption className="sheet__caption">Every core ships with a datasheet like this one.</figcaption>
-            <dl className="sheet__rows">
-              {SHEET.map((row) => (
-                <div key={row.term}>
-                  <dt>{row.term}</dt>
-                  <dd>{row.detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </figure>
         </div>
       </section>
 
       <section id="what" className="section--s band-well">
         <div className="container">
-          <h2>Four ways to work with us.</h2>
+          <h2>Choose one core, or a line of them.</h2>
           <Offerings />
         </div>
       </section>

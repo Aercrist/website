@@ -132,6 +132,7 @@ export function Pipeline() {
       data-loop
       {...loop.handlers}
     >
+      <Timeline />
       <div className="line__bar">
         <ul className="line__legend">
           {STAGES.map((stage) => (
@@ -148,16 +149,11 @@ export function Pipeline() {
           </button>
         ) : null}
       </div>
-      <Timeline />
-      <figcaption className="line__caption">
-        Every stage stays busy, so a new core ships every three months, each better than the last.
-        <span className="visually-hidden">
-          {" "}
-          Diagram, illustrative: seven cores over seven quarters. Each core moves through model,
-          design, tape-out and silicon, one quarter per stage, and a new core starts every quarter.
-          From the fourth quarter on, all four stages are busy at once and one core ships at the end
-          of every quarter.
-        </span>
+      <figcaption className="visually-hidden">
+        Diagram, illustrative: seven cores over seven quarters. Each core moves through model, design,
+        tape-out and silicon, one quarter per stage, and a new core starts every quarter. From the
+        fourth quarter on, all four stages are busy at once and one core ships at the end of every
+        quarter.
       </figcaption>
     </figure>
   );
