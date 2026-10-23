@@ -39,6 +39,13 @@
   --color-stage-1: oklch(96% 0.03 186);
   --color-stage-2: oklch(87% 0.06 186);
 
+  /* The media kit's brand colours, shown on the press page swatches and logo tiles. */
+  --color-kit-graphite: #1e2525;
+  --color-kit-black: #000000;
+  --color-kit-white: #ffffff;
+  --color-kit-mint: #caece4;
+  --color-kit-core: #5df2b2;
+
   --font-display: var(--font-ibm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-ibm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-ibm-mono), ui-monospace, monospace;

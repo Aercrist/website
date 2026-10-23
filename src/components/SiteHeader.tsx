@@ -17,6 +17,11 @@ export function SiteHeader() {
             </Link>
           </li>
           <li>
+            <Link href="/press" className="nav__link">
+              Press
+            </Link>
+          </li>
+          <li>
             <a href={MAILTO} className="nav__link">
               Email Ben
             </a>
