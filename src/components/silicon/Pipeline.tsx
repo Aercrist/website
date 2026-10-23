@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Mark } from "@/components/silicon/Mark";
+import { Ticks } from "@/components/silicon/fx/chrome";
 import { cn } from "@/lib/silicon/cn";
 
 /* Each core passes through four stages, one quarter each, and a new core starts every quarter.
@@ -132,6 +133,7 @@ export function Pipeline() {
       data-loop
       {...loop.handlers}
     >
+      <Ticks className="text-si-accent/70" />
       <Timeline />
       <div className="line__bar">
         <ul className="line__legend">

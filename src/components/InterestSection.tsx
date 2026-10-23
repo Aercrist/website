@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { Ticks } from "@/components/silicon/fx/chrome";
 import { INTEREST_FORM, ROLE_OPTIONS } from "@/lib/interest-config";
 import { cn } from "@/lib/silicon/cn";
 
@@ -121,8 +122,9 @@ export function InterestSection() {
   }
 
   return (
-    <section id="interest" className="section">
-      <div className="container cols close">
+    <section id="interest" className="section relative">
+      <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
+      <div className="container cols close relative">
         <div id="contact" className="close__text">
           <h2>Tell us what you run.</h2>
           <p className="lead stage-lead">Ben, the founder, reads every message and replies himself.</p>
@@ -149,8 +151,9 @@ export function InterestSection() {
               Thanks. Ben will reply personally.
             </p>
           ) : (
-            <form noValidate className="form" onSubmit={onSubmit}>
-              <div className="form__grid">
+            <form noValidate className="form relative" onSubmit={onSubmit}>
+              <Ticks className="text-si-accent/70" />
+              <div className="form__grid relative">
                 <Field label="Name (optional)" className="form__wide">
                   <input
                     type="text"
@@ -233,7 +236,7 @@ export function InterestSection() {
                     type="submit"
                     disabled={status === "submitting"}
                     aria-busy={status === "submitting"}
-                    className="btn btn--accent form__submit"
+                    className="btn btn--accent form__submit si-border-beam si-cta-glow"
                   >
                     Register interest
                   </button>

@@ -28,7 +28,10 @@ The spacing scale, the type scale, the easings and the durations are the scaffol
 - Focus: a 2px ring in `--color-focus` (dark green on paper, bright green on the night band), never animated.
 
 ## Motion
-- Character: still. One ambient loop on the page, the production-line playhead (14s), with a pause button; it stops off-screen, on hover and focus, and under reduced motion. No reveals.
+- Character: alive, by the owner's choice. The silicon effects in `src/app/silicon-fx.css` run: the animated die in the hero, the balance chip, the comet beams on the co-design diagram, the glowing border beam on the primary button, plus the production-line playhead (14s) with its pause button. Every loop pauses off-screen (`PauseScope`) and stops under reduced motion. No scroll reveals.
+
+## Effects
+- Dark bands carry the blueprint grid, grain and a soft green glow; light stages carry the dot field. Cards and figures take corner ticks; dark cards take the cursor spotlight.
 
 ## Exports
 `src/app/tokens.css` in this project, imported after `@import "tailwindcss"` in `src/app/globals.css`.
