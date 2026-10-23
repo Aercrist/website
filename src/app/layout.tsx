@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { MotionRoot } from "@/components/silicon/fx/MotionRoot";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const ibmSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "600"],
   variable: "--font-ibm-sans",
 });
 
@@ -17,9 +17,9 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const TITLE = "Aercrist";
-const HEADLINE = "Aercrist | Neuromorphic cores for large language models";
+const HEADLINE = "Aercrist | Your model, sealed in a core";
 const DESCRIPTION =
-  "Aercrist designs neuromorphic cores for large language models: one at a time, or a new one every three months. They use ten to a thousand times less power, and make models hard to copy.";
+  "Aercrist designs brain-inspired chips that carry an AI lab's model, with no weights file to hand over, and ships a new core every three months.";
 const SITE_URL = "https://aercrist.com";
 const SHARE_IMAGE = "/aercrist-card.jpg";
 
@@ -62,11 +62,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${ibmSans.variable} ${ibmMono.variable}`}>
-      <body className="silicon min-h-dvh bg-si-bg font-[family-name:var(--font-ibm-sans)] text-si-fg antialiased">
-        <MotionRoot>
-          <SiteHeader />
-          {children}
-        </MotionRoot>
+      <body className="silicon">
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

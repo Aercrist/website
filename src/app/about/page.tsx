@@ -7,7 +7,7 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models, as a single run or a production line that ships a new core every three months. Ben Blaine founded the company.",
+    "Aercrist designs brain-inspired chips that carry an AI lab's model, with no weights file to hand over, as a single run or a production line that ships a new core every three months. Ben Blaine founded the company.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
@@ -19,6 +19,7 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Headquarters", detail: "Cape Town, South Africa" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
   { term: "Main offering", detail: "Neuromorphic cores for transformers and large language models" },
+  { term: "Who it is for", detail: "AI labs and AI software vendors that want to ship their model as a chip" },
   { term: "Services", detail: "Design services, design licences and cores" },
   { term: "Design options", detail: "A single run, or a core production line that ships a new core every three months" },
   { term: "Pricing", detail: "Quoted on request" },
@@ -31,7 +32,11 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
 const FAQ = [
   {
     q: "Who do you work with?",
-    a: "We work with AI labs, with teams that run models, and with the investors behind them.",
+    a: "Mostly AI labs and AI software vendors that want to ship their model as a chip. We also sell cores to teams that run models, and talk with the investors behind them.",
+  },
+  {
+    q: "How much less power do your cores use?",
+    a: "It depends on the model and the balance you choose. We publish the measured energy per token for every core, with the model, its precision, the batch size and the power counted.",
   },
   {
     q: "What does tuning mean?",
@@ -77,7 +82,7 @@ export default function AboutPage() {
           addressCountry: "ZA",
         },
         description:
-          "Aercrist designs brain-inspired neuromorphic cores for transformers and large language models. It designs cores for AI labs as a single run or as a production line that ships a new core every three months, licenses core designs, and sells cores to teams that run models.",
+          "Aercrist designs brain-inspired neuromorphic cores that carry an AI model, built into the silicon so there is no weights file to copy. It designs cores for AI labs and AI software vendors as a single run or as a production line that ships a new core every three months, licenses core designs, and sells cores to teams that run models.",
       },
       {
         "@type": "FAQPage",
@@ -91,187 +96,183 @@ export default function AboutPage() {
   };
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 pb-24 pt-28 sm:px-6">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-si-accent">About</p>
-      <h1 className="mt-4 text-4xl font-light tracking-[-0.03em] text-balance text-si-fg md:text-5xl">
-        Aercrist designs neuromorphic cores.
-      </h1>
-      <p className="mt-6 text-lg leading-relaxed text-si-muted">
-        They run large language models on ten to a thousand times less power, and make them hard to
-        copy. You can have one core designed, or a production line that ships a new core every three
-        months, built for your latest model.
-      </p>
-
-      <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">What Aercrist does</h2>
-        <div className="mt-8 space-y-8">
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Design services</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              Most models run on hardware designed before the model existed. We design the core and
-              the model together, with your team, in one of two ways.
-            </p>
-            <ul className="mt-3 space-y-2 leading-relaxed text-si-muted">
-              <li>
-                <span className="font-medium text-si-fg">Single run.</span> One core, designed around
-                your next model and taken to tape-out.
-              </li>
-              <li>
-                <span className="font-medium text-si-fg">Core production line.</span> A new core every
-                three months. We overlap the work, so while one core ships, the next ones are already
-                under way. Each core is built for your latest model, and improves on the last.
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Design licences</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              We license core designs that carry your model, so you can ship it as silicon.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Cores</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              We sell cores that run transformers and large language models, in a data centre, on a
-              device or at the edge.
-            </p>
+      <section className="hero band-night">
+        <div className="container cols hero__grid">
+          <h1>Aercrist designs neuromorphic cores.</h1>
+          <div className="hero__side">
+            <p className="lead">Each core carries one AI model, with no weights file to copy.</p>
           </div>
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">What makes Aercrist different</h2>
-        <div className="mt-8 space-y-8">
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Brain-inspired, not general-purpose</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              A conventional computer moves data between memory and processor at every step of a
-              model. Our cores keep memory next to the circuits that use it, and those circuits work
-              only when there is something to compute. How much power that saves depends on the model
-              and the balance you choose.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Protected in silicon</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              Weights and code can be copied once they leave your hands. Built into a core, the model
-              becomes circuitry, and silicon is very hard to reverse engineer.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">A new core every three months</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              Most chips are designed once and fixed for years, while models change every few months.
-              Our production line ships a new core every three months, so your silicon keeps pace with your
-              models.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">You choose the balance</h3>
-            <p className="mt-2 leading-relaxed text-si-muted">
-              Power, speed and context capacity compete for the same silicon. You pick the balance,
-              and we build the core for it. With a production line, you can shift it with each new core.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Who leads Aercrist</h2>
-        <p className="mt-4 leading-relaxed text-si-muted">You work with Ben Blaine from the first reply.</p>
-        <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
-          <Image
-            src="/images/ben-blaine-headshot.png"
-            alt="Ben Blaine"
-            width={320}
-            height={320}
-            className="aspect-square w-28 shrink-0 object-cover"
-          />
-          <div>
-            <h3 className="text-lg font-medium text-si-fg">Ben Blaine</h3>
-            <div className="mt-2 space-y-3 leading-relaxed text-si-muted">
-              <p>Ben founded Aercrist in 2026 to put large language models into silicon.</p>
-              <p>He grew up around the Helderberg and lives in Camps Bay.</p>
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>What Aercrist does</h2>
+          <div className="doc__body">
+            <div className="doc__item">
+              <h3>Design services</h3>
+              <p>
+                Most models run on hardware designed before the model existed. We design the core and the model
+                together, with your team, in one of two ways.
+              </p>
+              <ul className="doc__list">
+                <li>
+                  <b>Single run.</b> One core, designed around your next model and taken to tape-out.
+                </li>
+                <li>
+                  <b>Core production line.</b> A new core every three months. We overlap the work, so while one
+                  core ships, the next ones are already under way. Each core is built for your latest model, and
+                  improves on the last.
+                </li>
+              </ul>
             </div>
-            <p className="mt-3 text-sm">
-              <a href="https://x.com/benblainex" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                @benblainex
-              </a>
-              <span className="text-si-muted"> · </span>
-              <a href="https://github.com/benblaine" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                GitHub
-              </a>
-              <span className="text-si-muted"> · </span>
-              <a href="https://benblaine.org" className="text-si-accent hover:underline" target="_blank" rel="noopener noreferrer">
-                benblaine.org
-              </a>
-            </p>
+            <div className="doc__item">
+              <h3>Design licences</h3>
+              <p>We license core designs that carry your model, so you can ship it as silicon.</p>
+            </div>
+            <div className="doc__item">
+              <h3>Cores</h3>
+              <p>
+                We sell cores that run transformers and large language models, in a data centre, on a device or at
+                the edge.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">How to start</h2>
-        <div className="mt-4 space-y-4 leading-relaxed text-si-muted">
-          <p>
-            <Link href="/#interest" className="text-si-accent hover:underline">
-              Register interest
-            </Link>{" "}
-            on the home page, or email Ben at{" "}
-            <a href={MAILTO} className="text-si-accent hover:underline">
-              ben@aercrist.com
-            </a>
-            .
-          </p>
-          <p>
-            There is no self-serve signup. Each project starts with a conversation about what you
-            run.
-          </p>
-          <p>
-            Please don&apos;t send confidential model weights or code before we have agreed how to
-            handle them.
-          </p>
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>What makes Aercrist different</h2>
+          <div className="doc__body">
+            <div className="doc__item">
+              <h3>Brain-inspired, not general-purpose</h3>
+              <p>
+                A conventional computer moves data between memory and processor at every step of a model. Our cores
+                keep memory next to the circuits that use it, and those circuits work only when there is something to
+                compute. How much power that saves depends on the model and the balance you choose, so we publish the
+                measured energy per token for every core.
+              </p>
+            </div>
+            <div className="doc__item">
+              <h3>No weights file to copy</h3>
+              <p>
+                Weights and code can be copied once they leave your hands. Built into a core, the model has no file to
+                lift, which raises the cost of copying it.
+              </p>
+            </div>
+            <div className="doc__item">
+              <h3>A new core every three months</h3>
+              <p>
+                Most chips are designed once and fixed for years, while models change every few months. Our production
+                line ships a new core every three months, so your silicon keeps pace with your models.
+              </p>
+            </div>
+            <div className="doc__item">
+              <h3>You choose the balance</h3>
+              <p>
+                Power, speed and context capacity compete for the same silicon. You pick the balance, and we build the
+                core for it. With a production line, you can shift it with each new core.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Key facts</h2>
-        <dl className="mt-6 border border-si-line">
-          {FACTS.map((fact) => (
-            <div
-              key={fact.term}
-              className="grid grid-cols-1 border-b border-si-line last:border-b-0 sm:grid-cols-[13rem_1fr]"
-            >
-              <dt className="px-4 pt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-si-accent sm:py-3">
-                {fact.term}
-              </dt>
-              <dd className="px-4 pb-3 text-si-fg sm:py-3">
-                {fact.href ? (
-                  <a href={fact.href} className="text-si-accent hover:underline">
-                    {fact.detail}
-                  </a>
-                ) : (
-                  fact.detail
-                )}
-              </dd>
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>Who leads Aercrist</h2>
+          <div className="doc__body">
+            <p>You work with Ben Blaine from the first reply.</p>
+            <div className="doc__person">
+              <Image src="/images/ben-blaine-headshot.png" alt="Ben Blaine" width={320} height={320} sizes="(max-width: 40rem) 100vw, 280px" />
+              <div>
+                <h3>Ben Blaine</h3>
+                <p>Ben founded Aercrist in 2026 to put large language models into silicon.</p>
+                <p>He grew up around the Helderberg and lives in Camps Bay.</p>
+                <ul className="doc__links">
+                  <li>
+                    <a href="https://x.com/benblainex" className="link" target="_blank" rel="noopener noreferrer">
+                      @benblainex
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/benblaine" className="link" target="_blank" rel="noopener noreferrer">
+                      GitHub
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://benblaine.org" className="link" target="_blank" rel="noopener noreferrer">
+                      benblaine.org
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="mt-16">
-        <h2 className="text-2xl font-medium tracking-tight text-si-fg">Frequently asked questions</h2>
-        <div className="mt-8 space-y-8">
-          {FAQ.map((item) => (
-            <div key={item.q}>
-              <h3 className="text-lg font-medium text-si-fg">{item.q}</h3>
-              <p className="mt-2 leading-relaxed text-si-muted">{item.a}</p>
-            </div>
-          ))}
+          </div>
         </div>
       </section>
-    </article>
+
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>How to start</h2>
+          <div className="doc__body">
+            <p>
+              <Link href="/#interest" className="link">
+                Register interest
+              </Link>{" "}
+              on the home page, or email Ben at{" "}
+              <a href={MAILTO} className="link">
+                ben@aercrist.com
+              </a>
+              .
+            </p>
+            <p>There is no self-serve signup. Each project starts with a conversation about what you run.</p>
+            <p>Please don&apos;t send confidential model weights or code before we have agreed how to handle them.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>Key facts</h2>
+          <div className="doc__body">
+            <dl className="doc__facts">
+              {FACTS.map((fact) => (
+                <div key={fact.term}>
+                  <dt>{fact.term}</dt>
+                  <dd>
+                    {fact.href ? (
+                      <a href={fact.href} className="link">
+                        {fact.detail}
+                      </a>
+                    ) : (
+                      fact.detail
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>Frequently asked questions</h2>
+          <div className="doc__body">
+            {FAQ.map((item) => (
+              <div key={item.q} className="doc__item">
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
