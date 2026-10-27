@@ -291,6 +291,12 @@
 .hero .lead {
   max-width: 38ch;
 }
+.hero__body {
+  margin-top: var(--space-md);
+  max-width: 44ch;
+  color: var(--color-ink-2);
+  line-height: 1.6;
+}
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
