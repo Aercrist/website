@@ -223,7 +223,7 @@ export default function PressPage() {
             <ul className="press__swatches">
               {COLOURS.map((colour) => (
                 <li key={colour.name}>
-                  <span aria-hidden className={cn("press__chip", `press__chip--${colour.token}`)} />
+                  <span aria-hidden className={cn("press__swatch", `press__swatch--${colour.token}`)} />
                   <b>{colour.name}</b>
                   <code>{colour.hex}</code>
                   <span className="press__use">{colour.use}</span>

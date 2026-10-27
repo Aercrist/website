@@ -849,18 +849,18 @@ textarea.field__input {
   font-family: var(--font-outlier);
   color: var(--color-ink-2);
 }
-.press__chip {
+.press__swatch {
   display: block;
   aspect-ratio: 3 / 2;
   margin-bottom: var(--space-xs);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
 }
-.press__chip--graphite { background: var(--color-kit-graphite); }
-.press__chip--mint { background: var(--color-kit-mint); }
-.press__chip--core { background: var(--color-kit-core); }
-.press__chip--black { background: var(--color-kit-black); }
-.press__chip--white { background: var(--color-kit-white); }
+.press__swatch--graphite { background: var(--color-kit-graphite); }
+.press__swatch--mint { background: var(--color-kit-mint); }
+.press__swatch--core { background: var(--color-kit-core); }
+.press__swatch--black { background: var(--color-kit-black); }
+.press__swatch--white { background: var(--color-kit-white); }
 .press__use {
   color: var(--color-ink-2);
 }
