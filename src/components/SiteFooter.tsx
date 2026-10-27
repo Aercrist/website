@@ -6,9 +6,7 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 export function SiteFooter() {
   return (
     <footer className="footer band-night relative overflow-hidden">
-      <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
       <div aria-hidden className="footer__glow pointer-events-none absolute inset-x-0 bottom-0" />
-      <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
       <div className="container relative">
         <Link href="/" className="footer__mark" aria-label="Aercrist home">
           <Image src="/images/aercrist-logo.png" alt="Aercrist" width={1355} height={528} />

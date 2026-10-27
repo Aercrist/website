@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { INTEREST_FORM, ROLE_OPTIONS } from "@/lib/interest-config";
-import { cn } from "@/lib/silicon/cn";
+import { cn } from "@/lib/cn";
 
 type Role = (typeof ROLE_OPTIONS)[number]["value"];
 

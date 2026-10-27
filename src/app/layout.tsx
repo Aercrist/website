@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${ibmSans.variable} ${ibmMono.variable}`}>
-      <body className="silicon">
+      <body>
         <a className="skip" href="#main">
           Skip to content
         </a>

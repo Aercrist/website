@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
 import { CopyButton } from "@/components/CopyButton";
-import { cn } from "@/lib/silicon/cn";
+import { cn } from "@/lib/cn";
 
 // The kit's brand fonts, loaded only here so the specimens show the real faces.
 const inter = Inter({ subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
@@ -131,7 +131,7 @@ export default function PressPage() {
           <div className="hero__side">
             <p className="lead">Logos, colours and approved descriptions of Aercrist, for editorial use.</p>
             <div className="hero__actions">
-              <a href="/press/aercrist-media-kit.zip" download className="btn btn--accent si-border-beam si-cta-glow">
+              <a href="/press/aercrist-media-kit.zip" download className="btn btn--accent">
                 Download the media kit
               </a>
               <a href="/press/aercrist-brand-quick-reference.pdf" className="btn">
