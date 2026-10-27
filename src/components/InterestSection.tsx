@@ -3,11 +3,10 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Ticks } from "@/components/silicon/fx/chrome";
 import { INTEREST_FORM, ROLE_OPTIONS } from "@/lib/interest-config";
 import { cn } from "@/lib/silicon/cn";
 
-type Role = (typeof ROLE_OPTIONS)[number];
+type Role = (typeof ROLE_OPTIONS)[number]["value"];
 
 type Errors = { email?: string; company?: string; role?: string };
 
@@ -60,11 +59,11 @@ export function InterestSection() {
   const emailRef = useRef<HTMLInputElement>(null);
   const companyRef = useRef<HTMLInputElement>(null);
   const roleRef = useRef<HTMLInputElement>(null);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [name, setName] = useState("");
+  const [runs, setRuns] = useState("");
   const [role, setRole] = useState<Role | "">("");
-  const [message, setMessage] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "failed" | "thanks">("idle");
 
@@ -98,11 +97,12 @@ export function InterestSection() {
       if (trimmed) body.set(entry, trimmed);
     };
 
-    put(INTEREST_FORM.ENTRY_NAME, name);
     put(INTEREST_FORM.ENTRY_EMAIL, email);
     put(INTEREST_FORM.ENTRY_COMPANY, company);
+    put(INTEREST_FORM.ENTRY_NAME, name);
     put(INTEREST_FORM.ENTRY_ROLE, role);
-    put(INTEREST_FORM.ENTRY_MESSAGE, message);
+    // "What do you run?" goes to the form's message field, so the live form stays as it is.
+    put(INTEREST_FORM.ENTRY_MESSAGE, runs);
 
     try {
       // The no-cors response is opaque, so a resolved fetch is the only success signal.
@@ -122,17 +122,19 @@ export function InterestSection() {
   }
 
   return (
-    <section id="interest" className="section relative">
-      <div aria-hidden className="si-dots pointer-events-none absolute inset-0" />
-      <div className="container cols close relative">
+    <section id="interest" className="section">
+      <div className="container cols close">
         <div id="contact" className="close__text">
           <h2>Tell us what you run.</h2>
-          <p className="lead stage-lead">Ben, the founder, reads every message and replies himself.</p>
+          <p className="lead">
+            Our team brings decades of neuromorphic systems engineering and has already taped out neuromorphic AI
+            cores.
+          </p>
           <div className="founder">
             <Image src="/images/ben-blaine-headshot.png" alt="Ben Blaine" width={320} height={320} sizes="96px" />
             <div>
               <p className="founder__name">Ben Blaine</p>
-              <p className="founder__role">Founder, in Cape Town</p>
+              <p className="founder__role">Founder, Cape Town</p>
               <p className="founder__links">
                 <a href={MAILTO} className="link">
                   ben@aercrist.com
@@ -151,19 +153,8 @@ export function InterestSection() {
               Thanks. Ben will reply personally.
             </p>
           ) : (
-            <form noValidate className="form relative" onSubmit={onSubmit}>
-              <Ticks className="text-si-accent/70" />
-              <div className="form__grid relative">
-                <Field label="Name (optional)" className="form__wide">
-                  <input
-                    type="text"
-                    name={INTEREST_FORM.ENTRY_NAME}
-                    autoComplete="name"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    className="field__input"
-                  />
-                </Field>
+            <form noValidate className="form" onSubmit={onSubmit}>
+              <div className="form__grid">
                 <Field label="Work email" error={errors.email} errorId="interest-email-error">
                   <input
                     ref={emailRef}
@@ -193,6 +184,26 @@ export function InterestSection() {
                   />
                 </Field>
 
+                <Field label="Name (optional)" className="form__wide">
+                  <input
+                    type="text"
+                    name={INTEREST_FORM.ENTRY_NAME}
+                    autoComplete="name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    className="field__input"
+                  />
+                </Field>
+                <Field label="What do you run? (optional)" className="form__wide">
+                  <input
+                    type="text"
+                    name={INTEREST_FORM.ENTRY_MESSAGE}
+                    value={runs}
+                    onChange={(event) => setRuns(event.target.value)}
+                    className="field__input"
+                  />
+                </Field>
+
                 <fieldset
                   className="choices form__wide"
                   aria-describedby={errors.role ? "interest-role-error" : undefined}
@@ -200,17 +211,17 @@ export function InterestSection() {
                   <legend>Which describes you?</legend>
                   <div className="choices__row">
                     {ROLE_OPTIONS.map((option, index) => (
-                      <label key={option} className="choice">
+                      <label key={option.value} className="choice">
                         <input
                           ref={index === 0 ? roleRef : undefined}
                           type="radio"
                           name={INTEREST_FORM.ENTRY_ROLE}
-                          value={option}
+                          value={option.value}
                           required
-                          checked={role === option}
-                          onChange={() => setRole(option)}
+                          checked={role === option.value}
+                          onChange={() => setRole(option.value)}
                         />
-                        {option}
+                        {option.label}
                       </label>
                     ))}
                   </div>
@@ -221,24 +232,14 @@ export function InterestSection() {
                   ) : null}
                 </fieldset>
 
-                <Field label="Message (optional)" className="form__wide">
-                  <textarea
-                    name={INTEREST_FORM.ENTRY_MESSAGE}
-                    rows={3}
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                    className="field__input"
-                  />
-                </Field>
-
                 <div className="form__wide">
                   <button
                     type="submit"
                     disabled={status === "submitting"}
                     aria-busy={status === "submitting"}
-                    className="btn btn--accent form__submit si-border-beam si-cta-glow"
+                    className="btn btn--accent form__submit"
                   >
-                    Register interest
+                    Send
                   </button>
                   {status === "failed" ? (
                     <p ref={failedRef} tabIndex={-1} role="alert" className="form__status">
