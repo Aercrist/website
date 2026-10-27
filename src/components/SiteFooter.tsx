@@ -32,7 +32,7 @@ export function SiteFooter() {
             </a>
           </li>
         </ul>
-        <p className="footer__legal">Aercrist, Cape Town, South Africa. Founded 2026.</p>
+        <p className="footer__legal">Aercrist, Inc. Delaware. Cape Town, South Africa.</p>
       </div>
     </footer>
   );
