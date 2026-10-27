@@ -377,6 +377,7 @@ html {
   color: var(--color-ink-2);
   line-height: 1.6;
 }
+.who__head,
 .who__text {
   align-self: start;
   max-width: 56ch;
