@@ -909,6 +909,45 @@
   line-height: 1.1;
 }
 
+/* How it works: three numbered steps beside the heading */
+.how {
+  row-gap: var(--space-xl);
+}
+.how__head {
+  grid-column: 1 / span 5;
+}
+.how__close {
+  margin-top: var(--space-lg);
+}
+.steps {
+  grid-column: 7 / span 6;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--color-rule);
+}
+.steps__number {
+  display: block;
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+}
+.steps h3 {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.steps p {
+  margin-top: var(--space-sm);
+  max-width: 48ch;
+  color: var(--color-ink-2);
+  line-height: 1.6;
+}
+
 /* The datasheet: one sheet, a title row, small labels and values at reading size */
 
 .sheet {
@@ -1322,6 +1361,8 @@ textarea.field__input {
   .doc__body {
     grid-column: 1 / -1;
   }
+  .how__head,
+  .steps,
   .facts > div,
   .facts--three > div,
   .ways > li {

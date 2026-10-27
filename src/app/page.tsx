@@ -1,5 +1,23 @@
 import { InterestSection } from "@/components/InterestSection";
 
+const STEPS = [
+  {
+    term: "Study",
+    detail:
+      "A short paid study of your model: where the energy goes, what a core around it would look like, and an estimate against what you pay today.",
+  },
+  {
+    term: "Measure",
+    detail:
+      "Your model running on our design, on an FPGA, with energy per inference measured, not estimated. You decide on the core with numbers in hand.",
+  },
+  {
+    term: "Build",
+    detail:
+      "We complete the design and take it to tape-out on a mature process. The core loads your weights, so retraining runs on the cores you already have.",
+  },
+];
+
 const WHY = [
   {
     term: "Power",
@@ -55,6 +73,26 @@ export default function Page() {
               </div>
             ))}
           </dl>
+        </div>
+      </section>
+
+      <section id="how" className="section band-night">
+        <div className="container cols how">
+          <div className="how__head">
+            <h2 className="section__head">Study, measure, build.</h2>
+            <p className="lead how__close">We take on a small number of design partners. We&apos;re choosing the first now.</p>
+          </div>
+          <ol className="steps">
+            {STEPS.map((step, index) => (
+              <li key={step.term}>
+                <span className="steps__number" aria-hidden>
+                  {index + 1}
+                </span>
+                <h3>{step.term}</h3>
+                <p>{step.detail}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
