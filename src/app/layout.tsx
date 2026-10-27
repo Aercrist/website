@@ -17,9 +17,9 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const TITLE = "Aercrist";
-const HEADLINE = "Aercrist | Your model, sealed in a core";
+const HEADLINE = "Aercrist | Cores designed around your model";
 const DESCRIPTION =
-  "Aercrist designs brain-inspired chips that carry an AI lab's model, with no weights file to hand over, and ships a new core every three months.";
+  "Aercrist designs AI cores around a company's own model, measured on that model before any silicon. Designed to use 10–1000x less power, depending on the model.";
 const SITE_URL = "https://aercrist.com";
 const SHARE_IMAGE = "/aercrist-card.jpg";
 
