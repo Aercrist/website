@@ -1,5 +1,22 @@
 import { InterestSection } from "@/components/InterestSection";
 
+const WHY = [
+  {
+    term: "Power",
+    detail:
+      "General-purpose processors spend most of their energy moving data. A core shaped around one model keeps memory next to the compute. Designed to use 10–1000x less power, depending on the model.",
+  },
+  {
+    term: "Latency",
+    detail: "Predictable, at batch size one. Where every millisecond is the product.",
+  },
+  {
+    term: "Supply and roadmap",
+    detail:
+      "Your model runs on hardware you own, on a mature manufacturing process with capacity available. Your models and your data stay on your own hardware.",
+  },
+];
+
 export default function Page() {
   return (
     <>
@@ -24,6 +41,20 @@ export default function Page() {
               </a>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="why" className="section">
+        <div className="container">
+          <h2 className="section__head">If the model is your product, the hardware is your cost base.</h2>
+          <dl className="cols facts facts--three">
+            {WHY.map((item) => (
+              <div key={item.term}>
+                <dt>{item.term}</dt>
+                <dd>{item.detail}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

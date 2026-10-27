@@ -900,6 +900,14 @@
   max-width: 48ch;
   color: var(--color-ink-2);
 }
+.facts--three > div {
+  grid-column: span 4;
+}
+.section__head {
+  max-width: 24ch;
+  font-size: var(--text-section);
+  line-height: 1.1;
+}
 
 /* The datasheet: one sheet, a title row, small labels and values at reading size */
 
@@ -1315,6 +1323,7 @@ textarea.field__input {
     grid-column: 1 / -1;
   }
   .facts > div,
+  .facts--three > div,
   .ways > li {
     grid-column: 1 / -1;
   }
