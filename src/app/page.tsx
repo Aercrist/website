@@ -96,6 +96,18 @@ export default function Page() {
         </div>
       </section>
 
+      <section id="who" className="section">
+        <div className="container cols head-split">
+          <h2 className="section__head">Where a core wins.</h2>
+          <p className="lead who__text">
+            The biggest gains are where the model fits on the core and memory sits next to the compute: robotics and
+            devices, voice and sensing, on-prem systems where latency is the product, and any workload with a power
+            cap. If your model runs in a data centre at scale, the same approach applies; we&apos;ll tell you what the
+            number is for your case, and if the economics don&apos;t work at your volume, we&apos;ll say so.
+          </p>
+        </div>
+      </section>
+
       <InterestSection />
     </>
   );

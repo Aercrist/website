@@ -947,6 +947,11 @@
   color: var(--color-ink-2);
   line-height: 1.6;
 }
+.who__text {
+  align-self: start;
+  max-width: 56ch;
+  line-height: 1.55;
+}
 
 /* The datasheet: one sheet, a title row, small labels and values at reading size */
 
