@@ -11,3 +11,7 @@ The public site is this app. The domain is expected to be [aercrist.com](https:/
 ## Register interest form
 
 The form posts to a Google Form. Its `formResponse` URL, entry IDs and choice values are in `src/lib/interest-config.ts`, and they must match the live form exactly. The form posts with `no-cors`, so Google's reply can't be read and a mismatch fails without an error.
+
+## Blog
+
+Each post is a page at `src/app/blog/<slug>/page.tsx`, with its share card in `opengraph-image.tsx` beside it. Posts share `src/app/blog/post.css` and the figure components in `src/components/blog`. There is no index page yet: `/blog` redirects to the first post in `next.config.ts`.
