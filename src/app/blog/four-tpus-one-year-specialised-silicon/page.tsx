@@ -21,7 +21,7 @@ const TITLE = "Four TPUs in one year: Google just showed where AI silicon is goi
 const DESCRIPTION =
   "Google's TPU 8tx and 8i Max make the case: the closer silicon gets to the workload, the cheaper every token. Here is where that road ends.";
 const PUBLISHED = "2026-11-09";
-const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
 export const metadata: Metadata = {
   title: "Four TPUs in one year: where AI silicon is going",

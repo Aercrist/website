@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
 export const metadata: Metadata = {
   title: "About",
@@ -24,7 +24,7 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Design options", detail: "A single run, or a core production line that ships a new core every three months" },
   { term: "Pricing", detail: "Quoted on request" },
   { term: "Contract terms", detail: "Agreed per project" },
-  { term: "Contact", detail: "ben@aercrist.com", href: MAILTO },
+  { term: "Contact", detail: "partners@aercrist.com", href: MAILTO },
   { term: "Competitors", detail: "GPUs and other general-purpose accelerators" },
 ];
 
@@ -74,7 +74,7 @@ export default function AboutPage() {
           jobTitle: "CEO",
           sameAs: ["https://x.com/benblainex", "https://github.com/benblaine", "https://benblaine.org"],
         },
-        email: "ben@aercrist.com",
+        email: "partners@aercrist.com",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Cape Town",
@@ -207,7 +207,7 @@ export default function AboutPage() {
               </Link>{" "}
               on the home page, or write to{" "}
               <a href={MAILTO} className="link">
-                ben@aercrist.com
+                partners@aercrist.com
               </a>
               .
             </p>

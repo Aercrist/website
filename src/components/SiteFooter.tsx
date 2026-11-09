@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
 export function SiteFooter() {
   return (
@@ -27,7 +27,7 @@ export function SiteFooter() {
             <Link href="/#interest">Request a briefing</Link>
           </li>
           <li>
-            <a href={MAILTO}>ben@aercrist.com</a>
+            <a href={MAILTO}>partners@aercrist.com</a>
           </li>
         </ul>
         <p className="footer__legal">Aercrist, Inc. Cape Town, South Africa.</p>

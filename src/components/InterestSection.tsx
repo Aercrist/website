@@ -10,7 +10,7 @@ type Role = (typeof ROLE_OPTIONS)[number];
 
 type Errors = { email?: string; company?: string; role?: string };
 
-const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
 // Stricter than type="email", which accepts a domain without a dot, like name@company.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -130,7 +130,7 @@ export function InterestSection() {
           <p>
             Direct enquiries:{" "}
             <a href={MAILTO} className="link">
-              ben@aercrist.com
+              partners@aercrist.com
             </a>
           </p>
         </div>
@@ -234,7 +234,7 @@ export function InterestSection() {
                     <p ref={failedRef} tabIndex={-1} role="alert" className="form__status">
                       Your details were not sent. Please try again, or email{" "}
                       <a href={MAILTO} className="link">
-                        ben@aercrist.com
+                        partners@aercrist.com
                       </a>
                       .
                     </p>
