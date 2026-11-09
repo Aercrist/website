@@ -444,7 +444,7 @@ export default function Post() {
         <div className="container cols post-hero__grid relative">
           <div className="post-hero__text">
             <p className="post-eyebrow">
-              Blog · <time dateTime={PUBLISHED}>9 November 2026</time> · 10 minute read
+              Blog · <time dateTime={PUBLISHED}>9 November 2026</time> · 12 minute read
             </p>
             <h1>{TITLE}</h1>
             <p className="lead">
