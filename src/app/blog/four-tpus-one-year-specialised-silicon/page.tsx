@@ -1008,10 +1008,10 @@ export default function Post() {
               <p className="post-pull">If your model is your product, it should have silicon of its own.</p>
               <div className="post-actions">
                 <Link href="/#interest" className="btn btn--accent">
-                  Register interest
+                  Request a briefing
                 </Link>
                 <a href={MAILTO} className="btn">
-                  Email Ben
+                  Talk to our team
                   <Arrow />
                 </a>
               </div>

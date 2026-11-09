@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Ticks } from "@/components/silicon/fx/chrome";
@@ -127,28 +126,20 @@ export function InterestSection() {
       <div className="container cols close relative">
         <div id="contact" className="close__text">
           <h2>Tell us what you run.</h2>
-          <p className="lead stage-lead">Ben, the founder, reads every message and replies himself.</p>
-          <div className="founder">
-            <Image src="/images/ben-blaine-headshot.png" alt="Ben Blaine" width={320} height={320} sizes="96px" />
-            <div>
-              <p className="founder__name">Ben Blaine</p>
-              <p className="founder__role">Founder, in Cape Town</p>
-              <p className="founder__links">
-                <a href={MAILTO} className="link">
-                  ben@aercrist.com
-                </a>
-                <a href="/about" className="link">
-                  About Ben
-                </a>
-              </p>
-            </div>
-          </div>
+          <p className="lead stage-lead">We reply within one working day with next steps.</p>
+          <p>
+            Prefer email? Write to{" "}
+            <a href={MAILTO} className="link">
+              ben@aercrist.com
+            </a>
+            .
+          </p>
         </div>
 
         <div className="close__form">
           {status === "thanks" ? (
             <p ref={thanksRef} tabIndex={-1} role="status" className="form form__thanks">
-              Thanks. Ben will reply personally.
+              Thanks. We&apos;ll reply within one working day.
             </p>
           ) : (
             <form noValidate className="form relative" onSubmit={onSubmit}>
@@ -238,7 +229,7 @@ export function InterestSection() {
                     aria-busy={status === "submitting"}
                     className="btn btn--accent form__submit si-border-beam si-cta-glow"
                   >
-                    Register interest
+                    Request a briefing
                   </button>
                   {status === "failed" ? (
                     <p ref={failedRef} tabIndex={-1} role="alert" className="form__status">

@@ -24,15 +24,10 @@ export function SiteFooter() {
             <a href="/market">Market map</a>
           </li>
           <li>
-            <Link href="/#interest">Register interest</Link>
+            <Link href="/#interest">Request a briefing</Link>
           </li>
           <li>
             <a href={MAILTO}>ben@aercrist.com</a>
-          </li>
-          <li>
-            <a href="https://x.com/benblainex" target="_blank" rel="noopener noreferrer">
-              @benblainex on X
-            </a>
           </li>
         </ul>
         <p className="footer__legal">Aercrist, Cape Town, South Africa. Founded 2026.</p>

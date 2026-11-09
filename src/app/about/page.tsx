@@ -7,7 +7,7 @@ const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist designs brain-inspired chips that carry an AI lab's model, with no weights file to hand over, as a single run or a production line that ships a new core every three months. Ben Blaine founded the company.",
+    "Aercrist designs brain-inspired cores that carry an AI lab's model, with no weights file to hand over, as a single run or a production line that ships a new core every three months. Ben Blaine is CEO.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
@@ -15,24 +15,23 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Company name", detail: "Aercrist" },
   { term: "Type", detail: "Neuromorphic core design" },
   { term: "Founded", detail: "2026" },
-  { term: "Founder", detail: "Ben Blaine", href: "https://x.com/benblainex" },
+  { term: "CEO", detail: "Ben Blaine" },
   { term: "Headquarters", detail: "Cape Town, South Africa" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
   { term: "Main offering", detail: "Neuromorphic cores for transformers and large language models" },
-  { term: "Who it is for", detail: "AI labs and AI software vendors that want to ship their model as a chip" },
+  { term: "Who it is for", detail: "AI labs and AI software vendors that want their model in their own silicon" },
   { term: "Services", detail: "Design services, design licences and cores" },
   { term: "Design options", detail: "A single run, or a core production line that ships a new core every three months" },
   { term: "Pricing", detail: "Quoted on request" },
   { term: "Contract terms", detail: "Agreed per project" },
   { term: "Contact", detail: "ben@aercrist.com", href: MAILTO },
   { term: "Competitors", detail: "GPUs and other general-purpose accelerators" },
-  { term: "Social", detail: "@benblainex", href: "https://x.com/benblainex" },
 ];
 
 const FAQ = [
   {
     q: "Who do you work with?",
-    a: "Mostly AI labs and AI software vendors that want to ship their model as a chip. We also sell cores to teams that run models, and talk with the investors behind them.",
+    a: "Mostly AI labs and AI software vendors that want their model in their own silicon. We also sell cores to teams that run models, and talk with the investors behind them.",
   },
   {
     q: "How much less power do your cores use?",
@@ -72,7 +71,7 @@ export default function AboutPage() {
         founder: {
           "@type": "Person",
           name: "Ben Blaine",
-          jobTitle: "Founder",
+          jobTitle: "CEO",
           sameAs: ["https://x.com/benblainex", "https://github.com/benblaine", "https://benblaine.org"],
         },
         email: "ben@aercrist.com",
@@ -167,7 +166,7 @@ export default function AboutPage() {
             <div className="doc__item">
               <h3>A new core every three months</h3>
               <p>
-                Most chips are designed once and fixed for years, while models change every few months. Our production
+                Most silicon is designed once and fixed for years, while models change every few months. Our production
                 line ships a new core every three months, so your silicon keeps pace with your models.
               </p>
             </div>
@@ -186,30 +185,12 @@ export default function AboutPage() {
         <div className="container cols">
           <h2>Who leads Aercrist</h2>
           <div className="doc__body">
-            <p>You work with Ben Blaine from the first reply.</p>
+            <p>The team brings decades of neuromorphic systems engineering.</p>
             <div className="doc__person">
               <Image src="/images/ben-blaine-headshot.png" alt="Ben Blaine" width={320} height={320} sizes="(max-width: 40rem) 100vw, 280px" />
               <div>
-                <h3>Ben Blaine</h3>
+                <h3>Ben Blaine, CEO</h3>
                 <p>Ben founded Aercrist in 2026 to put large language models into silicon.</p>
-                <p>He grew up around the Helderberg and lives in Camps Bay.</p>
-                <ul className="doc__links">
-                  <li>
-                    <a href="https://x.com/benblainex" className="link" target="_blank" rel="noopener noreferrer">
-                      @benblainex
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://github.com/benblaine" className="link" target="_blank" rel="noopener noreferrer">
-                      GitHub
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://benblaine.org" className="link" target="_blank" rel="noopener noreferrer">
-                      benblaine.org
-                    </a>
-                  </li>
-                </ul>
               </div>
             </div>
           </div>
@@ -222,15 +203,15 @@ export default function AboutPage() {
           <div className="doc__body">
             <p>
               <Link href="/#interest" className="link">
-                Register interest
+                Request a briefing
               </Link>{" "}
-              on the home page, or email Ben at{" "}
+              on the home page, or write to{" "}
               <a href={MAILTO} className="link">
                 ben@aercrist.com
               </a>
               .
             </p>
-            <p>There is no self-serve signup. Each project starts with a conversation about what you run.</p>
+            <p>There is no self-serve signup. Each project starts with a briefing on the model you run.</p>
             <p>Please don&apos;t send confidential model weights or code before we have agreed how to handle them.</p>
           </div>
         </div>
