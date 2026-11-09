@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
+const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
 export function SiteFooter() {
   return (
@@ -24,18 +24,13 @@ export function SiteFooter() {
             <a href="/market">Market map</a>
           </li>
           <li>
-            <Link href="/#interest">Register interest</Link>
+            <Link href="/#interest">Request a briefing</Link>
           </li>
           <li>
-            <a href={MAILTO}>ben@aercrist.com</a>
-          </li>
-          <li>
-            <a href="https://x.com/benblainex" target="_blank" rel="noopener noreferrer">
-              @benblainex on X
-            </a>
+            <a href={MAILTO}>partners@aercrist.com</a>
           </li>
         </ul>
-        <p className="footer__legal">Aercrist, Cape Town, South Africa. Founded 2026.</p>
+        <p className="footer__legal">Aercrist, Inc. Cape Town, South Africa.</p>
       </div>
     </footer>
   );

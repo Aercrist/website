@@ -19,7 +19,7 @@ const ibmMono = IBM_Plex_Mono({
 const TITLE = "Aercrist";
 const HEADLINE = "Aercrist | Your model, sealed in a core";
 const DESCRIPTION =
-  "Aercrist designs brain-inspired chips that carry an AI lab's model, with no weights file to hand over, and ships a new core every three months.";
+  "Aercrist designs brain-inspired cores that carry an AI lab's model, with no weights file to hand over, and ships a new core every three months.";
 const SITE_URL = "https://aercrist.com";
 const SHARE_IMAGE = "/aercrist-card.jpg";
 

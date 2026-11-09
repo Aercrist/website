@@ -48,7 +48,7 @@ export function SiliconPage() {
               <p className="lead">One brain-inspired core for your model, or a production line of them.</p>
               <div className="hero__actions">
                 <a href="#interest" className="btn btn--accent si-border-beam si-cta-glow">
-                  Register interest
+                  Request a briefing
                 </a>
                 <a href="#production-line" className="btn">
                   See the production line
@@ -67,7 +67,7 @@ export function SiliconPage() {
         <div className="container">
           <div className="cols head-split head-split--wide">
             <h2>A new core every three months.</h2>
-            <p className="lead">Chips take years and models take months, so we overlap the work.</p>
+            <p className="lead">Silicon takes years and models take months, so we overlap the work.</p>
           </div>
           <Pipeline />
         </div>

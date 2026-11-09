@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const MAILTO = "mailto:ben@aercrist.com?subject=Aercrist";
-
 export function SiteHeader() {
   return (
     <header className="nav">
@@ -27,14 +25,9 @@ export function SiteHeader() {
               Press
             </Link>
           </li>
-          <li>
-            <a href={MAILTO} className="nav__link">
-              Email Ben
-            </a>
-          </li>
           <li className="nav__action">
             <Link href="/#interest" className="btn btn--small">
-              Register interest
+              Request a briefing
             </Link>
           </li>
         </ul>
