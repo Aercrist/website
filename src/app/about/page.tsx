@@ -185,7 +185,7 @@ export default function AboutPage() {
         <div className="container cols">
           <h2>Who leads Aercrist</h2>
           <div className="doc__body">
-            <p>The team brings decades of neuromorphic systems engineering.</p>
+            <p>The engineers behind Aercrist bring decades of neuromorphic systems engineering.</p>
             <div className="doc__person">
               <Image src="/images/ben-blaine-headshot.png" alt="Ben Blaine" width={320} height={320} sizes="(max-width: 40rem) 100vw, 280px" />
               <div>
