@@ -251,7 +251,9 @@
   border-radius: 2px;
 }
 @media (max-width: 40rem) {
-  .nav__action {
+  .nav__action,
+  .nav__hide-sm,
+  .nav__long {
     display: none;
   }
   .nav__links {

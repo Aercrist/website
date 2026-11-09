@@ -17,6 +17,12 @@ export function SiteHeader() {
             </Link>
           </li>
           <li>
+            {/* /market is a static page in public/market, so a plain link, not next/link */}
+            <a href="/market" className="nav__link">
+              Market<span className="nav__long">&nbsp;map</span>
+            </a>
+          </li>
+          <li className="nav__hide-sm">
             <Link href="/press" className="nav__link">
               Press
             </Link>
