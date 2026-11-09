@@ -211,8 +211,8 @@ export default function AboutPage() {
               </a>
               .
             </p>
-            <p>There is no self-serve signup. Each project starts with a briefing on the model you run.</p>
-            <p>Please don&apos;t send confidential model weights or code before we have agreed how to handle them.</p>
+            <p>Each engagement starts with a technical briefing on the model you run.</p>
+            <p>Model weights and code are exchanged only under NDA.</p>
           </div>
         </div>
       </section>

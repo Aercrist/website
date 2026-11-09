@@ -126,26 +126,25 @@ export function InterestSection() {
       <div className="container cols close relative">
         <div id="contact" className="close__text">
           <h2>Tell us what you run.</h2>
-          <p className="lead stage-lead">We reply within one working day with next steps.</p>
+          <p className="lead stage-lead">Every engagement starts with a technical briefing under NDA.</p>
           <p>
-            Prefer email? Write to{" "}
+            Direct enquiries:{" "}
             <a href={MAILTO} className="link">
               ben@aercrist.com
             </a>
-            .
           </p>
         </div>
 
         <div className="close__form">
           {status === "thanks" ? (
             <p ref={thanksRef} tabIndex={-1} role="status" className="form form__thanks">
-              Thanks. We&apos;ll reply within one working day.
+              Received. We will be in touch to arrange a briefing.
             </p>
           ) : (
             <form noValidate className="form relative" onSubmit={onSubmit}>
               <Ticks className="text-si-accent/70" />
               <div className="form__grid relative">
-                <Field label="Name (optional)" className="form__wide">
+                <Field label="Name" className="form__wide">
                   <input
                     type="text"
                     name={INTEREST_FORM.ENTRY_NAME}
@@ -212,7 +211,7 @@ export function InterestSection() {
                   ) : null}
                 </fieldset>
 
-                <Field label="Message (optional)" className="form__wide">
+                <Field label="Your model and workload" className="form__wide">
                   <textarea
                     name={INTEREST_FORM.ENTRY_MESSAGE}
                     rows={3}
@@ -240,7 +239,7 @@ export function InterestSection() {
                       .
                     </p>
                   ) : null}
-                  <p className="form__note">Please don&apos;t send confidential model weights or code.</p>
+                  <p className="form__note">Model weights and code are exchanged only under NDA.</p>
                 </div>
               </div>
             </form>

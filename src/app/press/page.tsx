@@ -29,7 +29,7 @@ const DESCRIPTIONS = [
     label: "One paragraph",
     text: "Aercrist designs custom neuromorphic AI cores for AI labs and companies that run their own models. Each core is co-designed around the customer's model and loads its weights, so a retrain runs on the cores the customer already has; when the model itself moves on, Aercrist upgrades the base core and tapes out the next batch. Aercrist cores are designed to use 10–1000x less power, depending on the model, with the largest gains where power, latency or cost per inference is constrained. Customers' models and data stay on their own hardware. The team brings decades of neuromorphic systems engineering. Learn more at aercrist.com.",
   },
-  { label: "Tagline", text: "Cores built like a brain. Shipped like software." },
+  { label: "Tagline", text: "Your model, sealed in a core." },
 ];
 
 type Tone = "graphite" | "white";
