@@ -125,13 +125,14 @@ const GOOGLE_FAMILY: Photo[] = [
 
 const FIELD_PHOTOS: Photo[] = [
   {
-    src: "https://iprsoftwaremedia.com/219/files/202603/69b832203d63321ac974de07_nvidia-vera-rubin-family/nvidia-vera-rubin-family_mid.jpg?v=cf4c7c80-39ba-4150-8523-e33b7b9d4031",
+    src: "https://iprsoftwaremedia.com/219/files/202603/69b832203d63321ac974de07_nvidia-vera-rubin-family/nvidia-vera-rubin-family_cf4c7c80-39ba-4150-8523-e33b7b9d4031-prv.jpg",
     alt: "The Nvidia Vera Rubin platform hardware",
     caption: "Nvidia Vera Rubin, now in full production.",
     credit: "NVIDIA",
+    fit: "contain",
   },
   {
-    src: "https://iprsoftwaremedia.com/219/files/202603/69b83c0e3d6332288a74de14_nvidia-groq3-lpx-rack/nvidia-groq3-lpx-rack_mid.jpg?v=e7ae19fb-d32c-4929-8087-8802cdc3ee67",
+    src: "https://iprsoftwaremedia.com/219/files/202603/69b83c0e3d6332288a74de14_nvidia-groq3-lpx-rack/nvidia-groq3-lpx-rack_e7ae19fb-d32c-4929-8087-8802cdc3ee67-prv.jpg",
     alt: "The Nvidia Groq 3 LPX inference rack",
     caption: "Nvidia Groq 3 LPX, a rack built for interactive inference.",
     credit: "NVIDIA",
