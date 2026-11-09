@@ -7,6 +7,16 @@ const SHARE_CARDS = ["/aercrist-card.jpg", "/aercrist-share.jpg", "/aercrist-og.
 const FIRST_POST = "/blog/four-tpus-one-year-specialised-silicon";
 
 const nextConfig: NextConfig = {
+  // Press photographs in blog posts, served through the image optimiser from each maker's newsroom.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "storage.googleapis.com", pathname: "/gweb-uniblog-publish-prod/images/**" },
+      { protocol: "https", hostname: "iprsoftwaremedia.com", pathname: "/219/files/**" },
+      { protocol: "https", hostname: "newsroom.amd.com", pathname: "/images/gallery/**" },
+      { protocol: "https", hostname: "msftstories.thesourcemediaassets.com", pathname: "/sites/740/**" },
+      { protocol: "https", hostname: "taalas.com", pathname: "/h-content/uploads/**" },
+    ],
+  },
   async redirects() {
     return [{ source: "/blog", destination: FIRST_POST, permanent: false }];
   },

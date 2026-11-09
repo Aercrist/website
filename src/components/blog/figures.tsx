@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { PauseScope } from "@/components/silicon/fx/PauseScope";
 import { Ticks } from "@/components/silicon/fx/chrome";
@@ -168,6 +169,45 @@ export function Legend({ items }: { items: { label: string; hi?: boolean }[] }) 
         <li key={item.label}>
           <span className={item.hi ? "post-key post-key--hi" : "post-key"} aria-hidden />
           {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* Press photographs of the hardware, served through the image optimiser from each maker's own
+   newsroom and credited where they appear. `fit` is "cover" for full-bleed shots and "contain" for
+   product cut-outs on a plain ground. */
+
+export type Photo = {
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+  fit?: "cover" | "contain";
+  ground?: "dark" | "light";
+  position?: string;
+};
+
+export function Photos({ photos, wide = false, night = false }: { photos: Photo[]; wide?: boolean; night?: boolean }) {
+  return (
+    <ul className={["post-photos", wide ? "post-photos--wide" : "", night ? "post-photos--night" : ""].join(" ").trim()}>
+      {photos.map((photo) => (
+        <li key={photo.src}>
+          <figure className="post-photo">
+            <div className={photo.ground === "light" ? "post-photo__frame post-photo__frame--light" : "post-photo__frame"}>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes={wide ? "(max-width: 60rem) 100vw, 1312px" : "(max-width: 60rem) 100vw, 650px"}
+                style={{ objectFit: photo.fit ?? "cover", objectPosition: photo.position ?? "center" }}
+              />
+            </div>
+            <figcaption>
+              {photo.caption} <span className="post-photo__credit">Image: {photo.credit}</span>
+            </figcaption>
+          </figure>
         </li>
       ))}
     </ul>
