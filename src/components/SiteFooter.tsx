@@ -21,6 +21,9 @@ export function SiteFooter() {
             <Link href="/press">Press</Link>
           </li>
           <li>
+            <a href="/market">Market map</a>
+          </li>
+          <li>
             <Link href="/#interest">Register interest</Link>
           </li>
           <li>
