@@ -10,7 +10,9 @@ import {
   PackageGlyph,
   type BarRow,
   type DotRow,
+  Photos,
   type PackageKind,
+  type Photo,
 } from "@/components/blog/figures";
 import "../post.css";
 
@@ -108,6 +110,61 @@ const SYSTEMS: {
       { term: "Density", detail: "Twice the silicon in the same rack" },
     ],
     line: "Built for million-token contexts.",
+  },
+];
+
+const GOOGLE_FAMILY: Photo[] = [
+  {
+    src: "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/8th-Gen-range_samesize.width-1200.format-webp.webp",
+    alt: "Google's four eighth-generation TPU systems side by side: TPU 8t, TPU 8i, TPU 8tx and TPU 8i Max",
+    caption: "The eighth-generation family: TPU 8t, TPU 8i, TPU 8tx and TPU 8i Max.",
+    credit: "Google",
+    fit: "contain",
+  },
+];
+
+const FIELD_PHOTOS: Photo[] = [
+  {
+    src: "https://iprsoftwaremedia.com/219/files/202603/69b832203d63321ac974de07_nvidia-vera-rubin-family/nvidia-vera-rubin-family_cf4c7c80-39ba-4150-8523-e33b7b9d4031-prv.jpg",
+    alt: "The Nvidia Vera Rubin platform hardware",
+    caption: "Nvidia Vera Rubin, now in full production.",
+    credit: "NVIDIA",
+    fit: "contain",
+  },
+  {
+    src: "https://iprsoftwaremedia.com/219/files/202603/69b83c0e3d6332288a74de14_nvidia-groq3-lpx-rack/nvidia-groq3-lpx-rack_e7ae19fb-d32c-4929-8087-8802cdc3ee67-prv.jpg",
+    alt: "The Nvidia Groq 3 LPX inference rack",
+    caption: "Nvidia Groq 3 LPX, a rack built for interactive inference.",
+    credit: "NVIDIA",
+  },
+  {
+    src: "https://newsroom.amd.com/images/gallery/fullsize/2026/07/49200b0b-faac-4540-a907-997c0c86bb6b.jpg",
+    alt: "The AMD Helios rack-scale system",
+    caption: "AMD Helios: 72 Instinct MI455X accelerators in one rack.",
+    credit: "AMD",
+  },
+  {
+    src: "https://msftstories.thesourcemediaassets.com/sites/740/2026/01/Maia200-chip.png",
+    alt: "The Microsoft Maia 200 accelerator package",
+    caption: "Microsoft Maia 200, designed for inference from the start.",
+    credit: "Microsoft",
+    fit: "contain",
+  },
+];
+
+const END_PHOTOS: Photo[] = [
+  {
+    src: "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/TPU-8tx_and_8i-Max.width-1300.png",
+    alt: "Google's TPU 8tx and TPU 8i Max hardware",
+    caption: "Role-specific: TPU 8tx and TPU 8i Max, built around existing silicon in months.",
+    credit: "Google",
+  },
+  {
+    src: "https://taalas.com/h-content/uploads/2026/02/Taalas-HC1.png",
+    alt: "The Taalas HC1 card, which carries Llama 3.1 8B in its silicon",
+    caption: "Model-specific: Taalas HC1, with Llama 3.1 8B built into the silicon.",
+    credit: "Taalas",
+    fit: "contain",
   },
 ];
 
@@ -392,6 +449,10 @@ const SOURCES: { label: string; links: { text: string; href: string }[]; tail?: 
     tail: ", ISSCC 2014. Figures are for a 45 nm process.",
   },
   { label: "Bitmain, Antminer S21 specification: 17.5 joules per terahash.", links: [] },
+  {
+    label: "Photographs are the makers' own press images, credited where they appear: Google, NVIDIA, AMD, Microsoft and Taalas.",
+    links: [],
+  },
 ];
 
 function Arrow() {
@@ -503,6 +564,10 @@ export default function Post() {
                 memory bandwidth with them.
               </p>
             </div>
+          </div>
+
+          <div className="post-fig">
+            <Photos photos={GOOGLE_FAMILY} wide />
           </div>
 
           <figure className="post-fig">
@@ -707,6 +772,10 @@ export default function Post() {
               </li>
             ))}
           </ul>
+
+          <div className="post-fig">
+            <Photos photos={FIELD_PHOTOS} />
+          </div>
         </div>
       </section>
 
@@ -851,6 +920,10 @@ export default function Post() {
           </div>
 
           <Spectrum />
+
+          <div className="post-fig">
+            <Photos photos={END_PHOTOS} night />
+          </div>
 
           <div className="cols post-sec__grid" style={{ marginTop: "var(--space-2xl)" }}>
             <div className="post-sec__body post-prose">

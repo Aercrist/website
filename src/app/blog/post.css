@@ -826,6 +826,51 @@
   color: var(--color-accent-ink);
 }
 
+/* Press photographs */
+.post-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xl) var(--gap-columns);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post-photos--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.post-photo {
+  margin: 0;
+}
+.post-photo__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-night);
+}
+.post-photos--wide .post-photo__frame {
+  aspect-ratio: 21 / 9;
+}
+.post-photo__frame--light {
+  background: #ffffff;
+}
+.post-photo figcaption {
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.post-photo__credit {
+  margin-left: var(--space-2xs);
+  color: var(--color-muted);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.post-photos--night {
+  margin-top: var(--space-2xl);
+}
+
 /* Close and sources */
 
 .post-actions {
@@ -897,6 +942,12 @@
   }
   .post-stops {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .post-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-photos--wide .post-photo__frame {
+    aspect-ratio: 16 / 10;
   }
   .post-sources {
     columns: 1;
