@@ -1,8 +1,8 @@
 // Stealth page (11 Nov 2026). The full site is kept on the `full-site` branch; merge or revert to bring it back.
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 
 const CONTACT = "partners@aercrist.com";
-const PRESS_KIT = "/press/aercrist-media-kit.zip";
 
 export default function Page() {
   return (
@@ -17,9 +17,9 @@ export default function Page() {
           <a className="stealth__contact" href={`mailto:${CONTACT}?subject=Aercrist`}>
             {CONTACT}
           </a>
-          <a className="stealth__contact" href={PRESS_KIT} download>
+          <Link className="stealth__contact" href="/press">
             Press kit
-          </a>
+          </Link>
         </p>
       </div>
     </section>
