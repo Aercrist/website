@@ -16,7 +16,7 @@ const ibmMono = IBM_Plex_Mono({
 
 const TITLE = "Aercrist";
 const HEADLINE = "Aercrist";
-const DESCRIPTION = "Custom AI silicon for companies that own their models.";
+const DESCRIPTION = "Custom ASICs for companies that build their own AI models. Faster inference, with your IP protected in silicon.";
 const SITE_URL = "https://aercrist.com";
 
 export const metadata: Metadata = {
