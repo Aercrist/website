@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const ibmSans = IBM_Plex_Sans({
@@ -17,11 +15,9 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const TITLE = "Aercrist";
-const HEADLINE = "Aercrist | Your model, sealed in a core";
-const DESCRIPTION =
-  "Aercrist designs brain-inspired cores that carry an AI lab's model, with no weights file to hand over, and ships a new core every three months.";
+const HEADLINE = "Aercrist";
+const DESCRIPTION = "Custom AI silicon for companies that own their models.";
 const SITE_URL = "https://aercrist.com";
-const SHARE_IMAGE = "/aercrist-card.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -37,21 +33,11 @@ export const metadata: Metadata = {
     title: HEADLINE,
     description: DESCRIPTION,
     url: SITE_URL,
-    images: [
-      {
-        url: SHARE_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: DESCRIPTION,
-        type: "image/jpeg",
-      },
-    ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: HEADLINE,
     description: DESCRIPTION,
-    images: [SHARE_IMAGE],
   },
   icons: {
     icon: "/favicon.png",
@@ -63,12 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${ibmSans.variable} ${ibmMono.variable}`}>
       <body className="silicon">
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <SiteHeader />
         <main id="main">{children}</main>
-        <SiteFooter />
       </body>
     </html>
   );
