@@ -8,7 +8,6 @@ const FIRST_POST = "/blog/four-tpus-one-year-specialised-silicon";
 
 const STEALTH_REDIRECTS = [
   "/about",
-  "/press",
   "/blog",
   "/blog/:path*",
   "/market",

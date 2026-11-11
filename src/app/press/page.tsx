@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
+import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 import { cn } from "@/lib/silicon/cn";
 
@@ -8,7 +9,7 @@ import { cn } from "@/lib/silicon/cn";
 const inter = Inter({ subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], display: "swap", preload: false });
 
-const MAILTO = "mailto:ben@aercrist.com?subject=Press%20inquiry";
+const MAILTO = "mailto:partners@aercrist.com?subject=Press%20inquiry";
 const LOGOS_DIR = "/press/logos";
 
 export const metadata: Metadata = {
@@ -20,16 +21,16 @@ export const metadata: Metadata = {
 
 /* Approved copy from the media kit, published verbatim. */
 const DESCRIPTIONS = [
-  { label: "One line", text: "Custom AI cores for companies that run their own models" },
+  { label: "One line", text: "Custom ASICs for companies that build their own AI models." },
   {
     label: "Short",
-    text: "Aercrist designs custom neuromorphic AI cores for AI labs and companies that run their own models. Each core is built around the customer's model and designed to use 10–1000x less power.",
+    text: "Aercrist designs custom ASICs for companies that build their own AI models. Each chip is designed around the customer's model for faster inference, with the model's IP protected in silicon.",
   },
   {
     label: "One paragraph",
-    text: "Aercrist designs custom neuromorphic AI cores for AI labs and companies that run their own models. Each core is co-designed around the customer's model and loads its weights, so a retrain runs on the cores the customer already has; when the model itself moves on, Aercrist upgrades the base core and tapes out the next batch. Aercrist cores are designed to use 10–1000x less power, depending on the model, with the largest gains where power, latency or cost per inference is constrained. Customers' models and data stay on their own hardware. The team brings decades of neuromorphic systems engineering. Learn more at aercrist.com.",
+    text: "Aercrist designs custom ASICs for companies that build their own AI models. Each chip is designed around one customer's model, so it runs that model faster and on far less power than general-purpose hardware, and the model's IP stays protected in the silicon. The chip loads the customer's weights, so a retrained model runs on the chips they already have. The team brings decades of experience in neuromorphic systems engineering. Learn more at aercrist.com.",
   },
-  { label: "Tagline", text: "Your model, sealed in a core." },
+  { label: "Tagline", text: "Your model, on your own chip." },
 ];
 
 type Tone = "graphite" | "white";
@@ -114,7 +115,7 @@ const COLOURS = [
 const NAMES = [
   { term: "Legal name", detail: "Aercrist, Inc." },
   { term: "In copy", detail: "Always “Aercrist”" },
-  { term: "What it designs", detail: "Cores" },
+  { term: "What it designs", detail: "Custom ASICs" },
   { term: "Website", detail: "aercrist.com" },
 ];
 
@@ -138,7 +139,7 @@ export default function PressPage() {
                 Brand quick reference (PDF)
               </a>
             </div>
-            <p className="press__size">ZIP, 1.2 MB. PDF, 116 KB.</p>
+            <p className="press__size">ZIP, 1.4 MB. PDF, 116 KB.</p>
           </div>
         </div>
       </section>
@@ -273,12 +274,17 @@ export default function PressPage() {
             <h3>Ben Blaine, CEO</h3>
             <p>
               <a href={MAILTO} className="link">
-                ben@aercrist.com
+                partners@aercrist.com
               </a>
             </p>
             <p className="press__legal">
               © Aercrist, Inc. The Aercrist name and logo are trademarks of Aercrist, Inc. Assets are provided for
               editorial use in coverage of the company.
+            </p>
+            <p>
+              <Link href="/" className="link">
+                Back to aercrist.com
+              </Link>
             </p>
           </div>
         </div>
