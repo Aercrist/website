@@ -1509,25 +1509,30 @@ textarea.field__input {
   align-items: flex-start;
   gap: var(--space-md);
 }
-.stealth__mark {
-  width: 40px;
-  height: 40px;
-  fill: var(--color-accent);
-  margin-bottom: var(--space-sm);
+.stealth__logo {
+  margin: 0 0 var(--space-sm);
+  line-height: 0;
 }
-.stealth__name {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: var(--text-display-s);
-  letter-spacing: var(--tracking-display);
-  line-height: 1;
-  margin: 0;
+.stealth__logo img {
+  width: min(220px, 60vw);
+  height: auto;
 }
 .stealth__line {
   font-size: var(--text-lead);
   color: var(--color-mist);
   line-height: 1.4;
   margin: 0;
+}
+.stealth__sub {
+  font-size: var(--text-md);
+  color: var(--color-teal);
+  margin: 0;
+}
+.stealth__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  margin: var(--space-md) 0 0;
 }
 .stealth__contact {
   font-family: var(--font-outlier);
