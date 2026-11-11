@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Spectrum } from "@/components/blog/Spectrum";
 import {
   Bars,
@@ -1007,9 +1006,9 @@ export default function Post() {
               </p>
               <p className="post-pull">If your model is your product, it should have silicon of its own.</p>
               <div className="post-actions">
-                <Link href="/#interest" className="btn btn--accent">
+                <a href="mailto:partners@aercrist.com?subject=Briefing" className="btn btn--accent">
                   Request a briefing
-                </Link>
+                </a>
                 <a href={MAILTO} className="btn">
                   Talk to our team
                   <Arrow />
