@@ -1529,14 +1529,6 @@ textarea.field__input {
   line-height: 1.4;
   margin: 0;
 }
-.stealth__status {
-  font-family: var(--font-outlier);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--color-teal);
-  margin: var(--space-xs) 0 0;
-}
 .stealth__contact {
   font-family: var(--font-outlier);
   font-size: var(--text-sm);

@@ -13,7 +13,6 @@ export default function Page() {
           Aercrist
         </h1>
         <p className="stealth__line">Custom AI silicon for companies that own their models.</p>
-        <p className="stealth__status">In stealth</p>
         <a className="stealth__contact" href={`mailto:${CONTACT}?subject=Aercrist`}>
           {CONTACT}
         </a>
