@@ -17,6 +17,13 @@ export default function Page() {
           <a className="stealth__contact" href={`mailto:${CONTACT}?subject=Aercrist`}>
             {CONTACT}
           </a>
+          {/* /market is a static page in public/market, so a plain link, not next/link */}
+          <a className="stealth__contact" href="/market">
+            Market map
+          </a>
+          <Link className="stealth__contact" href="/blog/four-tpus-one-year-specialised-silicon">
+            Blog
+          </Link>
           <Link className="stealth__contact" href="/press">
             Press kit
           </Link>
