@@ -30,7 +30,7 @@ export function SiteFooter() {
             <a href={MAILTO}>partners@aercrist.com</a>
           </li>
         </ul>
-        <p className="footer__legal">Aercrist, Inc. Cape Town, South Africa.</p>
+        <p className="footer__legal">Aercrist, Inc. Delaware. Cape Town, South Africa.</p>
       </div>
     </footer>
   );

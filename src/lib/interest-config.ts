@@ -14,5 +14,10 @@ export const INTEREST_FORM = {
   ENTRY_MESSAGE: "entry.79413820",
 } as const;
 
-/** Choices for "Which describes you?" (ENTRY_ROLE), sent verbatim. */
-export const ROLE_OPTIONS = ["We build AI models", "We run AI models", "We invest", "Other"] as const;
+/** Choices for "Which describes you?" (ENTRY_ROLE). The value is what the live form expects; the label is what the page shows. */
+export const ROLE_OPTIONS = [
+  { label: "We build models", value: "We build AI models" },
+  { label: "We run models", value: "We run AI models" },
+  { label: "We invest", value: "We invest" },
+  { label: "Other", value: "Other" },
+] as const;
