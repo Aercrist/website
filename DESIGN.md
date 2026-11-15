@@ -30,6 +30,8 @@ The spacing scale, the type scale, the easings and the durations are the scaffol
 ## Motion
 - Character: alive, by the owner's choice. The silicon effects in `src/app/silicon-fx.css` run: the animated die in the hero, the balance chip, the comet beams on the co-design diagram, the glowing border beam on the primary button, plus the production-line playhead (14s) with its pause button. Every loop pauses off-screen (`PauseScope`) and stops under reduced motion. No scroll reveals.
 
+- The home page's inference field (`src/components/home/InferenceField.tsx`): one decode step through a core, drawn in type on a canvas laid out with pretext. Static at rest; hover runs a token through it (on touch, once on first view and on each tap). Loads lazily, stops off-screen and stays still under reduced motion.
+
 ## Effects
 - Dark bands carry the blueprint grid, grain and a soft green glow; light stages carry the dot field. Cards and figures take corner ticks; dark cards take the cursor spotlight.
 

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
+import { InferenceField } from "@/components/home/InferenceField";
 
 /* The home page is an index: every page, post, file and contact on the site, one row each.
    Add a post or a page by adding a row below. The Inkling 2 Small study repo
@@ -146,6 +147,8 @@ export default function Page() {
         <p className="home-head__line">Custom ASICs for companies that build their own AI models.</p>
         <p className="home-head__meta">Aercrist, Inc. · Delaware · Cape Town</p>
       </header>
+
+      <InferenceField />
 
       {SECTIONS.map((section) => (
         <section key={section.path} className="home-sec" aria-labelledby={`sec-${section.label}`}>
