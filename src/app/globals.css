@@ -981,6 +981,82 @@ textarea.field__input {
   font-size: var(--text-xs);
   color: var(--color-muted);
 }
+/* Home: the inference field, a text-only core under the header (src/components/home/InferenceField.tsx).
+   Full bleed, with every edge faded into the paper so it has no box; the engine sets --field-fade to keep the
+   fade clear of the diagram. The height is reserved here, so the canvas arriving never moves the page. */
+.home-field {
+  width: 100vw;
+  margin: var(--space-lg) calc(50% - 50vw) 0;
+  --field-h: 320px;
+}
+.home-field__stage {
+  position: relative;
+  height: var(--field-h);
+  touch-action: pan-y;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 var(--field-fade, 6%), #000 calc(100% - var(--field-fade, 6%)), transparent),
+    linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 var(--field-fade, 6%), #000 calc(100% - var(--field-fade, 6%)), transparent),
+    linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-composite: intersect;
+}
+.home-field__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out, ease);
+}
+.home-field.is-ready .home-field__stage canvas {
+  opacity: 1;
+}
+.home-field__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-md);
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-inline: 16px;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.home-field__caption a {
+  color: inherit;
+}
+.home-field__caption a:hover {
+  color: var(--color-ink);
+}
+.home-field__hint {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-field__hint--hover {
+    display: inline;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .home-field__hint--tap {
+    display: inline;
+  }
+}
+@media (max-width: 40rem) {
+  .home-field {
+    --field-h: 336px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-field__stage canvas {
+    transition: none;
+  }
+  .home-field__hint {
+    display: none !important;
+  }
+}
 .home-sec {
   margin-top: var(--space-2xl);
 }
