@@ -375,6 +375,69 @@
   line-height: 1.55;
 }
 
+/* Shared with the blog: the hero glow, the readout rows and the ways grid */
+
+.hero__glow {
+  height: 32rem;
+  background: radial-gradient(ellipse at top, color-mix(in oklch, var(--color-accent) 18%, transparent), transparent 68%);
+}
+.readout {
+  margin: var(--space-2xl) 0 0;
+}
+.readout > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2xs) var(--space-md);
+  padding-block: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+.readout dt {
+  font-weight: 600;
+}
+.readout dd {
+  margin: 0;
+}
+.readout__value {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.readout__line {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.ways {
+  margin: var(--space-2xl) 0 0;
+  padding: 0;
+  list-style: none;
+  row-gap: var(--space-2xl);
+}
+.ways > li {
+  grid-column: span 6;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-ink);
+}
+.ways h3 {
+  font-size: var(--text-2xl);
+}
+.ways p {
+  margin-top: var(--space-sm);
+  max-width: 46ch;
+  color: var(--color-ink-2);
+}
+.ways b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+@media (max-width: 60rem) {
+  .ways > li {
+    grid-column: 1 / -1;
+  }
+}
+
 /* The close: the enquiry and the founder */
 
 .close {
