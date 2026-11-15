@@ -6,13 +6,14 @@ const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist designs AI cores around a company's own model, measured on that model before any silicon. Ben Blaine is CEO.",
+    "Aercrist is a team of neuromorphic hardware engineers and company builders. We design AI cores around a company's own model, measured on that model before any silicon.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
 const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Company", detail: "Aercrist, Inc., Delaware" },
   { term: "Based in", detail: "Cape Town, South Africa" },
+  { term: "Team", detail: "Neuromorphic core designers, with tape-outs behind them" },
   { term: "CEO", detail: "Ben Blaine", href: "https://x.com/benblainex" },
   { term: "What we do", detail: "AI cores designed around a company's own model" },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
@@ -52,7 +53,8 @@ export default function AboutPage() {
           <h1>About Aercrist.</h1>
           <div className="hero__side">
             <p className="lead">
-              We design AI cores around a company&apos;s own model, and take them from study to silicon.
+              We are neuromorphic hardware engineers and company builders. We design AI cores around a company&apos;s
+              own model, and take them from study to silicon.
             </p>
           </div>
         </div>
@@ -60,29 +62,65 @@ export default function AboutPage() {
 
       <section className="doc__section">
         <div className="container cols">
-          <h2>Ben Blaine, CEO</h2>
+          <h2>The team</h2>
           <div className="doc__body">
-            <div className="doc__person">
+            <p>
+              Behind Aercrist is a core-design team with decades of neuromorphic systems engineering. They have taken
+              neuromorphic AI cores to tape-out before, and they join Aercrist full time with our first design partner.
+            </p>
+            <div className="doc__roles">
+              <div className="doc__item">
+                <h3>Core architecture</h3>
+                <p>
+                  Shapes each core around the partner&apos;s model: its dataflow, its precision, and memory placed
+                  next to the circuits that use it.
+                </p>
+              </div>
+              <div className="doc__item">
+                <h3>Neuromorphic systems</h3>
+                <p>
+                  Decades of brain-inspired, event-driven computing, carried from research into systems that run in
+                  the field.
+                </p>
+              </div>
+              <div className="doc__item">
+                <h3>Silicon and tape-out</h3>
+                <p>
+                  Engineers who have taken neuromorphic AI cores from design through verification to taped-out silicon.
+                </p>
+              </div>
+              <div className="doc__item">
+                <h3>Partners and scale</h3>
+                <p>
+                  Finds the first customers for hard new technology and builds the company that takes it to scale. Led
+                  by Ben Blaine, CEO.
+                </p>
+              </div>
+            </div>
+            <p className="doc__note">Full team bios are shared with design partners under NDA.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>Leadership</h2>
+          <div className="doc__body">
+            <div className="doc__person doc__person--compact">
               <Image
                 src="/images/ben-blaine-headshot.png"
                 alt="Ben Blaine"
                 width={320}
                 height={320}
-                sizes="(max-width: 40rem) 100vw, 280px"
+                sizes="(max-width: 40rem) 100vw, 160px"
               />
               <div>
+                <h3>Ben Blaine, CEO</h3>
                 <p>
-                  Ben founded Aercrist. His work has followed one pattern: find the first customers for a hard new
-                  technology, then build the system that takes it to scale.
-                </p>
-                <p>
-                  At SnapScan he took the product from its first twenty or so merchants to 10,000 pay points. At
-                  OfferZen he ran the Investec Programmable Banking beta, which onboarded more than 300 developers.
-                </p>
-                <p>
-                  He then spent five years at Neurabuild turning university research into working products: a
-                  space-surveillance sensor taken from prototype to live operations, and AI marking for reading tests
-                  under a Gates Foundation grant. He lives in Cape Town.
+                  Ben&apos;s work has followed one pattern: find the first customers for a hard new technology, then
+                  build the system that takes it to scale. At SnapScan he took the product from its first twenty or so
+                  merchants to 10,000 pay points. He then spent five years at Neurabuild turning research into working
+                  products, with over $1m in projects delivered. He lives in Cape Town.
                 </p>
                 <ul className="doc__links">
                   <li>
@@ -103,18 +141,6 @@ export default function AboutPage() {
                 </ul>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="doc__section">
-        <div className="container cols">
-          <h2>The team</h2>
-          <div className="doc__body">
-            <p>
-              A core-design team with decades of neuromorphic systems engineering, who have taped out neuromorphic AI
-              cores, joins Aercrist full time with our first design partner.
-            </p>
           </div>
         </div>
       </section>
