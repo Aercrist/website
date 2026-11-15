@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 
 const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
@@ -127,14 +126,10 @@ export default function AboutPage() {
             <p>Aercrist owns only what it builds. Our cores are designed from scratch for each partner.</p>
             <p>
               Each project starts with a conversation about what you run.{" "}
-              <Link href="/#interest" className="link">
-                Tell us what you run
-              </Link>{" "}
-              on the home page, or write to{" "}
               <a href={MAILTO} className="link">
-                partners@aercrist.com
-              </a>
-              .
+                Tell us what you run
+              </a>{" "}
+              at partners@aercrist.com.
             </p>
             <p>Model weights and code are exchanged only under NDA.</p>
           </div>

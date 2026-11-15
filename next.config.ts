@@ -6,9 +6,8 @@ const SHARE_CARDS = ["/aercrist-card.jpg", "/aercrist-share.jpg", "/aercrist-og.
 // The blog has one post and no index yet, so /blog goes to the post. Replace this with an index page.
 const FIRST_POST = "/blog/four-tpus-one-year-specialised-silicon";
 
-const STEALTH_REDIRECTS = [
-  "/about",
-];
+// Pages hidden while in stealth. Empty since 15 Nov 2026: the home page is an index of every public page.
+const STEALTH_REDIRECTS: string[] = [];
 
 const nextConfig: NextConfig = {
   // Press photographs in blog posts, served through the image optimiser from each maker's newsroom.
@@ -21,8 +20,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "taalas.com", pathname: "/h-content/uploads/**" },
     ],
   },
-  // Stealth mode (11 Nov 2026): every page but the home page goes home. The full site is on the
-  // `full-site` branch; remove STEALTH_REDIRECTS to bring the pages back.
+  // Stealth mode (11 Nov 2026) sent hidden pages home. The full site is on the `full-site` branch.
   async redirects() {
     return [
       ...STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false })),
