@@ -21,7 +21,7 @@ export default function Page() {
           <a className="stealth__contact" href="/market">
             Market map
           </a>
-          <Link className="stealth__contact" href="/blog/four-tpus-one-year-specialised-silicon">
+          <Link className="stealth__contact" href="/blog">
             Blog
           </Link>
           <Link className="stealth__contact" href="/press">

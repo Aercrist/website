@@ -14,4 +14,4 @@ The form posts to a Google Form. Its `formResponse` URL, entry IDs and choice va
 
 ## Blog
 
-Each post is a page at `src/app/blog/<slug>/page.tsx`, with its share card in `opengraph-image.tsx` beside it. Posts share `src/app/blog/post.css` and the figure components in `src/components/blog`. There is no index page yet: `/blog` redirects to the first post in `next.config.ts`.
+Each post is a page at `src/app/blog/<slug>/page.tsx`, with its share card in `opengraph-image.tsx` beside it. Posts share `src/app/blog/post.css` and the figure components in `src/components/blog`. There is no index page yet: `/blog` redirects to the newest post (`LATEST_POST` in `next.config.ts`).

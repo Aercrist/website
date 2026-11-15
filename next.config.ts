@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 // The current share card, and the older card URLs, which now serve the same image.
 const SHARE_CARDS = ["/aercrist-card.jpg", "/aercrist-share.jpg", "/aercrist-og.jpg", "/og.jpg"];
 
-// The blog has one post and no index yet, so /blog goes to the post. Replace this with an index page.
-const FIRST_POST = "/blog/four-tpus-one-year-specialised-silicon";
+// The blog has no index yet, so /blog goes to the newest post. Replace this with an index page.
+const LATEST_POST = "/blog/deepseek-decode-headroom";
 
 const STEALTH_REDIRECTS = [
   "/about",
@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false })),
-      { source: "/blog", destination: FIRST_POST, permanent: false },
+      { source: "/blog", destination: LATEST_POST, permanent: false },
     ];
   },
   // The AI inference market map is a self-contained page in public/market.
