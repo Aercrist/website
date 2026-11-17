@@ -3,9 +3,6 @@ import type { NextConfig } from "next";
 // The current share card, and the older card URLs, which now serve the same image.
 const SHARE_CARDS = ["/aercrist-card.jpg", "/aercrist-share.jpg", "/aercrist-og.jpg", "/og.jpg"];
 
-// The blog has one post and no index yet, so /blog goes to the post. Replace this with an index page.
-const FIRST_POST = "/blog/four-tpus-one-year-specialised-silicon";
-
 // Pages hidden while in stealth. Empty since 15 Nov 2026: the home page is an index of every public page.
 const STEALTH_REDIRECTS: string[] = [];
 
@@ -22,10 +19,7 @@ const nextConfig: NextConfig = {
   },
   // Stealth mode (11 Nov 2026) sent hidden pages home. The full site is on the `full-site` branch.
   async redirects() {
-    return [
-      ...STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false })),
-      { source: "/blog", destination: FIRST_POST, permanent: false },
-    ];
+    return STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false }));
   },
   // The AI inference market map is a self-contained page in public/market.
   async rewrites() {

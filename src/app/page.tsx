@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 import { InferenceField } from "@/components/home/InferenceField";
+import { POSTS } from "./blog/posts";
 
 /* The home page is an index: every page, post, file and contact on the site, one row each.
-   Add a post or a page by adding a row below. The study repos (github.com/Aercrist/inkling2-core-study,
+   Posts come from ./blog/posts.ts; add a page by adding a row below. The study repos (github.com/Aercrist/inkling2-core-study,
    github.com/Aercrist/dsv41-accel-study) go under "/research" once they are public. */
 
 const CONTACT = "partners@aercrist.com";
@@ -25,29 +26,7 @@ const SECTIONS: Section[] = [
   {
     path: "/blog",
     label: "Writing",
-    rows: [
-      {
-        title: "We designed a decode chip for DeepSeek-V4.1-Flash",
-        description: "An open hardware study: half of every decode step is waiting, and what a chip does about it.",
-        href: "/blog/deepseek-v41-flash-decode-silicon",
-        tag: "2026-11-17",
-        kind: "page",
-      },
-      {
-        title: "We designed a core for Inkling 2 Small",
-        description: "An open hardware study: reloadable weights on the die against B300 GPUs.",
-        href: "/blog/inkling-2-small-on-purpose-built-silicon",
-        tag: "2026-11-15",
-        kind: "page",
-      },
-      {
-        title: "Four TPUs in one year",
-        description: "Google just showed where AI silicon is going.",
-        href: "/blog/four-tpus-one-year-specialised-silicon",
-        tag: "2026-11-09",
-        kind: "page",
-      },
-    ],
+    rows: POSTS.map((post) => ({ ...post, tag: post.date, kind: "page" as const })),
   },
   {
     path: "/pages",
