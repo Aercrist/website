@@ -1369,3 +1369,48 @@ textarea.field__input {
     grid-template-columns: 2.25rem minmax(0, 1fr);
   }
 }
+
+/* Home: the chip plates, small figures drawn in type inside the landing story (src/components/home/ChipPlate.tsx).
+   The height is reserved here, so the canvas arriving never moves the page. */
+.plate {
+  margin: var(--space-xl) 0;
+  --plate-h: 220px;
+}
+.plate--wafer {
+  --plate-h: 300px;
+}
+.plate__stage {
+  position: relative;
+  height: var(--plate-h);
+}
+.plate__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out, ease);
+}
+.plate.is-ready .plate__stage canvas {
+  opacity: 1;
+}
+.plate__caption {
+  margin-top: var(--space-xs);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+@media (max-width: 40rem) {
+  .plate {
+    --plate-h: 200px;
+  }
+  .plate--wafer {
+    --plate-h: 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate__stage canvas {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ChipPlate } from "./ChipPlate";
 
 /* The landing story: what Aercrist does and how to work with us, as one long read in the home column.
    Every figure here comes from an open study on the blog; change a number there and change it here. */
@@ -79,6 +80,11 @@ export function StoryBody() {
         A GPU keeps the weights in HBM and the arithmetic on the die, so every token drags its weights across that
         gap. For Inkling 2 Small that is gigabytes per token, and arithmetic is a sliver of the time.
       </p>
+      <ChipPlate
+        kind="tile"
+        caption="fig. a die tile: each SRAM bank of weights beside the MAC array that reads it · illustrative"
+        description="Illustration of a die tile: rows of SRAM banks filled with weight bytes, each next to a multiply-accumulate array, with the on-chip network between the rows. A token's state travels the network and lights each array as it passes; the weights never move."
+      />
       <p>
         We put the memory next to the circuits that use it. Our Inkling 2 Small core holds all 393 GB of the
         checkpoint in SRAM across 521 dies, each bank beside the multipliers that read it. The token moves; the
@@ -96,6 +102,11 @@ export function StoryBody() {
         stages, all-reduces between GPUs, memory streaming at a fraction of its peak. More bandwidth does not fix
         waiting.
       </p>
+      <ChipPlate
+        kind="package"
+        caption="fig. a package: four compute dies between HBM stacks, running one persistent program · illustrative"
+        description="Illustration of a chip package: four compute dies in the middle and two stacks of high-bandwidth memory on each side. The dies are filled with one program written as a chain of stages, and the stages light up in order across all four dies."
+      />
       <p>
         We replace hundreds of kernel launches with one persistent program in a fixed order. Stages hand off with
         flags, and the next layer&apos;s weights stream in while the current layer&apos;s experts are still in flight.
@@ -116,6 +127,11 @@ export function StoryBody() {
         Every engagement starts with a conversation about what you run. From there, three ways in, each built to
         put measured numbers in your hands before any silicon is made.
       </p>
+      <ChipPlate
+        kind="wafer"
+        caption="fig. a wafer of your cores, from architecture to tape-out, sorted die by die · illustrative"
+        description="Illustration of a silicon wafer drawn with the words of the design flow: architecture, RTL, verification, physical design, timing closure, GDSII and tape-out. A probe tests the dies one by one and marks the good ones green."
+      />
       <ol className="story__steps">
         <li>
           <h3>Proof of concept</h3>
