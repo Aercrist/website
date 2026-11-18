@@ -14,7 +14,8 @@ export function StoryIntro() {
     <div className="story story--intro">
       <h1 className="story__title">We build AI models into silicon: custom cores designed around the models you ship.</h1>
       <p>
-        We partner with organizations to take custom silicon from architecture to tape-out. We co-design the
+        We partner with organizations on ASIC-based acceleration for their AI, taking custom silicon from
+        architecture to tape-out. We co-design the
         compute, the memory hierarchy, the dataflow and the software stack around your own model architectures, so
         your models run faster, on less power and at a lower cost per token than they ever will on a general-purpose
         GPU.
@@ -67,7 +68,7 @@ export function StoryBody() {
     <article className="story">
       <h2>Designing past the GPU</h2>
       <p>
-        A GPU is built to run every model. That is exactly why it runs yours slowly. Domain-specific silicon pushes
+        A GPU is built to run every model. That is exactly why it runs yours slowly. ASIC-based acceleration pushes
         the whole Pareto frontier for your workloads: speed for a single user, throughput across many, energy per token and cost per token. That takes
         co-design from the multiplier to the token: dataflow, precision, memory placement, the execution model, the
         package and the system around it. Two breakthroughs make it happen.
