@@ -2,14 +2,15 @@
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 import { InferenceField } from "@/components/home/InferenceField";
+import { StoryBody, StoryIntro } from "@/components/home/Story";
 import { POSTS } from "./blog/posts";
 
-/* The home page is an index: every page, post, file and contact on the site, one row each.
+/* The home page is the landing story (src/components/home/Story.tsx), then an index: every page, post, file and contact on the site, one row each.
    Posts come from ./blog/posts.ts; add a page by adding a row below. The study repos (github.com/Aercrist/inkling2-core-study,
    github.com/Aercrist/dsv41-accel-study) go under "/research" once they are public. */
 
 const CONTACT = "partners@aercrist.com";
-const UPDATED = "2026-11-17";
+const UPDATED = "2026-11-18";
 
 type Row = {
   title: string;
@@ -127,14 +128,17 @@ export default function Page() {
   return (
     <div className="home">
       <header className="home-head">
-        <h1 className="home-head__logo">
+        <div className="home-head__logo">
           <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
-        </h1>
-        <p className="home-head__line">Custom ASICs for companies that build their own AI models.</p>
+        </div>
         <p className="home-head__meta">Aercrist, Inc. · Delaware · Cape Town</p>
       </header>
 
+      <StoryIntro />
+
       <InferenceField />
+
+      <StoryBody />
 
       {SECTIONS.map((section) => (
         <section key={section.path} className="home-sec" aria-labelledby={`sec-${section.label}`}>
