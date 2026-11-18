@@ -29,9 +29,10 @@ export function StoryIntro() {
         doubles its speed on <b>44% less power</b> than four GB300s.
       </p>
       <p>
-        We are neuromorphic core designers with tape-outs behind us, built around decades of brain-inspired computing.
-        Aercrist, Inc. is incorporated in Delaware and engineers from Cape Town. We work with AI labs, AI software
-        vendors and the teams that run their models.
+        We work with enterprises deploying custom inference, training and edge architectures, from single cores to
+        full systems-on-chip, and with their internal AI labs. Our core designers have taped out chips that run
+        state-space models, hybrid transformers and customized LLMs. Every engagement starts with a proof-of-concept
+        study on your own model.
       </p>
     </div>
   );
@@ -114,10 +115,10 @@ export function StoryBody() {
       </p>
       <ol className="story__steps">
         <li>
-          <h3>Study</h3>
+          <h3>Proof of concept</h3>
           <p>
-            A short, paid study of your model: where the time and energy go, what a core around it looks like, and
-            what it saves against what you pay today.
+            A paid proof-of-concept study of your model: where the time and energy go, what a core or system-on-chip
+            around it looks like, and what it saves against what you pay today.
           </p>
         </li>
         <li>
@@ -141,7 +142,7 @@ export function StoryBody() {
       </p>
       <p>
         Your model stays yours. Weights and code are exchanged only under NDA, and a core built around your model
-        protects it in silicon. We take on a small number of design partners, and we are choosing the first now.
+        protects it in silicon. We are booking proof-of-concept studies with enterprise teams now.
       </p>
 
       <a href={MAILTO} className="btn btn--accent story__cta">

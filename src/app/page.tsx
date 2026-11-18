@@ -131,7 +131,7 @@ export default function Page() {
         <div className="home-head__logo">
           <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
         </div>
-        <p className="home-head__meta">Aercrist, Inc. · Delaware · Cape Town</p>
+        <p className="home-head__meta">Aercrist, Inc. · Delaware</p>
       </header>
 
       <StoryIntro />
