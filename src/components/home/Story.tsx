@@ -12,10 +12,12 @@ const INKLING = "/blog/inkling-2-small-on-purpose-built-silicon";
 export function StoryIntro() {
   return (
     <div className="story story--intro">
-      <h1 className="story__title">We build AI models into silicon: cores designed around the model you ship.</h1>
+      <h1 className="story__title">We build AI models into silicon: custom cores designed around the models you ship.</h1>
       <p>
-        We co-design the core, its memory, its dataflow and the software that drives it around one model, so that
-        model runs faster, on less power and at a lower cost per token than it ever will on a general-purpose GPU.
+        We partner with organizations to take custom silicon from architecture to tape-out. We co-design the
+        compute, the memory hierarchy, the dataflow and the software stack around your own model architectures, so
+        your models run faster, on less power and at a lower cost per token than they ever will on a general-purpose
+        GPU.
       </p>
       <p>
         This month we published two open hardware studies. A core for{" "}
@@ -65,8 +67,8 @@ export function StoryBody() {
     <article className="story">
       <h2>Designing past the GPU</h2>
       <p>
-        A GPU is built to run every model. That is exactly why it runs yours slowly. Our cores push the whole curve
-        on one model: speed for a single user, throughput across many, energy per token and cost per token. That takes
+        A GPU is built to run every model. That is exactly why it runs yours slowly. Domain-specific silicon pushes
+        the whole Pareto frontier for your workloads: speed for a single user, throughput across many, energy per token and cost per token. That takes
         co-design from the multiplier to the token: dataflow, precision, memory placement, the execution model, the
         package and the system around it. Two breakthroughs make it happen.
       </p>
