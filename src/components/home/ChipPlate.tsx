@@ -3,6 +3,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { PlateKind } from "./chip-plates/engine";
 
+/* Each plate has an anchor, so it can be linked to on its own: /#die-tile, /#package, /#wafer. */
+const ANCHORS: Record<PlateKind, string> = { tile: "die-tile", package: "package", wafer: "wafer" };
+
 /* A chip plate: a small figure in the landing story, drawn in type on a canvas (./chip-plates/engine.ts). The
    canvas is decoration, so it is hidden from assistive technology and a sentence says what it shows. The engine
    and pretext load only when the plate nears the viewport. */
@@ -62,7 +65,7 @@ export function ChipPlate({
   }, [kind]);
 
   return (
-    <figure ref={figure} className={`plate plate--${kind}`}>
+    <figure ref={figure} id={ANCHORS[kind]} className={`plate plate--${kind}`}>
       <div ref={stage} className="plate__stage">
         <canvas ref={canvas} aria-hidden="true" />
       </div>

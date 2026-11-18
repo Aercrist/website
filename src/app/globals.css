@@ -1414,3 +1414,7 @@ textarea.field__input {
     transition: none;
   }
 }
+
+.plate {
+  scroll-margin-top: var(--space-xl);
+}
