@@ -134,8 +134,10 @@ function marks(lines: Text[], pattern: RegExp, adv: number): Mark[] {
 
 type Kit = { mono: string; label: string; adv: number; c: ReturnType<typeof resolveColours>; narrow: boolean };
 
-/* 1. A die tile: SRAM banks of weight bytes, each beside a MAC array, with the on-chip network between the rows.
-   A token's state walks the network and lights the arrays it passes. The weights never move. */
+/* 1. A die tile: SRAM banks of weight bytes, each beside the MAC array that reads it, with the on-chip network
+   between the rows. Three tokens are in flight on the network at once, each serving one row: as a token reaches a
+   tile it branches into that tile's MAC array, and the bank's inner column of bytes is read across the gap. The
+   bytes themselves never move. */
 function tileScene(W: number, H: number, k: Kit): Scene {
   const { c, adv } = k;
   const die: Box = { x: 6, y: 26, w: W - 12, h: H - 34 };
@@ -150,23 +152,37 @@ function tileScene(W: number, H: number, k: Kit): Scene {
   const mac = prepareWithSegments(Array(400).fill("×").join(" "), k.mono);
   const arrow = prepareWithSegments(Array(200).fill("›").join(" "), k.mono);
 
-  const banks: Text[][] = [];
-  const arrays: { box: Box; lines: Text[] }[] = [];
+  type Tile = { row: number; col: number; bankBox: Box; macBox: Box; bankLines: Text[]; macLines: Text[]; reads: Mark[] };
+  const tiles: Tile[] = [];
   let cursor = START;
-  for (let r = 0; r < 2; r++) {
-    const y = die.y + pad + r * (rowH + lane);
-    for (let p = 0; p < pairs; p++) {
-      const x = die.x + pad + p * (pairW + gap);
+  for (let row = 0; row < 2; row++) {
+    const y = die.y + pad + row * (rowH + lane);
+    for (let col = 0; col < pairs; col++) {
+      const x = die.x + pad + col * (pairW + gap);
       const bankW = Math.floor(pairW * 0.6);
+      const bankBox: Box = { x, y, w: bankW, h: rowH };
       const macBox: Box = { x: x + bankW + 4, y, w: pairW - bankW - 4, h: rowH };
       const bank = flow(sram, y, y + rowH - 2, 11, () => [x, bankW], cursor);
       cursor = bank.cursor;
-      banks.push(bank.lines);
-      arrays.push({ box: macBox, lines: flow(mac, y, y + rowH - 2, 11, () => [macBox.x + 2, macBox.w - 2]).lines });
+      // The inner column: the last byte of every line, the one nearest the multipliers.
+      const reads = bank.lines.map((line) => {
+        const at = Math.max(0, line.text.length - 2);
+        return { text: line.text.slice(at), x: line.x + at * adv, y: line.y };
+      });
+      const macLines = flow(mac, y, y + rowH - 2, 11, () => [macBox.x + 3, macBox.w - 4]).lines;
+      tiles.push({ row, col, bankBox, macBox, bankLines: bank.lines, macLines, reads });
     }
   }
-  const laneY = die.y + pad + rowH + lane / 2 + 3;
-  const laneLines = flow(arrow, laneY - 9, laneY + 1, 11, () => [die.x + pad, innerW]).lines;
+  const laneY = die.y + pad + rowH + lane / 2;
+  const laneLines = flow(arrow, laneY - 7, laneY + 4, 11, () => [die.x + pad, innerW]).lines;
+
+  const PERIOD = 7000;
+  const TOKENS = [
+    { offset: 0, row: 0 },
+    { offset: 0.36, row: 1 },
+    { offset: 0.68, row: 0 },
+  ];
+  const reach = pairW * 0.42; // a tile lights only while a token is at it
 
   return {
     animated: true,
@@ -174,38 +190,74 @@ function tileScene(W: number, H: number, k: Kit): Scene {
       ctx.font = k.label;
       ctx.fillStyle = rgba(c.muted, 0.9);
       ctx.fillText("DIE TILE", die.x, 14);
-      const key = k.narrow ? "SRAM · MAC" : "SRAM BANK · MAC ARRAY · NOC";
+      const key = k.narrow ? "SRAM · MAC · NOC" : "SRAM BANK · MAC ARRAY · NOC";
       ctx.fillText(key, die.x + die.w - key.length * adv * 1.1, 14);
 
       ticks(ctx, die, rgba(c.muted, 0.7));
       rect(ctx, die, rgba(c.ink, 0.35));
 
       ctx.font = k.mono;
-      for (const bank of banks) texts(ctx, bank, rgba(c.ink, 0.26));
+      texts(ctx, laneLines, rgba(c.muted, 0.3));
 
-      // The token: a lit point walking the network, once across every six seconds.
-      const phase = (t / 6000) % 1;
-      const tokenX = die.x + pad + phase * innerW;
-      for (const { box, lines } of arrays) {
-        const near = Math.max(0, 1 - Math.abs(box.x + box.w / 2 - tokenX) / (pairW * 0.9));
-        if (near > 0) {
-          ctx.fillStyle = rgba(c.accent, 0.18 * near);
-          ctx.fillRect(box.x, box.y, box.w, box.h);
+      const positions = TOKENS.map(({ offset, row }) => ({
+        row,
+        x: die.x + pad + (((t / PERIOD + offset) % 1) * innerW),
+      }));
+
+      for (const tile of tiles) {
+        const centre = tile.macBox.x + tile.macBox.w / 2;
+        let act = 0;
+        for (const token of positions) {
+          if (token.row !== tile.row) continue;
+          const d = Math.abs(token.x - centre);
+          if (d < reach) act = Math.max(act, 1 - d / reach);
         }
-        rect(ctx, box, rgba(c.ink, 0.16 + 0.3 * near));
-        texts(ctx, lines, rgba(c.ink, 0.22 + 0.5 * near));
+        act = act * act * (3 - 2 * act); // smoothstep: crisp on, crisp off
+
+        // The weights: still, always. Only the inner column brightens as it is read.
+        texts(ctx, tile.bankLines, rgba(c.ink, 0.24));
+        if (act > 0.02) {
+          ctx.fillStyle = rgba(c.ink, 0.24 + 0.66 * act);
+          for (const read of tile.reads) ctx.fillText(read.text, read.x, read.y);
+          // The read: a short bridge from each lit byte across the gap into the array.
+          ctx.strokeStyle = rgba(c.accent, 0.7 * act);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (const read of tile.reads) {
+            const y = Math.round(read.y - 3) + 0.5;
+            ctx.moveTo(read.x + read.text.length * adv + 1, y);
+            ctx.lineTo(tile.macBox.x + 1, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = rgba(c.accent, 0.2 * act);
+          ctx.fillRect(tile.macBox.x, tile.macBox.y, tile.macBox.w, tile.macBox.h);
+
+          // The spur: the network branches at right angles into this tile's array.
+          const sx = Math.round(centre) + 0.5;
+          ctx.strokeStyle = rgba(c.accent, 0.85 * act);
+          ctx.beginPath();
+          ctx.moveTo(sx, laneY);
+          ctx.lineTo(sx, tile.row === 0 ? tile.macBox.y + tile.macBox.h : tile.macBox.y);
+          ctx.stroke();
+        }
+        rect(ctx, tile.macBox, rgba(c.ink, 0.16 + 0.4 * act));
+        texts(ctx, tile.macLines, rgba(c.ink, 0.2 + 0.65 * act));
       }
-      texts(ctx, laneLines, rgba(c.muted, 0.35));
-      ctx.fillStyle = rgba(c.accent, 0.95);
-      ctx.beginPath();
-      ctx.arc(tokenX, laneY - 3.5, 3, 0, Math.PI * 2);
-      ctx.fill();
+
+      for (const token of positions) {
+        ctx.fillStyle = rgba(c.accent, 0.95);
+        ctx.beginPath();
+        ctx.arc(token.x, laneY, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
     },
   };
 }
 
 /* 2. A package: four compute dies between HBM stacks. One persistent program flows through all four dies as a
-   single text, and its stages light in order, handing off with flags. */
+   single text. Every die runs its part at once, stage by stage, handing off at each » flag; four stages ahead of
+   each die's cursor, the next weights stream in from the HBM stack beside it. */
 function packageScene(W: number, H: number, k: Kit): Scene {
   const { c, adv } = k;
   const sub: Box = { x: 6, y: 26, w: W - 12, h: H - 34 };
@@ -217,32 +269,31 @@ function packageScene(W: number, H: number, k: Kit): Scene {
   const coreX = sub.x + pad + hbmW + gap;
   const coreW = sub.w - pad * 2 - (hbmW + gap) * 2;
   const dieW = (coreW - gap) / 2;
-  const dieH = hbmH;
 
   const stages: string[] = [];
   for (let i = 1; i <= 240; i++) stages.push(`s${String(i).padStart(2, "0")}`, i % 4 === 0 ? "»" : "›");
   const program = prepareWithSegments(stages.join(" "), k.mono);
   const hbm = prepareWithSegments(bytes(900, 31), k.mono);
 
-  const hbms: { box: Box; lines: Text[] }[] = [];
-  const dies: Box[] = [];
-  const lines: Text[] = [];
+  // Pushed in reading order, so die i sits beside HBM stack i: top-left, top-right, bottom-left, bottom-right.
+  const hbms: { box: Box; lines: Text[]; left: boolean }[] = [];
+  const dies: { box: Box; lines: Text[]; ops: Mark[] }[] = [];
   let cursor = START;
   for (let r = 0; r < 2; r++) {
     const y = sub.y + pad + r * (hbmH + gap);
-    for (const x of [sub.x + pad, sub.x + sub.w - pad - hbmW]) {
-      const box = { x, y, w: hbmW, h: hbmH };
-      hbms.push({ box, lines: flow(hbm, y + 14, y + hbmH - 2, 10, () => [x + 4, hbmW - 8]).lines });
+    for (const left of [true, false]) {
+      const x = left ? sub.x + pad : sub.x + sub.w - pad - hbmW;
+      hbms.push({ box: { x, y, w: hbmW, h: hbmH }, lines: flow(hbm, y + 14, y + hbmH - 2, 10, () => [x + 4, hbmW - 8]).lines, left });
     }
     for (let d = 0; d < 2; d++) {
-      const box = { x: coreX + d * (dieW + gap), y, w: dieW, h: dieH };
-      dies.push(box);
+      const box = { x: coreX + d * (dieW + gap), y, w: dieW, h: hbmH };
       const f = flow(program, box.y + 2, box.y + box.h - 3, 11, () => [box.x + 6, box.w - 12], cursor);
       cursor = f.cursor;
-      lines.push(...f.lines);
+      dies.push({ box, lines: f.lines, ops: marks(f.lines, /s\d{2,3}|»/g, adv) });
     }
   }
-  const steps = marks(lines, /s\d{2,3}/g, adv);
+
+  const STEP = 260;
 
   return {
     animated: true,
@@ -250,49 +301,112 @@ function packageScene(W: number, H: number, k: Kit): Scene {
       ctx.font = k.label;
       ctx.fillStyle = rgba(c.muted, 0.9);
       ctx.fillText("PACKAGE", sub.x, 14);
-      const key = k.narrow ? "4 DIES · HBM" : "4 COMPUTE DIES · 4 HBM STACKS · ONE PROGRAM";
+      const key = k.narrow ? "4 DIES · HBM · ONE PROGRAM" : "4 COMPUTE DIES · 4 HBM STACKS · ONE PROGRAM";
       ctx.fillText(key, sub.x + sub.w - key.length * adv * 1.1, 14);
 
       ticks(ctx, sub, rgba(c.muted, 0.7));
       rect(ctx, sub, rgba(c.ink, 0.3));
 
       ctx.font = k.mono;
-      for (const { box, lines: l } of hbms) {
+      for (const { box, lines } of hbms) {
         rect(ctx, box, rgba(c.ink, 0.22));
         ctx.fillStyle = rgba(c.muted, 0.8);
         ctx.fillText("HBM", box.x + 4, box.y + 11);
-        texts(ctx, l, rgba(c.ink, 0.16));
+        texts(ctx, lines, rgba(c.ink, 0.16));
       }
-      for (const box of dies) rect(ctx, box, rgba(c.ink, 0.35));
-      texts(ctx, lines, rgba(c.ink, 0.24));
 
-      // The program counter: one stage every 140ms, with a short trail behind it.
-      const head = Math.floor(t / 140) % Math.max(1, steps.length);
-      for (let back = 0; back < 7; back++) {
-        const step = steps[(head - back + steps.length) % steps.length];
-        if (!step) continue;
-        const a = 1 - back / 7;
-        if (back === 0) {
-          ctx.fillStyle = rgba(c.accent, 0.35);
-          ctx.fillRect(step.x - 2, step.y - 9, step.text.length * adv + 4, 12);
+      const tick = Math.floor(t / STEP);
+      const within = (t % STEP) / STEP;
+
+      dies.forEach((die, i) => {
+        rect(ctx, die.box, rgba(c.ink, 0.35));
+        texts(ctx, die.lines, rgba(c.ink, 0.22));
+        const ops = die.ops;
+        if (!ops.length) return;
+        // Every die runs at once, each a few stages out of phase with the last: one program, four places.
+        const head = (tick + i * 5) % ops.length;
+
+        // A short trail of finished stages.
+        for (let back = 1; back < 4; back++) {
+          const op = ops[(head - back + ops.length) % ops.length];
+          ctx.fillStyle = rgba(c.ink, 0.22 + 0.5 * (1 - back / 4));
+          ctx.fillText(op.text, op.x, op.y);
         }
-        ctx.fillStyle = rgba(c.ink, 0.25 + 0.75 * a);
-        ctx.fillText(step.text, step.x, step.y);
-      }
+
+        const op = ops[head];
+        if (op.text === "»") {
+          // A flag: the handoff. It flashes and rings, then the next stage starts.
+          ctx.fillStyle = rgba(c.accent, 0.5 * (1 - within));
+          ctx.beginPath();
+          ctx.arc(op.x + adv / 2, op.y - 3.5, 4 + 6 * within, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = rgba(c.ink, 1);
+          ctx.fillText(op.text, op.x, op.y);
+        } else {
+          ctx.fillStyle = rgba(c.accent, 0.4);
+          ctx.fillRect(op.x - 2, op.y - 9, op.text.length * adv + 4, 12);
+          ctx.fillStyle = rgba(c.ink, 1);
+          ctx.fillText(op.text, op.x, op.y);
+        }
+
+        // Prefetch: four stages ahead, the next weights are already streaming in from this die's HBM stack.
+        let ahead = head;
+        for (let n = 0; n < 4; ) {
+          ahead = (ahead + 1) % ops.length;
+          if (ops[ahead].text !== "»") n++;
+        }
+        const next = ops[ahead];
+        ctx.strokeStyle = rgba(c.accent, 0.6);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(next.x - 2) + 0.5, Math.round(next.y - 9) + 0.5, Math.round(next.text.length * adv + 3), 12);
+
+        const stack = hbms[i];
+        const row = stack.lines[(tick + i * 2) % Math.max(1, stack.lines.length)];
+        if (row) {
+          ctx.fillStyle = rgba(c.accent, 0.3);
+          ctx.fillRect(stack.box.x + 2, row.y - 8, stack.box.w - 4, 10);
+          ctx.fillStyle = rgba(c.ink, 0.75);
+          ctx.fillText(row.text, row.x, row.y);
+
+          // The stream: across the gap from the stack into the die's near edge, moving inward.
+          const fromX = stack.left ? stack.box.x + stack.box.w : stack.box.x;
+          const toX = stack.left ? die.box.x : die.box.x + die.box.w;
+          const y = Math.round(row.y - 3) + 0.5;
+          ctx.strokeStyle = rgba(c.accent, 0.85);
+          ctx.setLineDash([2, 2]);
+          ctx.lineDashOffset = (stack.left ? -1 : 1) * (t / 60);
+          ctx.beginPath();
+          ctx.moveTo(fromX, y);
+          ctx.lineTo(toX, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.lineDashOffset = 0;
+        }
+      });
     },
   };
 }
 
-/* 3. A wafer: the design flow, from architecture to tape-out, flowed into the wafer's chords by pretext. A probe
-   sorts the dies in raster order, the way a wafer is tested, and the good ones keep a green mark. */
+/* 3. A wafer, before any silicon: the design flow, from architecture to tape-out, flowed into the wafer's chords
+   by pretext. The flow signs off stage by stage, every mention of the live stage lit; each stage locks in a
+   measured number. Only at tape-out does the die grid appear: the silicon comes last. */
 function waferScene(W: number, H: number, k: Kit): Scene {
-  const { c } = k;
-  const r = Math.min(H / 2 - 10, W / 2 - 10);
+  const { c, adv } = k;
+  const r = Math.min(H / 2 - 16, W / 2 - 10);
   const cx = W / 2;
-  const cy = H / 2;
+  const cy = H / 2 + 8;
+  const STAGES = [
+    { name: "architecture", metric: "PERF MODEL" },
+    { name: "rtl", metric: "CYCLES" },
+    { name: "verification", metric: "COVERAGE" },
+    { name: "physical design", metric: "AREA" },
+    { name: "timing closure", metric: "FMAX" },
+    { name: "gdsii", metric: "POWER" },
+    { name: "tape-out", metric: "SIGN-OFF" },
+  ];
   const words = prepareWithSegments(
     Array(60)
-      .fill("architecture · rtl · verification · physical design · timing closure · gdsii · tape-out ·")
+      .fill(STAGES.map((s) => s.name).join(" · ") + " ·")
       .join(" "),
     k.mono,
   );
@@ -303,6 +417,8 @@ function waferScene(W: number, H: number, k: Kit): Scene {
     const half = Math.sqrt(inner * inner - dy * dy);
     return [cx - half, half * 2];
   });
+  // Each stage's words, placed: a two-word stage is matched word by word, so a line break inside it still lights.
+  const stageMarks = STAGES.map((s) => marks(lines, new RegExp(s.name.split(" ").join("|"), "g"), adv));
 
   const dw = k.narrow ? 22 : 28;
   const dh = k.narrow ? 18 : 22;
@@ -322,52 +438,73 @@ function waferScene(W: number, H: number, k: Kit): Scene {
       if (corners.every(([px, py]) => (px - cx) ** 2 + (py - cy) ** 2 < (r - 4) ** 2)) dieBoxes.push({ x, y, w: dw, h: dh });
     }
   }
-  // A fixed handful of dies that fail the sort, so the map reads as real.
-  const bad = new Set(dieBoxes.map((_, i) => i).filter((i) => (i * 37 + 11) % 23 === 0));
+
+  const STAGE_MS = 1100;
+  const HOLD_MS = 2600;
+  const PERIOD = STAGES.length * STAGE_MS + HOLD_MS;
 
   return {
     animated: true,
     draw(ctx, t) {
+      const at = t % PERIOD;
+      const live = Math.min(STAGES.length - 1, Math.floor(at / STAGE_MS));
+      const taped = at >= (STAGES.length - 1) * STAGE_MS;
+      const grid = taped ? Math.min(1, (at - (STAGES.length - 1) * STAGE_MS) / 900) : 0;
+
       ctx.font = k.mono;
-      texts(ctx, lines, rgba(c.ink, 0.16));
+      // At tape-out the words recede and the dies come forward.
+      const recede = 1 - 0.6 * grid;
+      texts(ctx, lines, rgba(c.ink, 0.13 * recede));
+      stageMarks.forEach((ms, s) => {
+        if (s > live) return;
+        const now = s === live;
+        for (const m of ms) {
+          if (now) {
+            ctx.fillStyle = rgba(c.accent, 0.32);
+            ctx.fillRect(m.x - 1, m.y - 9, m.text.length * adv + 2, 12);
+          }
+          ctx.fillStyle = rgba(c.ink, (now ? 0.95 : 0.34) * (now ? 1 : recede));
+          ctx.fillText(m.text, m.x, m.y);
+        }
+      });
 
       ctx.strokeStyle = rgba(c.ink, 0.4);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI / 2 + 0.05, Math.PI / 2 - 0.05 + Math.PI * 2);
       ctx.stroke();
-      // The notch.
       ctx.beginPath();
       ctx.moveTo(cx - 5, cy + r - 0.4);
       ctx.lineTo(cx, cy + r - 6);
       ctx.lineTo(cx + 5, cy + r - 0.4);
       ctx.stroke();
 
-      const sweep = Math.floor(t / 70) % (dieBoxes.length + 30);
-      dieBoxes.forEach((box, i) => {
-        rect(ctx, box, rgba(c.ink, 0.14));
-        if (i < sweep) {
-          if (bad.has(i)) {
-            ctx.fillStyle = rgba(c.muted, 0.5);
-            ctx.fillRect(box.x + box.w / 2 - 1.5, box.y + box.h / 2 - 1.5, 3, 3);
-          } else {
-            ctx.fillStyle = rgba(c.accent, 0.13);
-            ctx.fillRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
-          }
+      // Tape-out: the die grid arrives, the first moment there is silicon in the picture.
+      if (grid > 0) {
+        ctx.fillStyle = rgba(c.accent, 0.1 * grid);
+        for (const box of dieBoxes) {
+          ctx.fillRect(box.x + 2, box.y + 2, box.w - 4, box.h - 4);
+          rect(ctx, box, rgba(c.ink, 0.3 * grid));
         }
-        if (i === sweep) {
-          ctx.fillStyle = rgba(c.accent, 0.55);
-          ctx.fillRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
-        }
-      });
+      }
 
+      // The readout: the stage, and every measured number locked in so far.
       ctx.font = k.label;
       ctx.fillStyle = rgba(c.muted, 0.9);
-      ctx.fillText("WAFER", 6, 14);
-      const sorted = Math.min(sweep, dieBoxes.length);
-      const good = [...Array(sorted).keys()].filter((i) => !bad.has(i)).length;
-      const tally = `SORT ${String(good).padStart(3, "0")} / ${dieBoxes.length}`;
-      ctx.fillText(tally, W - 6 - tally.length * k.adv * 1.1, 14);
+      ctx.fillText(taped ? "WAFER · TAPE-OUT" : "WAFER · PRE-SILICON", 6, 14);
+      const step = `${String(live + 1).padStart(2, "0")}/${String(STAGES.length).padStart(2, "0")} ${STAGES[live].name.toUpperCase()}`;
+      ctx.fillText(step, W - 6 - step.length * adv * 1.1, 14);
+
+      if (!k.narrow) {
+        const x = W - 6 - 15 * adv * 1.1;
+        STAGES.forEach((s, i) => {
+          const y = 40 + i * 14;
+          const done = i < live || (i === live && taped);
+          ctx.fillStyle = rgba(i <= live ? c.ink : c.muted, i <= live ? 0.8 : 0.35);
+          ctx.fillText(s.metric, x, y);
+          ctx.fillText(done ? "ok" : i === live ? ".." : "--", x + 12 * adv * 1.1, y);
+        });
+      }
     },
   };
 }

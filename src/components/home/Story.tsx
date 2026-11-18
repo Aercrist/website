@@ -83,7 +83,7 @@ export function StoryBody() {
       <ChipPlate
         kind="tile"
         caption="fig. a die tile: each SRAM bank of weights beside the MAC array that reads it · illustrative"
-        description="Illustration of a die tile: rows of SRAM banks filled with weight bytes, each next to a multiply-accumulate array, with the on-chip network between the rows. A token's state travels the network and lights each array as it passes; the weights never move."
+        description="Illustration of a die tile: rows of SRAM banks filled with weight bytes, each next to a multiply-accumulate array, with the on-chip network between the rows. Three tokens travel the network at once; as each reaches a tile it branches into that tile's array, which reads the bytes beside it. The weights never move."
       />
       <p>
         We put the memory next to the circuits that use it. Our Inkling 2 Small core holds all 393 GB of the
@@ -105,7 +105,7 @@ export function StoryBody() {
       <ChipPlate
         kind="package"
         caption="fig. a package: four compute dies between HBM stacks, running one persistent program · illustrative"
-        description="Illustration of a chip package: four compute dies in the middle and two stacks of high-bandwidth memory on each side. The dies are filled with one program written as a chain of stages, and the stages light up in order across all four dies."
+        description="Illustration of a chip package: four compute dies in the middle and two stacks of high-bandwidth memory on each side. The dies are filled with one program written as a chain of stages. All four dies run their stages at once, handing off at flags, while the next weights stream in from the memory stack beside each die."
       />
       <p>
         We replace hundreds of kernel launches with one persistent program in a fixed order. Stages hand off with
@@ -129,8 +129,8 @@ export function StoryBody() {
       </p>
       <ChipPlate
         kind="wafer"
-        caption="fig. a wafer of your cores, from architecture to tape-out, sorted die by die · illustrative"
-        description="Illustration of a silicon wafer drawn with the words of the design flow: architecture, RTL, verification, physical design, timing closure, GDSII and tape-out. A probe tests the dies one by one and marks the good ones green."
+        caption="fig. the design flow signed off stage by stage, each with a measured number, before any silicon · illustrative"
+        description="Illustration of a silicon wafer drawn with the words of the design flow: architecture, RTL, verification, physical design, timing closure, GDSII and tape-out. Each stage lights in turn and locks in a measured number; only at tape-out does the grid of dies appear."
       />
       <ol className="story__steps">
         <li>
