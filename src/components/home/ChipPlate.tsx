@@ -3,19 +3,24 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { PlateKind } from "./chip-plates/engine";
 
-/* Each plate has an anchor, so it can be linked to on its own: /#die-tile, /#package, /#wafer. */
-const ANCHORS: Record<PlateKind, string> = { tile: "die-tile", package: "package", wafer: "wafer" };
+/* Each plate has an anchor, so it can be linked to on its own: /#state-space, /#hybrid, /#llm. */
+const ANCHORS: Record<PlateKind, string> = { ssm: "state-space", hybrid: "hybrid", llm: "llm" };
 
-/* A chip plate: a small figure in the landing story, drawn in type on a canvas (./chip-plates/engine.ts). The
-   canvas is decoration, so it is hidden from assistive technology and a sentence says what it shows. The engine
-   and pretext load only when the plate nears the viewport. */
+/* A chip plate: a figure card in the landing story. The title, the explanation and the note are the page's own
+   type; the diagram is a small simulation drawn on a canvas (./chip-plates/engine.ts), hidden from assistive
+   technology, with a sentence that says what it shows. The engine and pretext load only when the plate nears the
+   viewport. */
 
 export function ChipPlate({
   kind,
+  title,
+  sub,
   caption,
   description,
 }: {
   kind: PlateKind;
+  title: string;
+  sub: string;
   caption: ReactNode;
   description: string;
 }) {
@@ -66,11 +71,15 @@ export function ChipPlate({
 
   return (
     <figure ref={figure} id={ANCHORS[kind]} className={`plate plate--${kind}`}>
-      <div ref={stage} className="plate__stage">
-        <canvas ref={canvas} aria-hidden="true" />
+      <div className="plate__frame">
+        <p className="plate__title">{title}</p>
+        <p className="plate__sub">{sub}</p>
+        <div ref={stage} className="plate__stage">
+          <canvas ref={canvas} aria-hidden="true" />
+        </div>
+        <p className="sr-only">{description}</p>
+        <figcaption className="plate__caption">{caption}</figcaption>
       </div>
-      <p className="sr-only">{description}</p>
-      <figcaption className="plate__caption">{caption}</figcaption>
     </figure>
   );
 }

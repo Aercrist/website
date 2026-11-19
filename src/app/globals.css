@@ -1370,14 +1370,38 @@ textarea.field__input {
   }
 }
 
-/* Home: the chip plates, small figures drawn in type inside the landing story (src/components/home/ChipPlate.tsx).
-   The height is reserved here, so the canvas arriving never moves the page. */
+/* Home: the chip plates, three figures in the landing story (src/components/home/ChipPlate.tsx). Each is a
+   figure card like the blog's: a title and a line of explanation in the page's own type, then the canvas. The
+   height is reserved here and set exactly by the engine, so the canvas arriving never moves the page. */
 .plate {
-  margin: var(--space-xl) 0;
-  --plate-h: 220px;
+  margin: var(--space-lg) 0 var(--space-xl);
+  scroll-margin-top: var(--space-xl);
+  --plate-h: 224px;
 }
-.plate--wafer {
-  --plate-h: 300px;
+.plate--hybrid {
+  --plate-h: 286px;
+}
+.plate--llm {
+  --plate-h: 268px;
+}
+.plate__frame {
+  padding: var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.story .plate__title {
+  margin: 0;
+  max-width: none;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.story .plate__sub {
+  margin: var(--space-2xs) 0 var(--space-lg);
+  max-width: 62ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-ink-2);
 }
 .plate__stage {
   position: relative;
@@ -1395,26 +1419,29 @@ textarea.field__input {
   opacity: 1;
 }
 .plate__caption {
-  margin-top: var(--space-xs);
-  font-family: var(--font-outlier);
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
   font-size: var(--text-xs);
   line-height: 1.5;
-  color: var(--color-muted);
+  color: var(--color-ink-2);
 }
 @media (max-width: 40rem) {
   .plate {
-    --plate-h: 200px;
+    --plate-h: 242px;
   }
-  .plate--wafer {
-    --plate-h: 260px;
+  .plate--hybrid {
+    --plate-h: 310px;
+  }
+  .plate--llm {
+    --plate-h: 288px;
+  }
+  .plate__frame {
+    padding: var(--space-md);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .plate__stage canvas {
     transition: none;
   }
-}
-
-.plate {
-  scroll-margin-top: var(--space-xl);
 }

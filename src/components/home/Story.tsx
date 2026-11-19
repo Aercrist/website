@@ -80,11 +80,6 @@ export function StoryBody() {
         A GPU keeps the weights in HBM and the arithmetic on the die, so every token drags its weights across that
         gap. For Inkling 2 Small that is gigabytes per token, and arithmetic is a sliver of the time.
       </p>
-      <ChipPlate
-        kind="tile"
-        caption="fig. a die tile: each SRAM bank of weights beside the MAC array that reads it · illustrative"
-        description="Illustration of a die tile: rows of SRAM banks filled with weight bytes, each next to a multiply-accumulate array, with the on-chip network between the rows. Three tokens travel the network at once; as each reaches a tile it branches into that tile's array, which reads the bytes beside it. The weights never move."
-      />
       <p>
         We put the memory next to the circuits that use it. Our Inkling 2 Small core holds all 393 GB of the
         checkpoint in SRAM across 521 dies, each bank beside the multipliers that read it. The token moves; the
@@ -102,15 +97,10 @@ export function StoryBody() {
         stages, all-reduces between GPUs, memory streaming at a fraction of its peak. More bandwidth does not fix
         waiting.
       </p>
-      <ChipPlate
-        kind="package"
-        caption="fig. a package: four compute dies between HBM stacks, running one persistent program · illustrative"
-        description="Illustration of a chip package: four compute dies in the middle and two stacks of high-bandwidth memory on each side. The dies are filled with one program written as a chain of stages. All four dies run their stages at once, handing off at flags, while the next weights stream in from the memory stack beside each die."
-      />
       <p>
         We replace hundreds of kernel launches with one persistent program in a fixed order. Stages hand off with
         flags, and the next layer&apos;s weights stream in while the current layer&apos;s experts are still in flight.
-        Then we built MDA-1, a decode chip shaped around that program.
+        Then we designed MDA-1, a decode chip shaped around that program.
       </p>
       <Readout source="Read the DeepSeek-V4.1-Flash study" href={DSV41}>
         <Figure value="2.1x" label="the speed for one user" />
@@ -122,16 +112,66 @@ export function StoryBody() {
         that matters is the one measured on your model.
       </p>
 
+      <h2 id="architectures">Three architectures, one method</h2>
+      <p>
+        A model decides where its memory lives, and the memory decides the silicon. So we start every core from the
+        model&apos;s own arithmetic, one token at a time. Here is that arithmetic for the three families our
+        designers have taped out, each computed live on this page.
+      </p>
+
+      <h3>State-space models</h3>
+      <p>
+        A state-space model carries its whole history in a state of fixed size. No cache grows with the context, so
+        the core is weights beside their multipliers and a thin lane of registers, rewritten once per token.
+      </p>
+      <ChipPlate
+        kind="ssm"
+        title="State-space: a state that never grows"
+        sub="One channel of Mamba reading six tokens. Each token sets its own step size dt, which decides how much of each register is kept and how much is written."
+        caption="Inputs recorded from the public mamba-130m checkpoint (block 1, channel 656, two of its sixteen states); the recurrence is computed here as the released code writes it. Illustrative, not an Aercrist core."
+        description="Figure: one channel of the Mamba state-space model reads the six tokens The, token, moves, full stop, The, weights. For every token the figure computes a step size dt, the fraction of the old state that is kept, and the value written, for a slow and a fast state register. The registers are rewritten in place: while dt is small they hold, and at the second The, where dt jumps to 0.485, the fast register is replaced and the slow one overwritten. After six tokens the state is still two numbers."
+      />
+
+      <h3>Hybrid transformers</h3>
+      <p>
+        A hybrid buys exact recall with a few attention layers and keeps everything else recurrent. Its silicon
+        needs both kinds of memory: a fixed state held inside each recurrent tile, and a cache in HBM that grows
+        one row at a time.
+      </p>
+      <ChipPlate
+        kind="hybrid"
+        title="Hybrid: a fixed state and a growing cache"
+        sub="Nine recurrent layers and one attention layer. Each recurrent tile rewrites its own 32 values in place; the attention layer appends a row to its cache and scores every row."
+        caption="A ten-layer miniature in the layer order of IBM's Granite 4.0-H, on seeded, untrained weights; the Mamba-2 step and the attention are computed here. Illustrative, not an Aercrist core."
+        description="Figure: a token passes through ten layers in the order of IBM's Granite 4.0-H: five recurrent layers, one attention layer, four more recurrent layers. Each recurrent layer holds a state of 32 values that is rewritten in place as the token arrives. At the attention layer the token adds one row to a key-value cache in high-bandwidth memory and is scored against every row; the scores sum to one. After eight tokens the recurrent state is still 288 values, and the cache has grown to eight rows."
+      />
+
+      <h3>Mixture-of-experts LLMs</h3>
+      <p>
+        A large LLM holds hundreds of experts and uses a handful for each token. On our decode chip for
+        DeepSeek-V4.1-Flash a hardware router picks 6 of 384 in every layer, and only their weights leave memory.
+      </p>
+      <ChipPlate
+        kind="llm"
+        title="LLM: six experts of 384 leave memory"
+        sub="Two dies and eight HBM3E stacks to a package. In every layer the router scores all 384 experts, and only the six winners' weights stream to the dies."
+        caption={
+          <>
+            Schematic, not a layout. The router scores are seeded and the top-6 selection is computed here; the
+            package is modeled and no chip has been built.{" "}
+            <Link href={DSV41} className="link">
+              Read the DeepSeek-V4.1-Flash study
+            </Link>
+          </>
+        }
+        description="Figure: a chip package with two dies in the middle and eight stacks of HBM3E memory, four above and four below, holding the weights of 384 experts. For each of six layers the router scores every expert and picks six; the weights of those six stream from their stacks into the dies, each with its mixing weight. The other 378 stay where they are."
+      />
+
       <h2 id="work-with-us">How to work with us</h2>
       <p>
         Every engagement starts with a conversation about what you run. From there, three ways in, each built to
         put measured numbers in your hands before any silicon is made.
       </p>
-      <ChipPlate
-        kind="wafer"
-        caption="fig. the design flow signed off stage by stage, each with a measured number, before any silicon · illustrative"
-        description="Illustration of a silicon wafer drawn with the words of the design flow: architecture, RTL, verification, physical design, timing closure, GDSII and tape-out. Each stage lights in turn and locks in a measured number; only at tape-out does the grid of dies appear."
-      />
       <ol className="story__steps">
         <li>
           <h3>Proof of concept</h3>
