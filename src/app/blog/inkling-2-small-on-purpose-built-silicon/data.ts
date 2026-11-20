@@ -53,7 +53,7 @@ export const D = {
     },
     {
       "term": "Decode cost at 100 tokens a second per user",
-      "value": "On par",
+      "value": "Equal",
       "line": "median 1.00x · range 0.31x to 2.63x"
     },
     {
@@ -140,7 +140,7 @@ export const D = {
   ],
   "endToEnd": [
     {
-      "term": "Weights on-die, doing its own prefill",
+      "term": "Weights on-die for decode and for prefill",
       "value": "1.4x",
       "line": "lower cost per output token than GPUs · 3.3x the tokens per joule"
     },

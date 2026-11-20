@@ -12,7 +12,7 @@ const URL = "https://aercrist.com/blog/deepseek-v41-flash-decode-silicon";
 const STUDY = "https://github.com/Aercrist/dsv41-accel-study";
 const ENGINE = "https://github.com/basetenlabs/deepseek-ultrafast";
 const TITLE = "We designed a decode chip for DeepSeek-V4.1-Flash";
-const DESCRIPTION = `Half of every decode step is waiting. Take the waiting out and one user gets ${D.chipGain} the speed, at ${D.tpj} the tokens per joule and ${D.cost} lower cost on our chip, in our model. The study is open.`;
+const DESCRIPTION = `Half of each decode step is wait time. Remove the wait time and one user gets ${D.chipGain} the speed. Our chip does this at ${D.tpj} the tokens per joule and ${D.cost} lower cost, in our model. The study is open.`;
 const PUBLISHED = "2026-11-17";
 const MAILTO = "mailto:partners@aercrist.com?subject=DeepSeek-V4.1-Flash%20study";
 
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 
 const STATS = [
   { value: D.chipGain, label: "faster for one user than deepseek-ultrafast, measured on four GB300s", src: "Modeled" },
-  { value: D.tpj, label: "the tokens per joule of GPUs running the same software", src: "Modeled" },
-  { value: D.cost, label: "lower cost per million tokens than GPUs running the same software", src: "Modeled" },
+  { value: D.tpj, label: "the tokens per joule of GPUs that run the same software", src: "Modeled" },
+  { value: D.cost, label: "lower cost per million tokens than GPUs that run the same software", src: "Modeled" },
   { value: D.routerMatch, label: "test cases from our router RTL match the reference model", src: "Simulated RTL" },
 ];
 
@@ -49,19 +49,19 @@ const costMax = Math.max(...costBars.map((b) => b.value));
 const PAYS = [
   {
     head: "Energy.",
-    body: `Four MDA-1 packages draw ${D.chipKw} kW where four GB300s draw ${D.gpuKw} kW, for the same speed: ${D.tpj} the tokens per joule.`,
+    body: `Four MDA-1 packages use ${D.chipKw} kW and four GB300s use ${D.gpuKw} kW for the same speed. That is ${D.tpj} the tokens per joule.`,
   },
   {
     head: "Cost.",
-    body: `${D.cost} lower cost per million tokens than GPUs running the same software, and cheaper at every batch size we simulated, from 1 to 256.`,
+    body: `The cost per million tokens is ${D.cost} lower than for GPUs that run the same software. The chip is cheaper at every batch size we simulated, from 1 to 256.`,
   },
   {
     head: "Scale.",
-    body: `A ${D.nre} design pays back at about ${D.breakeven} chips against GPUs running the new software, and ${D.breakevenToday} against today's engine.`,
+    body: `A ${D.nre} design recovers its cost at about ${D.breakeven} chips against GPUs that run the new software. Against today's engine, it recovers its cost at ${D.breakevenToday} chips.`,
   },
   {
     head: "The next memory.",
-    body: `Respin the chip with HBM4 and it reaches ${D.hbm4TokS} tokens a second for one user, at ${D.hbm4Tpj} tokens per joule.`,
+    body: `A respin of the chip with HBM4 reaches ${D.hbm4TokS} tokens a second for one user, at ${D.hbm4Tpj} tokens per joule.`,
   },
 ];
 
@@ -121,8 +121,8 @@ export default function Post() {
             <p className="lead">
               Baseten&apos;s deepseek-ultrafast serves DeepSeek-V4.1-Flash, a {D.params}-parameter model, at{" "}
               {D.measuredTokS} tokens a second for one user on four GB300 GPUs. The engine is open, so we rebuilt its
-              workload from the source and asked two questions: where does the rest of the time go, and what would a
-              chip built for this model deliver? We answered both in the open.
+              workload from the source. We asked two questions. Where does the rest of the time go? What does a chip
+              built for this model deliver? The answers and the study are open.
             </p>
             <div className="post-byline">
               <Image src="/images/ben-blaine-headshot.png" alt="" width={96} height={96} sizes="48px" />
@@ -135,7 +135,7 @@ export default function Post() {
         </div>
       </header>
 
-      <section className="post-stats" aria-label="The numbers this post rests on">
+      <section className="post-stats" aria-label="The main numbers of this post">
         <div className="container">
           <ul className="post-stats__grid">
             {STATS.map((stat) => (
@@ -157,9 +157,9 @@ export default function Post() {
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                We modeled MDA-1, a decode chip for DeepSeek-V4.1-Flash, against the engine Baseten measured and
-                against the best software we can project onto the same GPUs. Four packages against four GB300s, one
-                user, the model&apos;s own draft on.
+                We modeled MDA-1, a decode chip for DeepSeek-V4.1-Flash. We compared it with the engine that Baseten
+                measured and with the best software that we can project for the same GPUs. The comparison is four
+                packages against four GB300s, for one user, with the model&apos;s draft on.
               </p>
               <dl className="readout">
                 {D.datasheet.map((row) => (
@@ -170,7 +170,7 @@ export default function Post() {
                   </div>
                 ))}
               </dl>
-              <p className="post-pull">Half the step is waiting. Take the waiting out and the speed doubles.</p>
+              <p className="post-pull">Half of the step is wait time. Remove the wait time and the speed doubles.</p>
             </div>
             <figure className="post-fig post-fig--text">
               <div className="post-fig__frame">
@@ -179,8 +179,8 @@ export default function Post() {
                 <Bars rows={speedBars} max={speedMax} tip="6.5rem" />
               </div>
               <figcaption>
-                The two deepseek-ultrafast rows are Baseten&apos;s measurements. The rest are modeled, calibrated to
-                those two.
+                The two deepseek-ultrafast rows are Baseten&apos;s measurements. The other rows are modeled and
+                calibrated to those two.
               </figcaption>
             </figure>
           </div>
@@ -191,19 +191,19 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="02" kicker="The baseline">
-              Where a decode step goes
+              Where the time of a decode step goes
             </Head>
             <div className="post-sec__body post-prose">
               <p>
                 A step takes {D.stepMs} ms on four GB300s. Our model puts {D.fixedMs} ms of it, {D.fixedShare}, into
-                fixed latency: {D.stages} dependent kernel stages a step, each exposing about {D.stageUs} µs, plus the
-                all-reduces between GPUs. The memory the weights stream from averages {D.hbmAverage} of its peak
-                bandwidth. The GPUs spend most of the step waiting for each other.
+                fixed latency. A step has {D.stages} dependent kernel stages, and each stage exposes about {D.stageUs} µs.
+                The all-reduces between GPUs add to the fixed latency. The memory that supplies the weights
+                averages {D.hbmAverage} of its peak bandwidth. For most of the step, the GPUs wait for each other.
               </p>
               <p>
-                That is why bandwidth alone does not fix it. Rubin brings {D.rubinBandwidth} the memory bandwidth of
-                GB300, and with today&apos;s per-stage latency it buys {D.rubinTodayGain} more speed. The waiting has
-                to go first.
+                Thus more bandwidth alone does not solve the problem. Rubin has {D.rubinBandwidth} the memory bandwidth
+                of GB300. With today&apos;s per-stage latency, that bandwidth gives {D.rubinTodayGain} more speed. The
+                wait time must go first.
               </p>
             </div>
           </div>
@@ -218,22 +218,22 @@ export default function Post() {
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                The fix is an execution model. Replace hundreds of dependent kernel launches with one persistent
-                program in a fixed order. Hand off between stages with flags. Stream the next layers&apos; weights
-                while the current layer&apos;s experts are still in flight.
+                The solution is an execution model. One persistent program in a fixed order replaces hundreds of
+                dependent kernel launches. Flags do the hand-offs between stages. The program streams the weights of
+                the next layers while the experts of the current layer still run.
               </p>
               <p>
-                On the same four GB300s that projects {D.softwareTokS} tokens a second for one user, {D.softwareGain}{" "}
-                the measured engine: {D.programGain} from the persistent program, {D.flagGain} from flags and{" "}
-                {D.prefetchGain} from prefetch. It needs no new hardware. We count it, and we compare our chip against
-                it.
+                On the same four GB300s, the model projects {D.softwareTokS} tokens a second for one user. That is{" "}
+                {D.softwareGain} the measured engine. The persistent program adds {D.programGain}, flags add{" "}
+                {D.flagGain} and prefetch adds {D.prefetchGain}. The execution model needs no new hardware. We count
+                it, and we compare our chip with it.
               </p>
-              <p className="post-pull">There is a 2x in the GPUs already in the rack.</p>
+              <p className="post-pull">The GPUs that are in the rack now can give 2x.</p>
             </div>
             <figure className="post-fig post-fig--text">
               <div className="post-fig__frame">
                 <p className="post-fig__title">Where the speed comes from</p>
-                <p className="post-fig__sub">Tokens a second for one user, each step added to the last</p>
+                <p className="post-fig__sub">Tokens a second for one user, each step added to the step before</p>
                 <Bars rows={ablationBars} max={ablationMax} tip="6.5rem" />
               </div>
               <figcaption>Modeled, four chips. Every step before the last runs on four GB300s.</figcaption>
@@ -246,23 +246,24 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="04" kicker="The design">
-              A chip built around that program
+              A chip built for that program
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                MDA-1 is that execution model in silicon. Each package is two dies and eight HBM3E stacks at 8 TB/s,
-                the same bandwidth as a GB300, with 2 PF of FP8 arithmetic, a hardware MoE router and the all-reduce
-                built into the fabric. It runs at {D.roofline} of what its memory can deliver.
+                MDA-1 is that execution model in silicon. Each package has two dies and eight HBM3E stacks at 8 TB/s,
+                the same bandwidth as a GB300. Each package also has 2 PF of FP8 arithmetic, a hardware MoE router and
+                an all-reduce in the fabric. It runs at {D.roofline} of what its memory can supply.
               </p>
               <p>
-                It does one job. Prompts stay on a GPU pool and the chip decodes: an agent turn hands over {D.kvMb} of
-                KV cache in {D.kvMs} ms. The weights live in HBM, so a new checkpoint is a load, not a tape-out.
+                It does one job. Prompts stay on a GPU pool and the chip decodes. For an agent turn, the pool hands
+                over {D.kvMb} of KV cache in {D.kvMs} ms. The weights are in HBM, so a new checkpoint is a load, not a
+                tape-out.
               </p>
               <p>
-                On speed it matches the software: {D.chipTokS} tokens a second, {D.chipVsSoftware} the GPUs running
-                the same program. It gets there on {D.chipKw} kW instead of {D.gpuKw} kW.
+                Its speed matches the software: {D.chipTokS} tokens a second, {D.chipVsSoftware} the GPUs that run the
+                same program. It uses {D.chipKw} kW, and the GPUs use {D.gpuKw} kW.
               </p>
-              <p className="post-pull">Software sets the speed. Silicon sets what the speed costs.</p>
+              <p className="post-pull">Software sets the speed. Silicon sets the cost of the speed.</p>
             </div>
           </div>
         </div>
@@ -276,14 +277,15 @@ export default function Post() {
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                Every token picks {D.topK} of {D.experts} experts in every layer, and nothing downstream can start
-                until it has. We wrote that top-k router in SystemVerilog and checked it against a reference model:{" "}
-                <b>{D.routerMatch} test cases match</b>, in {D.routerCycles} cycles, {D.routerNs} ns at 1.5 GHz.
+                Each token picks {D.topK} of {D.experts} experts in each layer, and no later stage can start before
+                that. We wrote that top-k router in SystemVerilog and checked it against a reference model.{" "}
+                <b>{D.routerMatch} test cases match</b>. The router takes {D.routerCycles} cycles, which is{" "}
+                {D.routerNs} ns at 1.5 GHz.
               </p>
               <p>
-                We also ran the matrix engine through SCALE-Sim, a cycle-level simulator. It showed our efficiency
-                assumption was {D.scaleSimCorrection} optimistic, so we lowered it. The one-user numbers did not move:
-                at batch 1 the chip is bound by memory, not arithmetic.
+                We also ran the matrix engine in SCALE-Sim, a cycle-level simulator. It showed that our efficiency
+                assumption was {D.scaleSimCorrection} optimistic, so we decreased it. The one-user numbers did not
+                change. At batch 1, memory limits the chip, not arithmetic.
               </p>
             </div>
           </div>
@@ -294,29 +296,29 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="06" kicker="The economics">
-              Where it pays
+              Where the gains are
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                A GPU is built to do everything, and decode uses a fraction of it. MDA-1 carries the memory bandwidth
-                of a GB300 and only the arithmetic decode needs, so the same tokens come out for less power and less
+                A GPU is built to do all tasks, and decode uses a small part of it. MDA-1 has the memory bandwidth of
+                a GB300 and only the arithmetic that decode needs. Thus the same tokens need less power and less
                 money.
               </p>
               <p>
-                It keeps pace with the next generation too. Rubin with the new software reaches {D.rubinSoftwareTokS}{" "}
-                tokens a second, {D.rubinSoftwareGain} what Rubin gets from today&apos;s. MDA-1 with the same HBM4
-                reaches {D.hbm4TokS}.
+                MDA-1 also matches the next generation. Rubin with the new software reaches {D.rubinSoftwareTokS}{" "}
+                tokens a second, {D.rubinSoftwareGain} the speed that Rubin gets from today&apos;s software. MDA-1 with
+                the same HBM4 reaches {D.hbm4TokS}.
               </p>
             </div>
             <figure className="post-fig post-fig--text">
               <div className="post-fig__frame">
                 <p className="post-fig__title">Decode cost per million tokens</p>
-                <p className="post-fig__sub">Owned hardware over four years, one user per system; shorter is cheaper</p>
+                <p className="post-fig__sub">Owned hardware for four years, one user per system. A shorter bar is cheaper.</p>
                 <Bars rows={costBars} max={costMax} tip="4rem" />
               </div>
               <figcaption>
-                Modeled. GPUs at $45,000 each and 60% of rated power; MDA-1 at manufacturing cost plus {D.nre} of
-                design cost over 20,000 chips.
+                Modeled. GPUs at $45,000 each and 60% of rated power. MDA-1 at manufacturing cost plus {D.nre} of
+                design cost divided across 20,000 chips.
               </figcaption>
             </figure>
           </div>
@@ -335,23 +337,23 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="07" kicker="The method">
-              We tried to break it
+              We tried to prove it wrong
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                We read the workload from the engine&apos;s Rust and CUDA source and the model&apos;s 48 checkpoint
-                headers, which reproduce the published parameter counts. We calibrated the simulator to Baseten&apos;s
-                two measured step times, refit it under {D.refits} alternative assumptions, and drew every chip
-                constant jointly {D.draws} times.
+                We read the workload from the Rust and CUDA source of the engine and from the 48 checkpoint headers
+                of the model. The headers reproduce the published parameter counts. We calibrated the simulator to the
+                two step times that Baseten measured. We refit it with {D.refits} alternative assumptions, and we drew
+                all chip constants jointly {D.draws} times.
               </p>
               <p>
-                Then a reviewer told to find what experts would object to went through the study twice and raised{" "}
-                {D.reviewFindings} points. We addressed every one. Our first draft had the chip beating the software on
-                speed; with the same physics on both sides it is a match, and the case for silicon became cost and
-                energy. We also ran the alternatives on the same simulator: sixteen FPGAs reach {D.fpgaTokS} tokens a
-                second, and an on-chip expert cache needs gigabytes to help.
+                Then a reviewer examined the study two times and looked for the objections that experts can make. The
+                reviewer raised {D.reviewFindings} points, and we addressed each one. In our first draft, the chip was
+                faster than the software. With the same physics on the two sides, the speeds match, and the case for
+                silicon became cost and energy. We also ran the alternatives on the same simulator. Sixteen FPGAs
+                reach {D.fpgaTokS} tokens a second, and an on-chip expert cache needs gigabytes to help.
               </p>
-              <p className="post-pull">The numbers on this page are the ones that survived.</p>
+              <p className="post-pull">The numbers on this page are the ones that passed these checks.</p>
             </div>
           </div>
         </div>
@@ -369,10 +371,10 @@ export default function Post() {
                 one command.
               </p>
               <p>
-                One measurement would sharpen it more than anything we can model: a single profile of the engine on a
-                GPU. The study ships a tool that prints our prediction in the engine&apos;s own profile groups, ready
-                to compare. If you have that profile, or you run your own model and want to know what a chip would do
-                for it, tell us what you run.
+                One measurement will improve the study more than any result that we can model: one profile of the
+                engine on a GPU. The study includes a tool that prints our prediction in the profile groups of the
+                engine, ready for comparison. If you have that profile, tell us. If you run your own model and want
+                to know what a chip can do for it, tell us what you run.
               </p>
               <div className="post-actions">
                 <a href={MAILTO} className="btn btn--accent">
@@ -397,15 +399,18 @@ export default function Post() {
             <div className="post-sec__body">
               <p className="post-note">
                 This is independent work by Aercrist. It is not affiliated with or endorsed by Baseten or DeepSeek.
-                MDA-1 and GPU-software figures are modeled; no chip has been built. Measured figures are quoted from
-                the{" "}
+                The MDA-1 figures and the GPU-software figures are modeled. No chip exists. The measured figures come
+                from the{" "}
                 <a href={ENGINE} className="link" target="_blank" rel="noopener noreferrer">
                   deepseek-ultrafast
                 </a>{" "}
-                README, and the GPU model is calibrated to them. The share of a step that is fixed latency is{" "}
-                {D.fixedShareRange} across our refits. Speed ranges are the 5th to 95th percentile of our uncertainty
-                analysis; cost and energy ranges span GPU prices of $25,000 to $65,000 and 40% to 100% of rated power.
-                Every number on this page is taken from the study&apos;s results at commit{" "}
+                README, and we calibrated the GPU model to them.
+              </p>
+              <p className="post-note">
+                Across our refits, fixed latency is {D.fixedShareRange} of a step. Speed ranges are the 5th to 95th
+                percentile of our uncertainty analysis. Cost and energy ranges cover GPU prices of $25,000 to $65,000
+                and 40% to 100% of rated power. Each number on this page comes from the results of the study at
+                commit{" "}
                 <a href={`${STUDY}/tree/${D.commit}`} className="link" target="_blank" rel="noopener noreferrer">
                   {D.commit}
                 </a>
