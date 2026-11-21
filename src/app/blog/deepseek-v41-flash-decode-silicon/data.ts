@@ -1,9 +1,9 @@
-/* Taken from the rendered results of Aercrist/dsv41-accel-study at 0e1a8d5 (README.md and
+/* Taken from the rendered results of Aercrist/dsv41-accel-study at d2e9d7f (README.md and
    docs/04_results.md, which that repo renders from results/*.json). Every number on the post
    comes from here. To update: re-read those two files at the new commit and change this one. */
 
 export const D = {
-  "commit": "0e1a8d5",
+  "commit": "d2e9d7f",
   "params": "552B",
   "measuredTokS": "1,740",
   "measuredB300TokS": "2,060",
