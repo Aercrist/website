@@ -11,7 +11,7 @@ import "../post.css";
 const URL = "https://aercrist.com/blog/inkling-2-small-on-purpose-built-silicon";
 const STUDY = "https://github.com/Aercrist/inkling2-core-study";
 const TITLE = "We designed a core for Inkling 2 Small";
-const DESCRIPTION = `With every weight reloadable on the die, the core runs ${D.speedRange} faster for one user than B300 GPUs and delivers about ${D.tpj} the tokens per joule, in our model. The study is open.`;
+const DESCRIPTION = `The core keeps every weight reloadable on the die. In our model, it runs ${D.speedRange} faster for one user than B300 GPUs and gives about ${D.tpj} the tokens per joule. The study is open.`;
 const PUBLISHED = "2026-11-15";
 const MAILTO = "mailto:partners@aercrist.com?subject=Inkling%202%20Small%20study";
 
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 const STATS = [
   { value: D.speedRange, label: "faster for one user than B300 GPUs", src: "Modeled" },
   { value: `~${D.tpj}`, label: "the tokens per joule at a busy, interactive operating point", src: "Modeled" },
-  { value: D.costMedian, label: "decode cost against GPUs at 100 tokens a second per user: on par", src: "Modeled, median" },
+  { value: D.costMedian, label: "decode cost against GPUs at 100 tokens a second per user: equal", src: "Modeled, median" },
   { value: D.vectorsM, label: `vectors through our NVFP4 dot product, ${D.mismatches} mismatches`, src: "Simulated RTL" },
 ];
 
@@ -46,19 +46,19 @@ const costMax = Math.max(...costBars.map((b) => b.value));
 const PAYS = [
   {
     head: "Fast tokens at scale.",
-    body: `At 100 tokens a second per user the core matches GPUs on decode cost. Ask for ${D.thresholdTop} and GPUs hold only a few users each: the core is about ${D.thresholdTopGain} cheaper.`,
+    body: `At 100 tokens a second per user, the decode cost of the core is equal to that of GPUs. At ${D.thresholdTop} tokens a second, each GPU serves only a few users, and the core is about ${D.thresholdTopGain} cheaper.`,
   },
   {
     head: "Energy.",
-    body: `About ${D.tpj} the tokens per joule at a busy, interactive operating point.`,
+    body: `The core gives about ${D.tpj} the tokens per joule at a busy, interactive operating point.`,
   },
   {
     head: "Scale.",
-    body: `It is a big machine of ${D.dies} dies. Its design cost pays back above about ${D.breakevenT} trillion tokens a day of one model.`,
+    body: `It is a large machine of ${D.dies} dies. It recovers its design cost above about ${D.breakevenT} trillion tokens a day of one model.`,
   },
   {
-    head: "Smaller models, less.",
-    body: `For smaller models shaped like this one the speed gain narrows, to ${D.ladder8b} at about 8 billion parameters. We predicted the opposite.`,
+    head: "Smaller models, smaller gain.",
+    body: `For smaller models with the same shape as this one, the speed gain decreases, to ${D.ladder8b} at about 8 billion parameters. We predicted the opposite.`,
   },
 ];
 
@@ -116,9 +116,9 @@ export default function Post() {
             </p>
             <h1>{TITLE}</h1>
             <p className="lead">
-              Thinking Machines opened the weights of Inkling 2 Small: {D.checkpointGb} GB of checkpoint, trained in
-              NVFP4 from start to finish. We used it to ask the question we care about most: what would silicon built
-              for this model deliver? We answered it in the open.
+              Thinking Machines opened the weights of Inkling 2 Small. The checkpoint is {D.checkpointGb} GB, and
+              Thinking Machines trained the model in NVFP4 from start to finish. We used it to answer our most
+              important question. What does silicon built for this model deliver? The answer and the study are open.
             </p>
             <div className="post-byline">
               <Image src="/images/ben-blaine-headshot.png" alt="" width={96} height={96} sizes="48px" />
@@ -131,7 +131,7 @@ export default function Post() {
         </div>
       </header>
 
-      <section className="post-stats" aria-label="The numbers this post rests on">
+      <section className="post-stats" aria-label="The main numbers of this post">
         <div className="container">
           <ul className="post-stats__grid">
             {STATS.map((stat) => (
@@ -153,9 +153,9 @@ export default function Post() {
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                We modeled a core that keeps every weight of Inkling 2 Small in reloadable memory on the die, against
-                B300 GPUs running today&apos;s best published serving engines. The GPUs get whichever layout suits
-                them: {D.gLayoutOneUser} for one user, {D.gLayoutBusy} when busy.
+                We modeled a core that keeps every weight of Inkling 2 Small in reloadable memory on the die. We
+                compared it with B300 GPUs that run the best published serving engines of today. The GPUs get the
+                layout that is best for them: {D.gLayoutOneUser} for one user, {D.gLayoutBusy} when busy.
               </p>
               <dl className="readout">
                 {D.datasheet.map((row) => (
@@ -166,7 +166,7 @@ export default function Post() {
                   </div>
                 ))}
               </dl>
-              <p className="post-pull">The faster each user needs their tokens, the bigger the win.</p>
+              <p className="post-pull">The faster each user needs tokens, the larger the gain.</p>
             </div>
             <figure className="post-fig post-fig--text">
               <div className="post-fig__frame">
@@ -175,7 +175,7 @@ export default function Post() {
                 <Bars rows={speedBars} max={speedMax} tip="6.5rem" />
               </div>
               <figcaption>
-                Modeled. The GPU rows are calibrated to {D.fitPoints} figures published by vLLM and TokenSpeed, to{" "}
+                Modeled. We calibrated the GPU rows to {D.fitPoints} figures that vLLM and TokenSpeed published, to{" "}
                 {D.fitRms} RMS.
               </figcaption>
             </figure>
@@ -187,18 +187,18 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="02" kicker="The baseline">
-              Why a GPU can&apos;t go faster for one user
+              Why a GPU cannot go faster for one user
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                A GPU keeps the weights in HBM and the arithmetic on the die, so every token&apos;s weights cross that
-                gap: {D.tokenGb} per token for Inkling 2 Small, and about {D.stepGb} per step with the model&apos;s draft
-                verifying eight tokens at a time. Today&apos;s engines also issue hundreds of dependent kernel launches
-                per step. Arithmetic is {D.arithmeticShare} of the time.
+                A GPU keeps the weights in HBM and the arithmetic on the die. Thus the weights for each token must
+                move from HBM to the die. For Inkling 2 Small, that is {D.tokenGb} per token. It is about {D.stepGb} per
+                step when the model&apos;s draft verifies eight tokens at a time. Today&apos;s engines also issue
+                hundreds of dependent kernel launches per step. Arithmetic is {D.arithmeticShare} of the time.
               </p>
               <p>
-                Software alone recovers part of that: a compiled dataflow schedule on the same four GPUs is worth{" "}
-                {D.softwareGain} for one user. We count it. Past that point you need different hardware.
+                Software alone recovers a part of that time. A compiled dataflow schedule on the same four GPUs gives{" "}
+                {D.softwareGain} for one user. We count it. More speed than that needs different hardware.
               </p>
             </div>
           </div>
@@ -213,14 +213,15 @@ export default function Post() {
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                The core keeps all {D.checkpointGb} GB of the checkpoint in SRAM across {D.dies} dies, each bank beside
-                the multipliers that use it. The token&apos;s state moves from layer to layer; the weights stay put. The
-                eight full-attention layers share one attention tile with the KV cache in HBM.
+                The core keeps all {D.checkpointGb} GB of the checkpoint in SRAM across {D.dies} dies. Each bank is
+                adjacent to the multipliers that use it. The state of the token moves from layer to layer, and the
+                weights stay where they are. The eight full-attention layers share one attention tile, with the KV
+                cache in HBM.
               </p>
               <p>
-                The weights are reloadable. A new checkpoint, a fine-tune or a customer&apos;s adapter is a load, not a
-                tape-out. Fixing the weights in silicon instead would take {D.fixedDesigns} new die designs every time
-                the model changes.
+                The weights are reloadable. A new checkpoint, a fine-tune or the adapter of a customer is a load, not
+                a tape-out. Weights fixed in silicon need {D.fixedDesigns} new die designs each time the model
+                changes.
               </p>
               <p className="post-pull">Customizable models need customizable silicon.</p>
             </div>
@@ -236,19 +237,20 @@ export default function Post() {
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                Inkling 2 Small&apos;s experts are NVFP4: 4-bit values with a shared 8-bit scale per block of 16. We
-                wrote the block-scaled dot product in SystemVerilog, generated from the model&apos;s own config, and
-                checked it bit for bit against a reference on real expert weights from the checkpoint:{" "}
+                The experts of Inkling 2 Small are NVFP4: 4-bit values with a shared 8-bit scale per block of 16. We
+                wrote the block-scaled dot product in SystemVerilog and generated it from the model&apos;s own config.
+                We checked it bit for bit against a reference, on real expert weights from the checkpoint. The result
+                was{" "}
                 <b>
                   {D.vectors} vectors, {D.mismatches} mismatches
                 </b>
-                . A request&apos;s result does not depend on what else is in the batch. Placed and routed on an open
-                7 nm kit, it closed timing at {D.clockMhz} MHz.
+                . The result of a request does not depend on the other requests in the batch. We placed and routed
+                the design on an open 7 nm kit, and it closed timing at {D.clockMhz} MHz.
               </p>
               <p>
-                It came out larger than we had assumed, and the real numbers went into the model. It also showed that
-                fixing a multiplier&apos;s weight saves only {D.laneSavingPct} of its area. Keeping the arithmetic
-                reloadable is cheap; the real cost of reloadability is memory.
+                It was larger than we assumed, and we put the real numbers into the model. It also showed that a fixed
+                multiplier weight saves only {D.laneSavingPct} of the multiplier area. Reloadable arithmetic is cheap.
+                The real cost of reloadability is memory.
               </p>
             </div>
           </div>
@@ -259,12 +261,12 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="05" kicker="The economics">
-              Where it pays
+              Where the gains are
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                On the agentic workload the serving engines publish, prompts are {D.prefillShare} of what GPUs cost per
-                output token. With several prompts in flight the core handles them too.
+                On the agentic workload that the serving engines publish, prompts are {D.prefillShare} of the GPU cost
+                per output token. When there are several prompts at the same time, the core also handles them.
               </p>
               <dl className="readout">
                 {D.endToEnd.map((row) => (
@@ -278,8 +280,8 @@ export default function Post() {
             </div>
             <figure className="post-fig post-fig--text">
               <div className="post-fig__frame">
-                <p className="post-fig__title">Decode cost, GPUs over the core</p>
-                <p className="post-fig__sub">At the speed every user is promised; above 1x the core is cheaper</p>
+                <p className="post-fig__title">Decode cost, GPUs divided by the core</p>
+                <p className="post-fig__sub">At the speed promised to each user. Above 1x, the core is cheaper.</p>
                 <Bars rows={costBars} max={costMax} tip="4rem" />
               </div>
               <figcaption>
@@ -303,20 +305,21 @@ export default function Post() {
         <div className="container">
           <div className="cols post-sec__grid">
             <Head step="06" kicker="The method">
-              We tried to break it
+              We tried to prove it wrong
             </Head>
             <div className="post-sec__body post-prose">
               <p>
-                We wrote {D.predictions} numeric predictions down before running any simulation. {D.predictionsInside}{" "}
-                landed, and every miss is listed with its reason.
+                We wrote down {D.predictions} numeric predictions before we ran a simulation. Of these,{" "}
+                {D.predictionsInside} were in the predicted range, and we list each miss with its reason.
               </p>
               <p>
-                Then two fresh reviewers attacked the study and found {D.reviewFindings} problems, among them prefill
-                load left out of the GPU fit, a GPU layout we had not tried, and a prefill model that left most of our
-                own core idle. We fixed every one we could verify. Our first cost estimate fell from {D.costBefore} to{" "}
-                {D.costAfter}, and speed from {D.speedBefore} to {D.speedAfter}.
+                Then two new reviewers looked for faults in the study and found {D.reviewFindings} problems. For
+                example, the GPU fit did not include prefill load. There was a GPU layout that we did not try. Our
+                prefill model left most of our own core idle. We corrected each problem that we were able to verify.
+                Our first cost estimate decreased from {D.costBefore} to {D.costAfter}, and speed decreased from{" "}
+                {D.speedBefore} to {D.speedAfter}.
               </p>
-              <p className="post-pull">The numbers on this page are the ones that survived.</p>
+              <p className="post-pull">The numbers on this page are the ones that passed these checks.</p>
             </div>
           </div>
         </div>
@@ -334,9 +337,10 @@ export default function Post() {
                 with one command.
               </p>
               <p>
-                Two measurements would sharpen it more than anything we can model: an expert-routing histogram from
-                real traffic, and a GPU power reading while serving a single request. If you have either, or you run
-                your own model and want to know what a core would do for it, tell us what you run.
+                Two measurements will improve the study more than any result that we can model. The first is an
+                expert-routing histogram from real traffic. The second is a GPU power reading while the GPU serves one
+                request. If you have one of them, tell us. If you run your own model and want to know what a core can
+                do for it, tell us what you run.
               </p>
               <div className="post-actions">
                 <a href={MAILTO} className="btn btn--accent">
@@ -361,9 +365,10 @@ export default function Post() {
             <div className="post-sec__body">
               <p className="post-note">
                 This is independent work by Aercrist. It is not affiliated with or endorsed by Thinking Machines Lab.
-                Core figures are modeled; GPU figures are calibrated to measurements published by vLLM and TokenSpeed.
-                Speed is quoted from the median of our uncertainty analysis to its central case, and every range is the
-                5th to 95th percentile. Every number on this page is generated from the study&apos;s results at commit{" "}
+                The core figures are modeled, and we calibrated the GPU figures to measurements that vLLM and
+                TokenSpeed published. We give speed as a range from the median of our uncertainty analysis to its
+                central case. Each range is the 5th to 95th percentile. A script generates each number on this page
+                from the results of the study at commit{" "}
                 <a href={`${STUDY}/tree/${D.commit}`} className="link" target="_blank" rel="noopener noreferrer">
                   {D.commit}
                 </a>

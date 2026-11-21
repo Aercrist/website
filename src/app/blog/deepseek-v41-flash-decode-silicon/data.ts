@@ -61,12 +61,12 @@ export const D = {
     {
       "term": "Tokens per joule",
       "value": "1.8x",
-      "line": "against GPUs running the same software · range 1.2x to 3.0x"
+      "line": "against GPUs that run the same software · range 1.2x to 3.0x"
     },
     {
       "term": "Cost per million tokens",
       "value": "1.5x lower",
-      "line": "against GPUs running the same software · range 0.9x to 2.1x"
+      "line": "against GPUs that run the same software · range 0.9x to 2.1x"
     },
     {
       "term": "The same chip with HBM4",
