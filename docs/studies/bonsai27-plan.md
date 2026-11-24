@@ -312,3 +312,56 @@ Next, in order:
 2. WP2 numerics: NumPy model against the CPU runtime. Note from the kernel reading: the CPU path quantizes activations to 8 bits with one scale per 32 values before a PTQ1_0 matmul (`vec_dot_type` Q8_0), so a bit-exact integer lane against the CPU reference is possible. P04-P07 are scored here.
 3. WP4: start from the Inkling framework (`sim/ops.py`, `sim/models/base.py`, `sim/engine.py`, `sim/stationary.py`, `sim/hardware.py`); add arithmetic classes for ternary terms, scale multiplies, state multiplies, attention multiply-adds and Hadamard add/sub; batched GPU baseline first; then platforms D1, D2, D3, D5, E1, E2.
 4. WP5/WP6: port `rtl/nvfp4/flow/{orfs,pnr_jobs,power}.py` from the Inkling study (Verilator C++ harness, Icarus gate-level run with VCD, OpenSTA power in the ORFS image).
+
+## 14. What the engineer's feedback changes (2026-11-24)
+
+A working engineer was asked to read the Inkling 2 Small post. Reply: "I tried going through this a couple of times. But it really is too AI and couldn't make it through." This section overrides section 7 and parts of sections 5 and 6. Sections 5-7 told agents to copy the shape and voice of the two old posts. That was wrong: those are the posts that failed.
+
+### What in the old post and study produces that reaction
+
+Page furniture (a product landing page, not a technical note):
+- hero, then four stat tiles ("3-4x", "~4x", "1.0x", "1.6M vectors, 0 mismatches")
+- numbered kicker headings ("01 · The result", "06 · The method: We tried to prove it wrong", "07 · Next: Everything is open")
+- a slogan after each section ("Customizable models need customizable silicon.", "The numbers on this page are the ones that passed these checks.")
+- call-to-action buttons; no block diagram, no layout picture, only bar charts
+
+Prose:
+- every sentence short and flat after the Simplified Technical English rewrite, "Thus" as the only connective, question-then-answer openings
+- process reported as if it were content: "36 numeric predictions, 21 in range", "two new reviewers found 23 problems", "1,589,011 vectors"
+
+Claims:
+- "We designed a core" and "We built the part that does the math" for a performance model plus one synthesized block. The study's own second review flagged "built"; the post kept it.
+- the design is 521 dies of SRAM; break-even at 1.6 trillion tokens a day
+- headline ratios with ranges such as 1.3x-8.2x, and cost "equal" with a range of 0.31x-2.63x
+
+Research (from `data/reviews.yaml` of that study):
+- the chip's speed is another vendor's published time per operation, not something the study derived
+- the model predicted 0 of 4 real machines within 30%, then was still used for the headline
+- the cost headline moved from 9.5x to 1.0x as unsourced inputs (packaging, volume, lifetime) were fixed
+- the "reviewers" were fresh agents given a persona
+
+### Rules from here (replace section 7)
+
+1. Claim only what was built or measured. Verbs: measured, counted, laid out, simulated, estimated. Never "designed a chip".
+2. Lead with things an engineer can check in a minute: counts from the real weights, post-route area, clock and energy of real blocks, a bit-exact match with PrismML's runtime, one block diagram, one layout picture.
+3. One budget table carries the system-level story. Each line is measured by us or cited. The total is plain arithmetic a reader can redo. No simulator output and no Monte Carlo range as a headline. Sensitivity is two or three stated what-ifs.
+4. Absolute units beside published figures (J per token, tok/s, mm2). No "Nx a GPU" headline unless both sides are at one stated operating point.
+5. No economics in the post: no design cost, no break-even, no dollars per token.
+6. A machine nobody would build is not a result. Packaging, power density, test and yield get a first-order check before a design point appears anywhere.
+7. If a check against real silicon fails, say so and stop extrapolating from the model.
+8. Agent checks are called automated checks. No "reviewers", no personas in public text.
+9. Format: a technical note. The title states the finding and its scope. No stat tiles, no slogans, no numbered kickers, no call to action. Figures and tables carry units and conditions.
+10. Prose: Ben writes it, in ordinary engineering English, not Simplified Technical English: connected sentences, reasons, units, what was a surprise, what is not known. Agents hand over a fact sheet (claims, numbers, sources, figures) and check facts afterwards. Agents do not polish style.
+11. A person reads it before it ships: one chip engineer sees the figures and the budget table before prose exists. Ask the engineer who bounced off the old post where he stopped and why.
+12. Repo: the README says what this is in five lines. Docs get one plain rewrite at the end. Predictions and logs stay in the repo and are not advertised.
+
+### Work packages after this
+
+- WP5/WP6 (ternary lane, DeltaNet head, one multiplier, Hadamard unit; placed and routed) and WP2 (numerics against the runtime) are now the result, not support for a simulator.
+- WP4 shrinks to a budget for two or three design points (weights in HBM, weights in on-die SRAM, weights fixed), bottom-up from the measured blocks and cited memory figures. No fitted GPU model in the first release; GPU figures appear as PrismML published them. The edge and datacenter map stays, as rows of that table.
+- WP7 becomes area and energy arithmetic only.
+- WP8 keeps the mechanical audits (citations, number trace, units, labels). Agent attack rounds stay as internal checks. A human engineer read is added.
+- WP9: new format, Ben writes.
+- Predictions stay frozen. Those about platforms or cost that the smaller scope does not test are reported as not tested.
+
+Started: builder agent on the ternary lane (reloadable with 2-bit codes, reloadable with packed bytes, fixed for 8 real groups), checked against a NumPy reference on real weights, placed and routed on ASAP7.
