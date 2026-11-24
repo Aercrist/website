@@ -276,3 +276,38 @@ Tooling changes
 - Never unpack the whole model to float (27 GB). Stream per tensor.
 - The new repo starts from the Inkling framework, not from `dsv41`: `sim/ops.py`, `sim/models/base.py`, both engines, `experiments/` scaffolding, `data/preregistration.yaml` with its hash, `data/reviews.yaml`, `CLAIMS.md`, `docs/decisions.md`, `docs/napkin.md`.
 - `inkling2-core-study` is now read. Its `.gitignore` already keeps `BRIEF.md` and `NOTES.md` private. A copy of this plan sits in the new repo as `BRIEF.md`, never committed.
+
+## 13. Status log
+
+### 2026-11-24, session 1 (lead agent)
+
+Done and pushed to `Aercrist/bonsai27-core-study`, branch `main` (commits authored as Aercrist, no trailer lines, by the owner's choice):
+
+- WP0. Repos attached. `tools/bootstrap.sh` installs Verilator 5.020, Icarus 12.0, Yosys 0.33 from apt, starts `dockerd` and pulls `openroad/orfs`. Smoke test: the stock `gcd` design routed on ASAP7 in 53 s.
+- WP1. `tools/fetch_gguf_manifest.py` (headers by range request), manifests of 17 files pinned in `data/models.yaml`, `sim/models/bonsai.py`, `experiments/workload.py`: 26 of 27 published figures reproduce; the miss is the vision tower (0.46B in the file, 0.47B published). `tools/weight_stats.py` + `experiments/weights.py`: all 26.87B weights counted. `tools/check_published.py`: 34/34 table rows and 29/29 figures of `data/published.yaml` found in the PDFs. `docs/01_workload.md`, `docs/sources.md`.
+- WP3. `data/preregistration.yaml`: 43 predictions, hash-locked at commit `4144df5`, before the 27B weights were counted. Scored so far: P01 inside, P02 inside, P03 below.
+
+Findings so far (all in `docs/01_workload.md`):
+
+- 25.6B weight terms and 5.70 GB read per token. H100 at 186 tok/s uses 1.06 of its 3.35 TB/s.
+- 97.2% of groups hold exactly 42 zeros, none holds more: a group is 86 additions. Signs are fair coins. Entropy 1.585 bits per weight.
+- Scales in one output row differ by less than 2^0.62 in 95% of rows.
+- PrismML's 5.93 GB for PTQ1_0 counts the full-precision tensors at BF16; the file stores F32 and is 5.99 GB.
+- Bonsai 2 to 2.5: same names and shapes; `ssm_alpha` and `ssm_beta` went from BF16 to F32 (47,185,920 bytes, the whole file difference).
+- The draft head is a 65th block, full attention, Q4_0, 424.7M parameters.
+
+Private notes: `docs/studies/bonsai27-kernel-notes.md` (reading of the fork's kernels, unverified until WP2 matches the runtime).
+
+State that does not survive a new container (rebuild as needed):
+
+- Weights: `Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf` (6.23 GB) and `Ternary-Bonsai-2-2B-PTQ1_0.gguf`, downloaded to `/home/user/scratch/bonsai/models/` with `curl -L` from the pinned revisions in `data/models.yaml`.
+- Reference runtime: `PrismML-Eng/llama.cpp` at tag `prism-b12178-03ec600`, built for CPU with `-DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF` (targets `llama-bench llama-completion llama-perplexity llama-tokenize`). The server target fails at the web-UI asset step; try `-DLLAMA_USE_PREBUILT_UI=OFF` when the draft-head measurement (P04) needs `llama-server`.
+- Docker: `tools/bootstrap.sh` starts the daemon and pulls the image again.
+- Clones: `git clone --depth 1` of the two earlier studies, `PrismML-Eng/bonsai-demo` (at `71cbcc8`) and the fork.
+
+Next, in order:
+
+1. Owner gate: read `docs/00_hypotheses.md`; add own guesses before any numerics or simulator result exists.
+2. WP2 numerics: NumPy model against the CPU runtime. Note from the kernel reading: the CPU path quantizes activations to 8 bits with one scale per 32 values before a PTQ1_0 matmul (`vec_dot_type` Q8_0), so a bit-exact integer lane against the CPU reference is possible. P04-P07 are scored here.
+3. WP4: start from the Inkling framework (`sim/ops.py`, `sim/models/base.py`, `sim/engine.py`, `sim/stationary.py`, `sim/hardware.py`); add arithmetic classes for ternary terms, scale multiplies, state multiplies, attention multiply-adds and Hadamard add/sub; batched GPU baseline first; then platforms D1, D2, D3, D5, E1, E2.
+4. WP5/WP6: port `rtl/nvfp4/flow/{orfs,pnr_jobs,power}.py` from the Inkling study (Verilator C++ harness, Icarus gate-level run with VCD, OpenSTA power in the ORFS image).
