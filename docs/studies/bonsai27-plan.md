@@ -303,6 +303,7 @@ State that does not survive a new container (rebuild as needed):
 - Weights: `Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf` (6.23 GB) and `Ternary-Bonsai-2-2B-PTQ1_0.gguf`, downloaded to `/home/user/scratch/bonsai/models/` with `curl -L` from the pinned revisions in `data/models.yaml`.
 - Reference runtime: `PrismML-Eng/llama.cpp` at tag `prism-b12178-03ec600`, built for CPU with `-DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF` (targets `llama-bench llama-completion llama-perplexity llama-tokenize`). The server target fails at the web-UI asset step; try `-DLLAMA_USE_PREBUILT_UI=OFF` when the draft-head measurement (P04) needs `llama-server`.
 - Docker: `tools/bootstrap.sh` starts the daemon and pulls the image again.
+- Probe of the reference runtime on this machine (4 cores, 15 GB): the 2B model decodes at 13.9 tok/s and reads a prompt at 26.9 tok/s. The 27B model loads (10 GB free after load), answers correctly, reads a prompt at 0.75 tok/s and decodes at about 0.2 tok/s. So: volume work on the 2B, about 20 minutes per 1,000 positions for a 27B spot check.
 - Clones: `git clone --depth 1` of the two earlier studies, `PrismML-Eng/bonsai-demo` (at `71cbcc8`) and the fork.
 
 Next, in order:
