@@ -352,7 +352,7 @@ Research (from `data/reviews.yaml` of that study):
 8. Agent checks are called automated checks. No "reviewers", no personas in public text.
 9. Format: a technical note. The title states the finding and its scope. No stat tiles, no slogans, no numbered kickers, no call to action. Figures and tables carry units and conditions.
 10. Prose: Ben writes it, in ordinary engineering English, not Simplified Technical English: connected sentences, reasons, units, what was a surprise, what is not known. Agents hand over a fact sheet (claims, numbers, sources, figures) and check facts afterwards. Agents do not polish style.
-11. A person reads it before it ships: one chip engineer sees the figures and the budget table before prose exists. Ask the engineer who bounced off the old post where he stopped and why.
+11. A person reads it before it ships: one chip engineer sees the figures and the budget table before prose exists. Ask the engineer who bounced off the old post where they stopped and why.
 12. Repo: the README says what this is in five lines. Docs get one plain rewrite at the end. Predictions and logs stay in the repo and are not advertised.
 
 ### Work packages after this
