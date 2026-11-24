@@ -1,0 +1,278 @@
+# Plan: custom silicon for Ternary Bonsai 2.5 27B (Aercrist study #3)
+
+## Context
+
+- Tweet = PrismML link post for **Ternary Bonsai 2.5 27B**, released 2026-11-24. Apache-2.0. Weights on Hugging Face.
+- Aercrist already ran this play twice: Inkling 2 Small (`Aercrist/inkling2-core-study`) and DeepSeek-V4.1-Flash (`Aercrist/dsv41-accel-study`). Same house method here. One tier deeper: several RTL blocks, all through place-and-route.
+- Your calls: map edge + datacenter, deep-dive the winner. AI agents do hands-on work, you direct and review. Blog post on aercrist.com + public repo under github.com/Aercrist. Depth = model + RTL blocks + layout.
+- Outcome: repo where one command regenerates every number, and a post in the shape of the last two.
+- "Not AI generated" = work nobody can wave away: traceable numbers, real artefacts, dead ends shown, your voice on top. Rules in section 7.
+
+## 1. The model (read from whitepapers, `config.json`, GGUF listing)
+
+| Fact | Value |
+|---|---|
+| Base | Qwen3.8-27B. Hidden 5120. 64 blocks = 16 x [3 Gated DeltaNet linear-attention + 1 full attention] |
+| Full attention | 24 heads, 4 KV heads, head dim 256. 16 layers only keep a KV cache |
+| Linear attention | 16 key heads x 128, 48 value heads x 128, conv kernel 4, recurrent state in FP32 |
+| MLP | SwiGLU, 17,408 wide |
+| Vocab / context | 248,320 (embedding and head untied) / 262,144 tokens |
+| Weights | Ternary {-1,0,+1}, one FP16 scale per 128 weights. Embeddings and LM head ternary too |
+| Kept full precision | 26,238,464 params (0.0976%): DeltaNet state path, norms |
+| Rotation | Each projection input needs sign flip + blockwise Walsh-Hadamard transform, block 1024. 401 rotated tensors. Only 3 sign vectors, keyed by input width (5120, 6144, 17408), so projections that share an input share one transform: 4 per block |
+| Packings | PTQ1_0: 28 bytes per 128 weights (24 bytes at 5 trits/byte, 2 bytes at 4 trits/byte, FP16 scale), 5,993,834,848 B. PQ2_0: 34 bytes per 128 (2-bit codes), 7,253,354,848 B. Q2_0 runs on stock llama.cpp |
+| Draft head | MTP head in every GGUF, +238,984,096 B. Drafts ~3 tokens, model verifies in one pass |
+| Published speed | H100 186 tok/s plain, ~291 with MTP. M5 Pro 30. Galaxy S26 Ultra NPU 6-9 |
+| Published energy | RTX 5090 0.582 mWh/token = 2.1 J/token (Bonsai 2 build, board power) |
+| Siblings, same format | Ternary Bonsai 2 2B / 4B / 9B |
+
+Pin: HF revision `f71afa90d5f8`, llama.cpp fork release `prism-b12178-03ec600`.
+
+## 2. What the numbers force (my sums from the config, arithmetic re-run)
+
+Check on the sums: block params come to 24.353B (PrismML says 24.35B). Full-precision count comes to 26,238,464, exact match to PrismML Table 2. Hardware constants below are not sourced yet; WP4 sources them.
+
+| Quantity per decoded token | Value | So what |
+|---|---|---|
+| Ternary add/sub | 25.6B | Main arithmetic. No multipliers |
+| Scale multiplies | 200M | Biggest real-multiply count at short context |
+| Weight bytes streamed | 5.64 GB at 1.76 bpw | Speed ceiling = memory bandwidth / 5.64 GB. 68 GB/s phone DRAM -> 12 tok/s. 8 TB/s HBM -> 1,419 |
+| H100 today | 186 tok/s = 1.05 TB/s | H100 SXM is rated 3.35 TB/s. Uses about one third. GPU waits on something else |
+| KV cache bytes | 65,536 x context | Passes weight traffic at 86K context. With 4-bit KV: never (306K) |
+| Attention multiply-adds | 196,608 x context | Equals ternary op count at 130K. Costlier per op, so energy crosses much sooner |
+| DeltaNet state | 37.7M values (48 layers x 48 heads x 128 x 128), 151 MB FP32 per user | Fixed size. Read and written every token, about 4 passes of real multiplies. No published chip handles it |
+| All weights on die, reloadable | 47.4 Gbit | About 1,250-2,150 mm2 of SRAM (my density guess). Few dies. Inkling needed 521 |
+| All weights on die, fixed | 5.8 GB | At TOM's reported 15 MB/mm2 (7 nm, ROM built as logic): about 390 mm2. One die. So reloadability costs roughly 5x the memory area. Depends on zero fraction: measure it |
+
+Thesis to test, not to assume: ternary makes weights-on-die cheap. What stays expensive is the non-ternary part.
+
+## 3. Questions
+
+1. Where does GPU time go at one user? (H100 at one third of ceiling.)
+2. Where should weights live: LPDDR, HBM, on-die SRAM, ROM, metal?
+3. After ternary, what is left? Scales, attention over KV, DeltaNet state, Hadamard. At what context does it take over?
+4. Reloadable against fixed weights: what does reloadability cost for ternary? (Inkling: fixed weight saved 13% of multiplier area.)
+5. How few bits do activations, state and KV need before output drifts?
+6. Money and energy: $/M tokens, tokens/J, break-even volume. Edge: joules per answer.
+
+## 4. Prior art to stand against (arXiv IDs resolved; numbers still need the citation audit)
+
+- **TOM** 2602.20662: ternary ROM + SRAM adapters, BitNet-2B, 7 nm, 56.9 mm2, 3,306 tok/s, 5.33 W gated (25.8 W ungated), 500 MHz, FP8 activations. Closest design. Its whole-chip numbers are post-synthesis; only ROM modules were routed; no code released. Publishes enough constants to rebuild it.
+- **HNLPU** 2508.16151: weights in metal, gpt-oss 120B, 5 nm, 13,232 mm2, 249,960 tok/s. Method bar (full post-layout).
+- **Taalas HC1**: hard-wired Llama 3.1 8B, silicon. **Exstill** 2611.18859: 5 nm, weights + KV on die, 1.7B.
+- **SPARTA** 2610.34824 (HPCA 2027): ternary + bit-serial attention, long context, edge. **BitROM**, **Slim-Llama**, **Ankhdjet** 2608.26206.
+- Gap: no public study of a 27B-class ternary model on a chip. None handles hybrid linear/full attention, the draft head, or 262K context. No PrismML silicon statement found.
+
+## 5. Work packages
+
+Each: do -> output -> gate. Agents build. Fresh agents check. You decide at gates.
+
+**WP0 Setup**
+- You: create empty private repo `Aercrist/bonsai27-core-study` (name is a suggestion). Agents cannot create org repos from here.
+- Attach: both old study repos (read), new repo (push), `PrismML-Eng/llama.cpp`, `PrismML-Eng/Bonsai-demo`, `The-OpenROAD-Project/OpenROAD-flow-scripts` (read).
+- Copy skeleton from `dsv41-accel-study`; copy post export, prediction format, review-log format and 7 nm place-and-route recipe from `inkling2-core-study`.
+- `tools/bootstrap.sh`: apt `verilator yosys iverilog`; pip `cocotb gguf scalesim`; OpenROAD by the Inkling recipe, fallback `dockerd` + `openroad/orfs` image, fallback conda. Smoke test: route a 16-bit adder on ASAP7. Write tool versions to `results/env.json`.
+- Machine today: 4 CPU, 15 GB RAM, 60 GB disk, no chip tools installed, Docker daemon off. HF downloads work. Container is throwaway: push often.
+- Gate: smoke test green.
+
+**WP1 Workload from code and headers** -> `docs/01_workload.md`
+- `tools/fetch_gguf_manifest.py`: range-read GGUF headers (no 6 GB download) for all 2.5 files and the 2B/4B/9B siblings.
+- Read kernels in the fork and upstream PRs #29600, #27779, #29672: trit packing, where scales apply, which projections share one Hadamard pass, DeltaNet recurrence, draft/verify flow, KV layout, 4-bit KV (fork issue #54), sampler.
+- Second source for the format: public contract in `ggml-org/llama.cpp` issue #29058 (block layouts, `prism.hadamard.*` keys, order permute -> signs -> Hadamard -> weight, inverse on embedding rows). Third: independent CPU implementation in `ikawrakow/ik_llama.cpp` (PR #2550). Three runtimes agreeing beats one.
+- New op builder in `sim/workload.py` for hybrid attention. Ops typed by arithmetic class. Bytes typed by store (weights, scales, KV, state).
+- Tests that reproduce PrismML: 24.35B / 2.54B split, 26,238,464, file sizes to the byte, 1.76 and 2.16 bpw, 64 KiB/token, draft head size.
+- Measure real weights: zero fraction per tensor, scale spread, +1/-1 counts per row.
+- Measure a CPU run: activation range per site, attention sparsity against context, state range, draft acceptance by prompt type. Prompt set committed.
+
+**WP2 Numerics** -> `docs/02_numerics.md`
+- Reference: fork llama.cpp on CPU. Float NumPy rebuild must match it at PrismML's own bar: mean KL <= 3.6e-4, same top token >= 99.3%, over 1,000+ positions.
+- Fixed-point model: sweep activation, accumulator, scale, state and KV widths, and lookup-table sizes. Keep the smallest that stays inside the bar. Report the failures too.
+- Volume on the 2B sibling. Spot check on 27B (slow on 4 CPUs, feasible).
+- Fixed-point model becomes the oracle for RTL.
+
+**WP3 Predictions** -> `docs/predictions.md`, committed before any simulator result
+- 30+ numbers with ranges. Scored later. Each miss gets a reason. (Inkling: 36 written, 21 inside.)
+- Seeds: H100 uses ~1/3 of HBM ceiling. HBM-fed chip <= 1,419 tok/s plain. On-die SRAM fits in under 10 dies. Fixed ROM 4-7x denser than SRAM for these weights. Fixed lane under 3x smaller than reloadable lane. Attention energy passes ternary energy at 8K-15K context. Activations need 10-12 bits. Draft head gains over 2x on HBM-fed chips, under 1.2x with weights on die. LPDDR-fed edge chip loses to M5 Pro on speed.
+- Gate (you): read them, add your own guesses.
+
+**WP4 Simulator, calibration, replication, map** -> `docs/03_map.md`
+- Port `sim/engine.py`. Platforms differ only in YAML constants. Shared physics equal on both sides.
+- GPU model: fit to PrismML's ~30 published points (9 devices x 2 packings x decode/prefill, plus mWh/token). Leave-one-device-out error. Must explain why PQ2_0 beats PTQ1_0 on some GPUs and loses on others.
+- Add "best software on same GPU" row. Chip is compared with that, not only with today's runtime.
+- Replication gate: rebuild TOM on BitNet-2B and one edge chip (VitaLLM or TeLLMe v2) from their papers. Land within a stated tolerance or say why not. Only then predict new things.
+- Platforms: E1 ternary NPU + LPDDR. E2 edge, weights in on-die ROM. D1 reloadable weights in HBM. D2 reloadable weights in on-die SRAM. D3 fixed weights in ROM/metal, shared datapath. D4 fully spatial bit-serial hard-wired.
+- Sweeps: context 1K-262K, users, draft off/on and length, KV bits, node, 1.6-bit against 2-bit packing, ladder 2B/4B/9B/27B.
+- Outputs: ceiling by store, energy per token by op class, context crossover, speed against tokens/J against area.
+- **Gate A (you): pick the deep dive.** Proposed rule: widest margin over best-software GPU at the 5th percentile. Tie goes to reloadable.
+
+**WP5 RTL** -> `rtl/`, `docs/04_blocks.md` (B1-B3 serve every platform; start before Gate A)
+- SystemVerilog generated from the model config. Checked bit for bit against the WP2 oracle with real weights and real activations. Verilator + cocotb, Icarus fallback. Count vectors and mismatches.
+- B1 ternary lane: trit unpack (base-3 byte -> 5 trits, against plain 2-bit), add/sub tree over 128, scale multiply. Variants: reloadable / fixed, bit-parallel / bit-serial.
+- B2 sign flip + Hadamard-1024, shared by all projections on one input. Formal equivalence on small sizes (SymbiYosys).
+- B3 one DeltaNet head: state decay, update, readout.
+- B4 attention lane with 4-bit KV + softmax.
+- B5 top-k/top-p sampler over 248,320 logits (optional).
+
+**WP6 Layout** -> `flow/`, `docs/05_layout.md`
+- Every block through OpenROAD-flow-scripts on ASAP7. Post-route area, clock, power. Power from OpenSTA with switching activity from the real-activation run.
+- Anchor: B1 on a real-silicon open kit (IHP SG13G2). 2 nm what-if on GT2N, labelled projection.
+- Experiments that matter: reloadable against fixed lane. Bit-serial against parallel. Cost of the 1.6-bit unpack that slows GPUs. Hadamard cost per projection. DeltaNet cell. 4-bit against 16-bit KV lane.
+- Memories modelled, not routed: SRAM from published macro densities, cross-checked with CACTI. ROM from a hand model calibrated on TOM, BitROM, Ankhdjet, OpenROM. Ranges go into Monte Carlo.
+- Feed measured numbers back into `configs/hw`. Rerun the map. Report what moved.
+- Whole chip: analytical floorplan. Tile counts, memory, routing overhead, HBM shoreline, die count under reticle limit.
+
+**WP7 Money, energy, uncertainty** -> `docs/06_economics.md`
+- Reuse `sim/cost.py`, `sim/energy.py`: yield, wafer price, design cost, volume, packaging. Owned basis on both sides. Prefill pool counted. GPU price and power as ranges.
+- Edge: joules per 1,000-token answer, tokens per Wh, against M5 Pro and the phone NPU.
+- Reload story: Bonsai 2 -> 2.5 kept shape and format, shipped new weights and a draft head, 68 days apart. Cost of a respin per release against a reload.
+- Joint Monte Carlo, ranges centred on base values, 5th-95th percentile. Tornado. List of what would flip the conclusion.
+
+**WP8 Review** -> `docs/reviews/`, `docs/07_limitations.md`
+- Two rounds. Fresh-context reviewer told to find what experts would attack. Fix or rebut each point. Log stays in the repo.
+- Mechanical audits by separate agents: citations (re-fetch every source, store quote and location in `docs/sources.md`). Number trace (every published number maps to a results JSON key). Same physics on both sides. Units. Labels (measured / simulated RTL / post-route / modeled / projected).
+- Gate (you): rule on disputed points. Recommended: one human chip designer reads `03` and `05`. Optional: send PrismML the draft for a fact check and ask for a kernel profile and a power reading.
+
+**WP9 Write-up**
+- Repo README and docs rendered from results by `experiments/render_docs.py`. Edit templates only.
+- `tools/export_site_post.py` writes `data.ts`. Post page in the shape of the last two: hero, four stats each tagged with its evidence class, result, baseline, design, silicon, economics, "We tried to prove it wrong", "Everything is open", notes.
+- Notes say: independent, not affiliated with PrismML or the Qwen team, modeled, no chip exists, commit link.
+
+**WP10 Release**
+- Clean-room rerun: fresh agent, fresh container, clone, `make all`, results match.
+- Repo public, commit pinned in `data.ts`, site build and lint green, post and share card checked in a browser.
+
+Order: WP0 -> WP1 -> (WP2 with WP4 skeleton) -> WP3 before WP4 results -> WP5 -> WP6 -> WP7 -> WP8 -> WP9 -> WP10. Value comes early: WP1-4 alone make a publishable map. If layout slips, ship what passed and say so in the status line, as `dsv41` did.
+
+Effort (my guess, not measured): 10-14 agent sessions. Aim to post while Bonsai 2.5 is still news.
+
+Out of scope: vision tower, tape-out, full-chip place-and-route, thermal and package detail, serving scheduler.
+
+## 6. Reuse
+
+From `Aercrist/dsv41-accel-study` (public, read):
+- `sim/modelspec.py`, `sim/workload.py` (needs new op builder), `sim/engine.py`, `sim/calibrate.py`, `sim/prefill.py`, `sim/energy.py`, `sim/cost.py`
+- `experiments/run_all.py`, `experiments/render_docs.py` + `docs/templates/*.j2`, `experiments/platforms.py`, `monte_carlo()` in `experiments/decode_experiments.py`
+- `configs/hw/*.yaml` with `extends:`, `docs/sources.md` keying, `tests/` invariants, `Makefile` targets `reproduce / test / rtl / clean / all`
+- `rtl/check_router.py` pattern (gen golden, run, check), `tools/fetch_checkpoint_manifest.py`, `tools/model_vs_nsys.py`
+
+From `Aercrist/inkling2-core-study` (private; not read yet, facts from its post):
+- `tools/export_site_post.py`, config-driven RTL generator, 7 nm place-and-route flow, prediction list, review logs
+
+Site repo `benblaine/aercrist`, branch `claude/stoic-mccarthy-4z2683`:
+- Copy `src/app/blog/inkling-2-small-on-purpose-built-silicon/{page.tsx,data.ts,opengraph-image.tsx,twitter-image.tsx}`
+- Add row at top of `src/app/blog/posts.ts` (feeds `/blog` and home). Add row to `src/app/sitemap.ts`. Add study repo row in `src/app/page.tsx`. Third study link in `src/components/home/Story.tsx` if wanted.
+- Figures already in `src/components/blog/figures.tsx`: `Bars`, `LogDots` (good for 6 to 10,000+ tok/s), `Photos` (layout shots), `Legend`. Add nothing new unless a figure needs it.
+- Prose rules as in commit `d3ad1bc` (ASD-STE100).
+
+## 7. Rules so it does not read as machine output
+
+| Tell | Rule | Check |
+|---|---|---|
+| Numbers from nowhere | No number typed by hand. JSON -> template -> page | Number-trace audit |
+| Sources not read | Every source fetched. Quote + table or page stored. Constants keyed to it | Citation audit re-fetches all |
+| Too clean | Predictions first. Misses listed with reasons. Review log shows what changed. Negative results stay | Prediction commit older than result commits |
+| Generic claims | Each claim names mechanism, number, condition (context, users, node) | Reviewer flags any paragraph without one |
+| Soft baseline | Best software on same GPU. Same physics both sides | Same-physics audit |
+| No real thing | RTL runs. Layouts exist with screenshots. Power from real activity. Tool versions logged | `make all` in clean container |
+| Generated-looking repo | Small commits, one finding each. No dead scaffolding. Comments only where code is not obvious. No emoji, no boilerplate README. Tests assert physics | Fresh agent lints repo, you skim |
+| Machine prose | STE100. Short sentences. No em-dash, no "not X but Y", no rhythm triplets, no praise words (robust, seamless, comprehensive, novel). One number or mechanism per paragraph | Read aloud. Diff against the two old posts for voice |
+| Overclaim | Every number carries its evidence class. "No chip exists." | Label audit |
+| Nobody home | You write the lead, the pull quotes and "what we got wrong". You can answer ten hard questions cold | Defence drill before release |
+
+- One surprise stated plainly, as Inkling did ("We predicted the opposite").
+- Keep `docs/log.md`: dated, append-only, failures included. Feeds the method section.
+- Honest words only. Modeled is never "measured". A review by a fresh agent is "an independent review pass", not an expert sign-off, unless a human expert did it.
+- No paraphrase tools, no detector games. Checks carry the trust.
+- Defence drill, ten questions you answer without notes: Why not just HBM? Why one user? Why trust power from a predictive 7 nm kit? How do you know the fixed-point chip runs the same model? What happens at 262K context? What happens when Bonsai 3 ships? Who tapes out for one model? What is the design cost and break-even? How is this different from TOM and Taalas? What did you get wrong?
+
+## 8. Who does what
+
+| Role | Job |
+|---|---|
+| Lead agent | Owns repo state, order of work, `docs/log.md` |
+| Builder agents | One work package each |
+| Verifier (fresh) | Reruns from clean clone |
+| Reviewers (fresh, two rounds) | See repo only, not the lead's reasoning |
+| Auditors | Citation, number trace, physics, units, labels |
+| You | Gates: plan, predictions, Gate A, block results, disputed review points, final prose, publish |
+
+This plan stays private (default: `docs/studies/bonsai27-plan.md` in the private site repo). Public repo carries protocol and predictions only.
+
+Hand-over notes: `inkling2-core-study` is now read and the design-critic pass is in. See section 12.
+
+## 9. Verification
+
+- `make test`: byte conservation, PrismML totals reproduced, monotonic in bandwidth, calibration reproduces published points, TOM replication inside tolerance.
+- `make rtl`: every block, vectors and mismatches printed, zero mismatches.
+- `make layout`: flow reports parsed into `results/layout_*.json`.
+- `make reproduce` then `make all` from a clean clone in a fresh container.
+- Site: `npm run lint`, `npm run build`, open post and share card in a browser, script checks page numbers against `data.ts` against results JSON.
+- Audits green. Review rounds closed. Defence drill done.
+
+## 10. Risks
+
+- OpenROAD install in this container. Fix: Inkling recipe first, smoke test on day one.
+- 27B slow on 4 CPUs. Fix: 2B sibling for volume, 27B for spot checks.
+- Fork kernel detail unclear. Fix: second source = MLX loader + upstream PRs. Mark what stays an assumption.
+- GPU fit underdetermined. Fix: leave-one-device-out, ask PrismML and community for one profile.
+- ROM and SRAM density constants weak, ASAP7 is predictive. Fix: ranges, TOM replication, real-kit anchor, never call it silicon.
+- Model moves again before publish. Fix: pinned revisions. A new release helps the reload argument.
+
+## 11. Sources read for this plan
+
+Model
+- Post: https://x.com/prismml/status/2125310778630967616
+- Announcement: https://prismml.com/news/bonsai-2-5-27b
+- Bonsai 2.5 whitepaper: https://github.com/PrismML-Eng/Bonsai-demo/blob/main/bonsai-2-5-27b-whitepaper.pdf
+- Bonsai 2 whitepaper (format, rotation, energy table): https://github.com/PrismML-Eng/Bonsai-demo/blob/main/bonsai-2-27b-whitepaper.pdf
+- Weights: https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+- Base config: https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json
+- Format contract: https://github.com/ggml-org/llama.cpp/issues/29058
+- Demo repo docs (`MODEL-FORMATS.md`, `KV-CACHE.md`, `SPECULATIVE.md`): https://github.com/PrismML-Eng/Bonsai-demo
+
+Prior art (IDs resolved; numbers go through the citation audit before use)
+- TOM https://arxiv.org/abs/2602.20662 · HNLPU https://arxiv.org/abs/2508.16151 · Exstill https://arxiv.org/abs/2611.18859
+- SPARTA https://arxiv.org/abs/2610.34824 · Ankhdjet https://arxiv.org/abs/2608.26206 · BitROM https://arxiv.org/abs/2509.08542
+- VitaLLM https://arxiv.org/abs/2604.27396 · TeLLMe v2 https://arxiv.org/abs/2510.15926 · Taalas https://taalas.com/the-path-to-ubiquitous-ai/
+
+House method
+- https://github.com/Aercrist/dsv41-accel-study (README, `docs/05_limitations.md`, `docs/06_simulator.md`)
+- Site posts: `src/app/blog/deepseek-v41-flash-decode-silicon/`, `src/app/blog/inkling-2-small-on-purpose-built-silicon/`
+
+Tools (status checked 2026-11-24; a scout agent did the checking, re-verify on install)
+- OpenROAD-flow-scripts (image `openroad/orfs`), ASAP7, IHP SG13G2, GT2N, OpenSTA, Verilator, cocotb, Icarus, SymbiYosys, sv-elab (was yosys-slang)
+- Ramulator 2.1 for DRAM and HBM. CACTI 7 for SRAM (tables stop near 22 nm). SCALE-Sim v3 as cross-check, as in `dsv41`.
+- No open tool models DeltaNet state, the Hadamard unit, the draft head, or GB-scale ROM. Those are built by hand.
+
+## 12. Changes after the design-critic pass (2026-11-24)
+
+A fresh agent attacked the plan after approval. These points override the text above.
+
+Sums corrected
+- Weight bytes per token: 5.60 GB, not 5.64. A PTQ1_0 block is exactly 28 bytes per 128 weights (1.75 bpw). Add 0.105 GB of full-precision tensors.
+- 25.6B add/sub is an upper bound. Zero trits need no add.
+- With the draft head on, adds per emitted token go up (one verify pass covers about 4 positions for about 2 tokens). Weight bytes per token go down (one stream serves the pass).
+- The draft head is 4-bit (Q4_0, about 425M params), not ternary and not rotated: about 425M 4-bit multiplies per draft step. Real multipliers are needed from the start. (Critic read this from the GGUF header; WP1 confirms.)
+- Attention energy passes ternary energy at about 6.5K-13K context (was 8K-15K).
+- State plus KV traffic equals weight traffic near 81K context (was 86K for KV alone).
+- Reloadable SRAM: about 8 dies at the Inkling study's density. "Under 10", not "a few".
+- Hadamard does not sit on a critical path (it pipelines). Its risks are wiring and bit growth.
+
+Design changes (flagged: these change work packages)
+- WP4 starts with a batched GPU baseline. One user alone is a strawman for datacenter. Compare at the speed promised to each user, as Inkling did. A bandwidth-only GPU model cannot fit: H100, H200 and B200 sit at 31%, 22% and 13% of their ceilings.
+- New platform D5: reloadable weights in DRAM bonded on the logic die.
+- New axis: where per-user state lives (DeltaNet state and KV). It cannot be hard-wired.
+- E1 (LPDDR), D2 (on-die SRAM) and D4 (fully spatial) are expected to lose. They stay in the map as rows, so the map shows why.
+- RTL minimal set: (1) ternary lane, fixed and reloadable, in a size series of 128 / 8K / 64K weights; (2) DeltaNet head at 16/20/24/32-bit state; (3) one multiplier at 16x4 and 16x16 bits; then the Hadamard unit. Attention lane only if the deep dive is long-context. Bit-serial variants and the sampler are dropped.
+- Critic's proposed deep-dive pair: D3 and its reloadable twin D1. They share every block except the weight source, so the pair isolates what fixed weights buy. The decision stays at Gate A.
+- WP2 adds a long-trace test: fixed-point DeltaNet alone over 50K tokens. Recurrent error accumulates, and the short-context KL bar does not catch it.
+- WP7 adds model half-life (68 days from Bonsai 2 to 2.5) as a Monte Carlo input.
+- More prediction seeds: zero trits 33-46%; tokens per verify pass 1.9-2.4; DeltaNet state needs 20-24 bits; lane energy after routing 30-80 fJ per weight-op reloadable, 10-30 fixed; margin over batched GPU at 100K context at most 3x.
+
+Tooling changes
+- No cocotb. The house flow is a Verilator C++ harness, Icarus as second simulator, and a NumPy compare. (cocotb 2.x also needs a newer Verilator than apt ships.)
+- OpenROAD = the `openroad/orfs` Docker image with `dockerd` started by hand, as in the Inkling study.
+- Do not copy `presets/llama.cpp/mtp-cuda.json` from the Hugging Face repo. It is marked "do not redistribute".
+- Never unpack the whole model to float (27 GB). Stream per tensor.
+- The new repo starts from the Inkling framework, not from `dsv41`: `sim/ops.py`, `sim/models/base.py`, both engines, `experiments/` scaffolding, `data/preregistration.yaml` with its hash, `data/reviews.yaml`, `CLAIMS.md`, `docs/decisions.md`, `docs/napkin.md`.
+- `inkling2-core-study` is now read. Its `.gitignore` already keeps `BRIEF.md` and `NOTES.md` private. A copy of this plan sits in the new repo as `BRIEF.md`, never committed.
