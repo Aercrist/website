@@ -8,6 +8,7 @@ One row per number on the page. A sentence on the page that needs a number that 
 | volt | 0.70 V | supply voltage of the library corner | typical corner | laid out | results/silicon.json silicon.library |
 | temp | 25 °C | temperature of the library corner | typical corner | laid out | results/silicon.json silicon.library |
 | ioPct | 20 % | input and output delay as a share of the clock period | SDC of every design | laid out | results/silicon.json silicon.constraints.sdc |
+| clockMargin | none | clock uncertainty or derating in the constraint | the SDC sets the clock and the port delays only | laid out | results/silicon.json silicon.constraints.sdc |
 | utilTarget | 50 % | target core utilization | floorplan | laid out | results/silicon.json silicon.constraints.core_utilization_percent |
 | clockPs | 1,800 ps | clock period the block closes timing at | ASAP7 RVT, typical corner, 0.70 V, 25 C, 1,800 ps clock, after routing | laid out | results/silicon.json silicon.runs['rel:1800'].clock_period_constraint_ps |
 | clockMhz | 556 MHz | the same as a frequency | 1e6 / period in ps | arithmetic | silicon.headline.reloadable.clock_mhz |
@@ -23,7 +24,7 @@ One row per number on the page. A sentence on the page that needs a number that 
 | synthArea | 493.8 µm² | cell area after synthesis, before placement | Yosys and ABC, flattened | laid out | results/silicon.json silicon.runs['rel:1800'].synth_cell_area_um2 |
 | coreArea | 982.6 µm² | core area of the floorplan | 50% target utilization, square core | laid out | results/silicon.json silicon.runs['rel:1800'].core_area_um2 |
 | dieSide | 33.4 µm | side of the square die outline | sqrt(die_area_um2) | arithmetic | results/silicon.json silicon.runs['rel:1800'].die_area_um2 |
-| utilPct | 53 % | cell area over core area | after routing | laid out | results/silicon.json silicon.runs['rel:1800'].utilization |
+| utilPct | 52 % | cell area over core area | cellArea / coreArea; the flow's own figure also counts the tap cells | arithmetic | results/silicon.json silicon.runs['rel:1800'] |
 | areaComb | 359.9 µm² | area of combinational cells | ASAP7 RVT, typical corner, 0.70 V, 25 C, 1,800 ps clock, after routing | laid out | results/silicon.json silicon.runs['rel:1800'].area_by_class_um2.multi_input_combinational_cell |
 | areaCombPct | 70 % | share of cell area, combinational cells | over cellArea | arithmetic | same |
 | areaFlops | 79.6 µm² | area of flip-flops | ASAP7 RVT, typical corner, 0.70 V, 25 C, 1,800 ps clock, after routing | laid out | results/silicon.json silicon.runs['rel:1800'].area_by_class_um2.sequential_cell |
@@ -49,15 +50,18 @@ One row per number on the page. A sentence on the page that needs a number that 
 | powerTokens | 8 token rows | token rows in the power workload |  | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.w13_row0.description |
 | idleSeq | 0.180 mW | idle power in flip-flops | in_valid low | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.idle.power_by_group_w.sequential |
 | idleClock | 0.150 mW | idle power in the clock tree | in_valid low | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.idle.power_by_group_w.clock |
+| energyRowsLow | 1.94 pJ | lowest energy per block over five weight rows of the first projection | OpenSTA report_power, routed netlist, SPEF parasitics, VCD of a zero-delay gate-level simulation; real weight row (w13 row 0, layer 0, expert 0) against 8 token rows, a block on every clock | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.w13_row* |
+| energyRowsHigh | 1.97 pJ | highest of the five | OpenSTA report_power, routed netlist, SPEF parasitics, VCD of a zero-delay gate-level simulation; real weight row (w13 row 0, layer 0, expert 0) against 8 token rows, a block on every clock | simulated | same |
+| energyW2 | 1.93 pJ | energy per block on a row of the second projection | w2 row 0, 144 blocks | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.w2_row0 |
 | idlePower | 0.331 mW | power with in_valid low and the data pins at zero | same flow; there is no clock gating in the block | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.idle.power_w.total |
 | idlePct | 30 % | idle power over active power | idlePower / total active power | arithmetic | same |
 | pinsAnnotated | 15,433 pins | pins that took their activity from the VCD |  | simulated | results/silicon.json silicon.runs['rel:1800'].workloads.w13_row0.vcd_pins_annotated |
 | pinsNot | 2 pins | pins that did not |  | simulated | same .pins_unannotated |
-| s0Flops | 146 flip-flops | registers of stage S0 | reloadable variant, one row | spec | rtl/nvfp4/SPEC.md section 4; the five sum to the routed flip-flop count |
-| s1Flops | 30 flip-flops | registers of stage S1 | reloadable variant, one row | spec | rtl/nvfp4/SPEC.md section 4; the five sum to the routed flip-flop count |
-| s2Flops | 28 flip-flops | registers of stage S2 | reloadable variant, one row | spec | rtl/nvfp4/SPEC.md section 4; the five sum to the routed flip-flop count |
-| s3Flops | 31 flip-flops | registers of stage S3 | reloadable variant, one row | spec | rtl/nvfp4/SPEC.md section 4; the five sum to the routed flip-flop count |
-| s4Flops | 38 flip-flops | registers of stage S4 | reloadable variant, one row | spec | rtl/nvfp4/SPEC.md section 4; the five sum to the routed flip-flop count |
+| s0Flops | 146 flip-flops | registers of stage S0 | reloadable variant, one row | laid out | routed DEF of the rerun, by register name (scripts/layout_figure.py); equal to rtl/nvfp4/SPEC.md section 4 |
+| s1Flops | 30 flip-flops | registers of stage S1 | reloadable variant, one row | laid out | routed DEF of the rerun, by register name (scripts/layout_figure.py); equal to rtl/nvfp4/SPEC.md section 4 |
+| s2Flops | 28 flip-flops | registers of stage S2 | reloadable variant, one row | laid out | routed DEF of the rerun, by register name (scripts/layout_figure.py); equal to rtl/nvfp4/SPEC.md section 4 |
+| s3Flops | 31 flip-flops | registers of stage S3 | reloadable variant, one row | laid out | routed DEF of the rerun, by register name (scripts/layout_figure.py); equal to rtl/nvfp4/SPEC.md section 4 |
+| s4Flops | 38 flip-flops | registers of stage S4 | reloadable variant, one row | laid out | routed DEF of the rerun, by register name (scripts/layout_figure.py); equal to rtl/nvfp4/SPEC.md section 4 |
 | blockValues | 16 values | values in one block |  | spec | rtl/nvfp4/SPEC.md |
 | codeBits | 4 bits | width of a value code (E2M1) |  | spec | rtl/nvfp4/SPEC.md |
 | scaleBits | 8 bits | width of a block scale (E4M3) |  | spec | rtl/nvfp4/SPEC.md |
@@ -66,6 +70,11 @@ One row per number on the page. A sentence on the page that needs a number that 
 | qMax | 12 | largest magnitude of a doubled value | 2 x 6 | spec | rtl/nvfp4/SPEC.md |
 | sigBits | 24 bits | significand of binary32 |  | spec | rtl/nvfp4/SPEC.md |
 | mantBits | 4 bits | width of a scale mantissa with its leading one | M in 0..15 | spec | rtl/nvfp4/SPEC.md |
+| mmBits | 8 bits | width of the product of the two scale significands | 4 + 4 | spec | rtl/nvfp4/SPEC.md |
+| expSumBits | 5 bits | width of the sum of the two scale exponents | two values of 1 to 15 | arithmetic | rtl/nvfp4/SPEC.md section 2; register es_q in the routed netlist |
+| termExpBits | 8 bits | width of the exponent of the normalised block term | the binary32 exponent field | laid out | register t_e in the routed netlist (scripts/layout_figure.py) |
+| inBits | 144 bits | data bits entering the block per clock | 64 + 64 + 8 + 8 | arithmetic | rtl/nvfp4/SPEC.md section 3 |
+| outBits | 32 bits | width of the result | binary32 | spec | rtl/nvfp4/SPEC.md |
 | rowBlocks | 288 blocks | blocks in a row of the first expert projection (4,608 inputs) |  | spec | rtl/nvfp4/SPEC.md |
 | hidden | 4,608 values | width of the hidden state |  | counted | results/phase0_workload.json config.hidden_size |
 | dBits | 13 bits | width of the exact block sum D |  | spec | rtl/nvfp4/SPEC.md |
@@ -79,6 +88,18 @@ One row per number on the page. A sentence on the page that needs a number that 
 | fixedPointBits | 57 bits | width of a fixed-point accumulator that holds every partial sum of a 288-block row exactly | terms are multiples of 2^-20 and below 2^27; 288 terms stay below 2^36; one sign bit. Not built | arithmetic | rtl/nvfp4/SPEC.md section 2 |
 | vectors | 1,589,011 rows | dot products compared with the NumPy reference, no mismatch | Verilator, RTL; a vector is one row streamed in and one binary32 compared | simulated | results/silicon.json verification.vectors.vectors_total |
 | vectorsRel | 1,165,348 rows | of which on the reloadable block |  | simulated | verification.vectors.vectors_reloadable |
+| vecReal0 | 655,360 rows | real weight rows of layer 0 expert 0 against its token rows | both projections | simulated | results/silicon.json verification.vectors.sections |
+| vecRealOther | 198,144 rows | real weight rows sampled from six other experts | layers 0, 13, 26 and 39; Gaussian, heavy-tailed, sparse and embedding-derived token rows | simulated | results/silicon.json verification.vectors.sections |
+| vecRandom | 228,000 rows | random codes and scale bytes, rows of 1 to 288 blocks | all 256 scale bytes including NaN in part of them | simulated | results/silicon.json verification.vectors.sections |
+| vecDirected | 1,076 rows | directed cases | NaN, zero, subnormal and maximum scales, cancellation, saturation, sign patterns, rounding orders | simulated | results/silicon.json verification.vectors.sections |
+| vecStress | 50,000 rows | rounding stress | terms built to give ties, long cancellations and sticky-only alignments | simulated | results/silicon.json verification.vectors.sections |
+| vecX8 | 32,768 rows | eight-row variant | eight weight streams sharing one activation stream | simulated | results/silicon.json verification.vectors.sections |
+| vecFixed | 423,663 rows | fixed-weight modules | 24 modules | simulated | results/silicon.json verification.vectors.sections |
+| covInexact | 4,436 additions | additions with an inexact result in a sample of the directed and stress rows | counted by an integer model of the adder | simulated | results/silicon.json verification.vectors.adder_case_coverage_* |
+| covTies | 720 additions | ties, rounded to even either way | same sample | simulated | results/silicon.json verification.vectors.adder_case_coverage_* |
+| covExpCarry | 304 additions | roundings that carried into the exponent | same sample | simulated | results/silicon.json verification.vectors.adder_case_coverage_* |
+| covCancel | 1,120 additions | cancellations with a left shift of 2 or more | same sample | simulated | results/silicon.json verification.vectors.adder_case_coverage_* |
+| covRealAdds | 12,006 additions | additions in a sample of the real rows, none of them inexact | counted by the same model | simulated | results/silicon.json verification.vectors.adder_case_coverage_* |
 | icarusVectors | 104 rows | rows repeated in a second simulator | Icarus Verilog, RTL | simulated | verification.icarus |
 | torchOutputs | 2,359,296 outputs | outputs of one real expert projection where the reference equals torch.nn.functional.linear bit for bit | 4,608 x 4,608 weights of layer 0 expert 0 against 512 token rows; CPU, float32 | simulated | verification.torch.sets[w13 x 512 tokens] |
 | torchTokens | 512 token rows | token rows in that comparison |  | simulated | verification.torch.sets (name of the set) |
@@ -96,19 +117,23 @@ One row per number on the page. A sentence on the page that needs a number that 
 | oneDesigns | 2 designs | repeated-block rows built |  | laid out | silicon.hardwired_row_length_sweep.blocks_per_row['1'] |
 | fixedCells | 8,234 cells | cells of the fixed-weight block, median | one hard-wired row of 288 blocks, same clock, tokens and throughput as the reloadable block; each of 5 real rows placed and routed | laid out | same .fixed_cells |
 | fixedFlops | 279 flip-flops | flip-flops of the fixed-weight block | one hard-wired row of 288 blocks, same clock, tokens and throughput as the reloadable block; each of 5 real rows placed and routed | laid out | same .fixed_flip_flops |
-| fixedEnergy | 3.28 pJ | energy per block of the fixed-weight block, median | one hard-wired row of 288 blocks, same clock, tokens and throughput as the reloadable block; each of 5 real rows placed and routed; power as for the reloadable block | simulated | same .fixed_energy_per_block_pj |
-| relEnergySame | 1.96 pJ | energy per block of the reloadable block on the same 5 rows, median | one hard-wired row of 288 blocks, same clock, tokens and throughput as the reloadable block; each of 5 real rows placed and routed | simulated | same .reloadable_energy_per_block_pj_same_workload |
+| fixedEnergy | 3.284 pJ | energy per block of the fixed-weight block, median | one hard-wired row of 288 blocks, same clock, tokens and throughput as the reloadable block; each of 5 real rows placed and routed; power as for the reloadable block | simulated | same .fixed_energy_per_block_pj |
+| relEnergySame | 1.958 pJ | energy per block of the reloadable block on the same 5 rows, median | one hard-wired row of 288 blocks, same clock, tokens and throughput as the reloadable block; each of 5 real rows placed and routed | simulated | same .reloadable_energy_per_block_pj_same_workload |
 | fixedAreaX | 1.72 x | fixed area over reloadable area | 1 / median of the 5 per-row ratios | arithmetic | same .area_ratio_reloadable_over_fixed |
 | fixedEnergyX | 1.68 x | fixed energy over reloadable energy | 1 / median of the 5 per-row ratios | arithmetic | same .energy_ratio_reloadable_over_fixed |
 | rowWeights | 4,608 weights | weights hard-wired in the fixed block | 288 blocks of 16 | spec | silicon.headline.fixed.weights_in_module |
 | tableBits | 72 bits | width of one entry of the weight table | 16 codes of 4 bits and one scale of 8 bits | arithmetic | rtl/nvfp4/SPEC.md section 1 |
 | oneArea | 453.7 µm² | cell area of the fixed block when a lane always sees the same weight | 288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held | laid out | silicon.hardwired_row_length_sweep.blocks_per_row['1'].fixed_cell_area_um2 |
 | oneFlops | 204 flip-flops | its flip-flops, median of 2 | 288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held | laid out | same .fixed_flip_flops |
-| oneEnergy | 1.64 pJ | its energy per block | 288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held | simulated | same .fixed_energy_per_block_pj |
-| oneRelEnergy | 1.83 pJ | energy per block of the reloadable block on that work | 288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held | simulated | same .reloadable_energy_per_block_pj_same_workload |
+| oneEnergy | 1.636 pJ | its energy per block | 288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held | simulated | same .fixed_energy_per_block_pj |
+| oneRelEnergy | 1.831 pJ | energy per block of the reloadable block on that work | 288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held | simulated | same .reloadable_energy_per_block_pj_same_workload |
 | oneAreaSavePct | 11 % | area saved by fixing the weights in that case | 1 - fixed / reloadable | arithmetic | same .area_ratio_reloadable_over_fixed |
 | oneEnergySavePct | 11 % | energy saved in that case | 1 - fixed / reloadable | arithmetic | same .energy_ratio_reloadable_over_fixed |
 | perWeight | 0.092 µm² | cell area added per hard-wired weight between 1 and 288 distinct blocks | (fixedArea - oneArea) / (4,608 - 16) | arithmetic | silicon.hardwired_row_length_sweep.marginal_area_per_hardwired_weight_um2_1_to_288_blocks |
+| bitsPerWeight | 4.5 bits | stored bits per NVFP4 weight, scale included |  | counted | results/phase0_workload.json bytes.bits_per_param.nvfp4 |
+| romBitUm2 | 0.021 µm² | cell area per stored bit of the weight table | perWeight / bitsPerWeight | arithmetic |  |
+| romBitCoreUm2 | 0.039 µm² | the same at the utilization of this block | romBitUm2 / utilization | arithmetic |  |
+| sramBitUm2 | 0.060 µm² | the SRAM allowance used further down, per bit | 0.5 mm² per MiB | arithmetic |  |
 | trapAreaX | 1.56 x | reloadable over fixed area for rows only one block long | 3 designs; synthesis removes the accumulator from the fixed block, so the ratio is not usable | laid out | silicon.hardwired_row_length_sweep.rows_of_one_block_accumulator_optimized_away |
 | trapDesigns | 3 designs | one-block rows built |  | laid out | same |
 | trapArea | 328 µm² | cell area of those fixed blocks, median of 3 |  | laid out | same |
@@ -134,9 +159,13 @@ One row per number on the page. A sentence on the page that needs a number that 
 | kAreaMm2 | 0.59 mm² | their cell area | kBlocks x cellArea | arithmetic |  |
 | kPowerW | 1.25 W | their power | kTok x energyToken | arithmetic |  |
 | kTraffic | 19.3 TB/s | weight bytes per second at that rate | kTok x bytesToken | arithmetic |  |
+| kNvTraffic | 5.73 TB/s | NVFP4 weight bytes per second at that rate | kTok x nvBytesToken | arithmetic |  |
+| kNvTrafficX | 1.2 x | that over the memory bandwidth of one H200 | kNvTraffic / h200Bw | arithmetic |  |
 | kTrafficX | 4.0 x | that traffic over the memory bandwidth of one H200 | kTraffic / h200Bw | arithmetic |  |
 | h200Bw | 4.8 TB/s | memory bandwidth of one H200 | vendor figure | cited | results/calibration_llama.json rows.h200.memory (docs/sources.md: nim-bench) |
 | sramDensity | 0.5 mm² per MiB | SRAM area the study assumed, with error correction, routing and power grid | a shipped 7 nm cache die holds 64 MB in 36 mm² | assumed | docs/03_architecture.md; docs/sources.md: vcache, sram-density |
+| sramBasis | 0.56 mm² per MiB | density of a shipped 7 nm cache die | 64 MB in 36 mm² | cited | docs/sources.md: vcache |
+| storageRound | 188,000 mm² | area of the weights alone in SRAM, rounded | fileGb at sramDensity | arithmetic | results/inkling.json designs.s.area.storage |
 | storageMm2 | 187,626 mm² | area of the weights alone in SRAM | fileGb at sramDensity | arithmetic | results/inkling.json designs.s.area.storage |
 | dieMm2 | 800 mm² | die size used for counting | near the reticle limit | assumed | results/inkling.json designs.s.area.die_mm2 |
 | storageDies | 235 dies | dies for the weights alone | storageMm2 / dieMm2, rounded up | arithmetic |  |
@@ -163,6 +192,7 @@ One row per number on the page. A sentence on the page that needs a number that 
 | pubHc1 | 16,960 tokens/s | published speed, Taalas HC1 (fixed weights, one die) | Llama 3.1 8B; vendor's labs, batch 1, 1k in / 1k out | cited | results/calibration_llama.json rows.hc1.published |
 | modHc1 | 9,960 tokens/s | the study's simulator on the same machine | weight-stationary engine with this study's own timing constants (bank depth, clock, hand-off), one die, KV on-die; HC1's internals are not published | modelled | results/calibration_llama.json rows.hc1.predicted |
 | errHc1 | −41 % | model over published, minus one |  | arithmetic | results/calibration_llama.json rows.hc1.error |
+| calBounds | 2 machines | machines for which the simulator's figure is an upper bound by construction | Cerebras and Groq: nothing but the pass over the weights is on the clock | modelled | results/calibration_llama.json rows.*.how |
 | calN | 4 machines | machines in that check |  | modelled | results/calibration_llama.json n |
 | calTol | 30 % | tolerance of that check |  | modelled | results/calibration_llama.json tolerance |
 | borrowedUs | 3.91 µs | time per weight operation the machine model took from a published wafer-scale machine | Llama 3.1 8B | modelled | results/calibration_llama.json op_total_s_us; docs/04_results.md |
@@ -171,3 +201,7 @@ One row per number on the page. A sentence on the page that needs a number that 
 | oldTpj | 4 x | tokens per joule against a GPU system, as the earlier post gave it | simulator output | modelled | src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts (the earlier post) |
 | picUmPerPx | 0.02 µm per pixel | resolution the layout picture was saved at | OpenROAD save_image | laid out | rerun of rel:1800 on 2026-11-25 |
 | picSlack | 23.3 ps | setup slack of the rerun | equals the committed run | laid out | rerun: finish__timing__setup__ws 23.3443 |
+| picCells | 4,548 cells | cells of the rerun without tap cells | the flow reports 4,839 with the 291 tap cells; equals the committed run | laid out | rerun: finish__design__instance__count__stdcell |
+| picFrameUm | 36.76 µm | side of the layout picture | 1,838 pixels at 0.02 µm | laid out | rerun: save_image |
+| strapM6 | 0.288 µm | width of the horizontal power straps, on M6 | pitch 5.4 µm | laid out | rerun: 6_final.def SPECIALNETS |
+| strapM5 | 0.12 µm | width of the vertical power straps, on M5 |  | laid out | rerun: 6_final.def SPECIALNETS |

@@ -33,11 +33,6 @@ LITERALS = {
     "Figure 1": "label", "Figure 2": "label",
     "layer 0": "name of the layer the fixture comes from",
     "expert 0": "name of the expert the fixture comes from",
-    "M 8 b": "width of the mantissa product, 4 + 4 bits (figure label)",
-    "E 5 b": "width of the exponent sum, two 4-bit exponents (figure label)",
-    "144 b": "input width, 64 + 64 + 8 + 8 (figure label)",
-    "24 b + exponent": "the normalised term (figure label)",
-    "out, 32 b": "width of a binary32 result (figure label)",
     "5 µm": "scale bar of Figure 1",
 }
 

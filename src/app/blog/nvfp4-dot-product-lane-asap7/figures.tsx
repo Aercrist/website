@@ -23,7 +23,12 @@ const BOX = [
   { x: 656, lines: ["leading-zero count", "left shift"] },
   { x: 858, lines: ["swap, align, add", "normalise, round", "to nearest even"] },
 ];
-const WIRE = ["144 b", `D ${D.dBits} b, M 8 b, E 5 b`, `P ${D.pBits} b, E 5 b`, "24 b + exponent"];
+const WIRE = [
+  `${D.inBits} b`,
+  `D ${D.dBits} b, M ${D.mmBits} b, E ${D.expSumBits} b`,
+  `P ${D.pBits} b, E ${D.expSumBits} b`,
+  `T ${D.pBits} b, exp ${D.termExpBits} b`,
+];
 const BOX_W = 172;
 const BOX_Y = 96;
 const BOX_H = 136;
@@ -102,7 +107,7 @@ export function LaneDiagram() {
       {/* output */}
       <line x1={BOX[4].x + BOX_W} y1={MID + 30} x2="1094" y2={MID + 30} className="note-svg__wire" markerEnd="url(#lane-arrow)" />
       <text x="1096" y={MID + 52} textAnchor="end" className="note-svg__small">
-        out, 32 b
+        out, {D.outBits} b
       </text>
     </svg>
   );

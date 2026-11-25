@@ -87,6 +87,8 @@ def main() -> int:
     con = S["constraints"]
     assert "0.2 * $clk_period" in con["sdc"]
     fact("ioPct", "20", "%", "input and output delay as a share of the clock period", "SDC of every design", "laid out", "results/silicon.json silicon.constraints.sdc")
+    assert "uncertainty" not in con["sdc"] and "derate" not in con["sdc"]
+    fact("clockMargin", "none", "", "clock uncertainty or derating in the constraint", "the SDC sets the clock and the port delays only", "laid out", "results/silicon.json silicon.constraints.sdc")
     fact("utilTarget", n0(con["core_utilization_percent"]), "%", "target core utilization", "floorplan", "laid out", "results/silicon.json silicon.constraints.core_utilization_percent")
     fact("clockPs", n0(period), "ps", "clock period the block closes timing at", COND, "laid out", LAID + ".clock_period_constraint_ps")
     fact("clockMhz", nf(H["clock_mhz"], 0), "MHz", "the same as a frequency", "1e6 / period in ps", "arithmetic", "silicon.headline.reloadable.clock_mhz")
@@ -104,7 +106,7 @@ def main() -> int:
     fact("synthArea", nf(run["synth_cell_area_um2"], 1), "µm²", "cell area after synthesis, before placement", "Yosys and ABC, flattened", "laid out", LAID + ".synth_cell_area_um2")
     fact("coreArea", nf(run["core_area_um2"], 1), "µm²", "core area of the floorplan", "50% target utilization, square core", "laid out", LAID + ".core_area_um2")
     fact("dieSide", nf(math.sqrt(run["die_area_um2"]), 1), "µm", "side of the square die outline", "sqrt(die_area_um2)", "arithmetic", LAID + ".die_area_um2")
-    fact("utilPct", pct(run["utilization"]), "%", "cell area over core area", "after routing", "laid out", LAID + ".utilization")
+    fact("utilPct", pct(run["cell_area_um2"] / run["core_area_um2"]), "%", "cell area over core area", "cellArea / coreArea; the flow's own figure also counts the tap cells", "arithmetic", LAID)
     a = run["area_by_class_um2"]
     clock_tree = a["clock_buffer"] + a["clock_inverter"]
     classes = {"areaComb": ("multi_input_combinational_cell", "combinational cells"),
@@ -141,6 +143,10 @@ def main() -> int:
     ig = run["workloads"]["idle"]["power_by_group_w"]
     fact("idleSeq", nf(1e3 * ig["sequential"], 3), "mW", "idle power in flip-flops", "in_valid low", "simulated", LAID + ".workloads.idle.power_by_group_w.sequential")
     fact("idleClock", nf(1e3 * ig["clock"], 3), "mW", "idle power in the clock tree", "in_valid low", "simulated", LAID + ".workloads.idle.power_by_group_w.clock")
+    rows5 = [run["workloads"][k]["energy_per_block_pj"] for k in ("w13_row0", "w13_row1", "w13_row577", "w13_row1154", "w13_row2305")]
+    fact("energyRowsLow", nf(min(rows5), 2), "pJ", "lowest energy per block over five weight rows of the first projection", PW, "simulated", LAID + ".workloads.w13_row*")
+    fact("energyRowsHigh", nf(max(rows5), 2), "pJ", "highest of the five", PW, "simulated", "same")
+    fact("energyW2", nf(run["workloads"]["w2_row0"]["energy_per_block_pj"], 2), "pJ", "energy per block on a row of the second projection", "w2 row 0, 144 blocks", "simulated", LAID + ".workloads.w2_row0")
     idle = run["workloads"]["idle"]["power_w"]
     fact("idlePower", nf(1e3 * idle["total"], 3), "mW", "power with in_valid low and the data pins at zero", "same flow; there is no clock gating in the block", "simulated", LAID + ".workloads.idle.power_w.total")
     fact("idlePct", pct(idle["total"] / pw["total"]), "%", "idle power over active power", "idlePower / total active power", "arithmetic", "same")
@@ -157,7 +163,7 @@ def main() -> int:
     in_spec(r"\| S0 .*\| 146 / 92 \|")
     for k, v in stage.items():
         in_spec(rf"\| {k.upper()} \|.*\| {v}( / 92)? \|")
-        fact(k + "Flops", str(v), "flip-flops", f"registers of stage {k.upper()}", "reloadable variant, one row", "spec", "rtl/nvfp4/SPEC.md section 4; the five sum to the routed flip-flop count")
+        fact(k + "Flops", str(v), "flip-flops", f"registers of stage {k.upper()}", "reloadable variant, one row", "laid out", "routed DEF of the rerun, by register name (scripts/layout_figure.py); equal to rtl/nvfp4/SPEC.md section 4")
     fact("blockValues", "16", "values", "values in one block", "", "spec", in_spec(r"`B = 16`"))
     fact("codeBits", "4", "bits", "width of a value code (E2M1)", "", "spec", in_spec(r"\| value code \(E2M1\) \| 4 \|"))
     fact("scaleBits", "8", "bits", "width of a block scale (E4M3)", "", "spec", in_spec(r"\| block scale \(E4M3, `float8_e4m3fn`\) \| 8 \|"))
@@ -166,6 +172,11 @@ def main() -> int:
     fact("qMax", "12", "", "largest magnitude of a doubled value", "2 x 6", "spec", in_spec(r"\+-8, \+-12\}"))
     fact("sigBits", "24", "bits", "significand of binary32", "", "spec", in_spec(r"24-bit significand"))
     fact("mantBits", "4", "bits", "width of a scale mantissa with its leading one", "M in 0..15", "spec", in_spec(r"`M` in 0\.\.15"))
+    fact("mmBits", "8", "bits", "width of the product of the two scale significands", "4 + 4", "spec", in_spec(r"`Mw \* Mx` \(8 bits\)"))
+    fact("expSumBits", "5", "bits", "width of the sum of the two scale exponents", "two values of 1 to 15", "arithmetic", "rtl/nvfp4/SPEC.md section 2; register es_q in the routed netlist")
+    fact("termExpBits", "8", "bits", "width of the exponent of the normalised block term", "the binary32 exponent field", "laid out", "register t_e in the routed netlist (scripts/layout_figure.py)")
+    fact("inBits", "144", "bits", "data bits entering the block per clock", "64 + 64 + 8 + 8", "arithmetic", "rtl/nvfp4/SPEC.md section 3")
+    fact("outBits", "32", "bits", "width of the result", "binary32", "spec", in_spec(r"out_data\[32R\]"))
     fact("rowBlocks", "288", "blocks", "blocks in a row of the first expert projection (4,608 inputs)", "", "spec", in_spec(r"288 for `w13`"))
     fact("hidden", n0(W["config"]["hidden_size"]), "values", "width of the hidden state", "", "counted", "results/phase0_workload.json config.hidden_size")
     fact("dBits", "13", "bits", "width of the exact block sum D", "", "spec", in_spec(r"signed adder tree to `D` \(13 bits\)"))
@@ -186,6 +197,34 @@ def main() -> int:
     assert vec["pass"] and vec["mismatches_total"] == 0
     fact("vectors", n0(vec["vectors_total"]), "rows", "dot products compared with the NumPy reference, no mismatch", "Verilator, RTL; a vector is one row streamed in and one binary32 compared", "simulated", "results/silicon.json verification.vectors.vectors_total")
     fact("vectorsRel", n0(vec["vectors_reloadable"]), "rows", "of which on the reloadable block", "", "simulated", "verification.vectors.vectors_reloadable")
+    sec = vec["sections"]
+    grp = lambda test: sum(x["vectors"] for x in sec if test(x))  # noqa: E731
+    g_real0 = grp(lambda x: x["dut"] == "nvfp4_dot" and "(L0 E0)" in x["name"])
+    g_real = grp(lambda x: x["dut"] == "nvfp4_dot" and x["name"].startswith("real "))
+    g_rand = grp(lambda x: x["dut"] == "nvfp4_dot" and x["name"].startswith("random codes"))
+    g_dir = grp(lambda x: x["dut"] == "nvfp4_dot" and x["name"].startswith("directed"))
+    g_stress = grp(lambda x: x["dut"] == "nvfp4_dot" and x["name"].startswith("binary32 rounding stress"))
+    g_x8 = grp(lambda x: x["dut"] == "nvfp4_dot_x8")
+    g_fixed = grp(lambda x: "const" in x["dut"])
+    assert g_real + g_rand + g_dir + g_stress == vec["vectors_reloadable"] - g_x8 and g_fixed == vec["vectors_fixed"]
+    assert g_real + g_rand + g_dir + g_stress + g_x8 + g_fixed == vec["vectors_total"]
+    VS = "results/silicon.json verification.vectors.sections"
+    fact("vecReal0", n0(g_real0), "rows", "real weight rows of layer 0 expert 0 against its token rows", "both projections", "simulated", VS)
+    fact("vecRealOther", n0(g_real - g_real0), "rows", "real weight rows sampled from six other experts", "layers 0, 13, 26 and 39; Gaussian, heavy-tailed, sparse and embedding-derived token rows", "simulated", VS)
+    fact("vecRandom", n0(g_rand), "rows", "random codes and scale bytes, rows of 1 to 288 blocks", "all 256 scale bytes including NaN in part of them", "simulated", VS)
+    fact("vecDirected", n0(g_dir), "rows", "directed cases", "NaN, zero, subnormal and maximum scales, cancellation, saturation, sign patterns, rounding orders", "simulated", VS)
+    fact("vecStress", n0(g_stress), "rows", "rounding stress", "terms built to give ties, long cancellations and sticky-only alignments", "simulated", VS)
+    fact("vecX8", n0(g_x8), "rows", "eight-row variant", "eight weight streams sharing one activation stream", "simulated", VS)
+    fact("vecFixed", n0(g_fixed), "rows", "fixed-weight modules", "24 modules", "simulated", VS)
+    cov = vec["adder_case_coverage_directed_and_stress"]
+    covr = vec["adder_case_coverage_real_tensor_sample"]
+    CS = "results/silicon.json verification.vectors.adder_case_coverage_*"
+    fact("covInexact", n0(cov["inexact result"]), "additions", "additions with an inexact result in a sample of the directed and stress rows", "counted by an integer model of the adder", "simulated", CS)
+    fact("covTies", n0(cov["tie, rounded down to even"] + cov["tie, rounded up to even"]), "additions", "ties, rounded to even either way", "same sample", "simulated", CS)
+    fact("covExpCarry", n0(cov["rounding carried into the exponent"]), "additions", "roundings that carried into the exponent", "same sample", "simulated", CS)
+    fact("covCancel", n0(cov["cancellation, left shift by 2 or more"]), "additions", "cancellations with a left shift of 2 or more", "same sample", "simulated", CS)
+    assert not any(k.startswith(("inexact", "tie", "rounded")) for k in covr)
+    fact("covRealAdds", n0(covr["effective addition"] + covr["effective subtraction"]), "additions", "additions in a sample of the real rows, none of them inexact", "counted by the same model", "simulated", CS)
     ic = V["icarus"]
     assert ic["reloadable_mismatches"] == 0 and ic["fixed_mismatches"] == 0
     fact("icarusVectors", n0(ic["reloadable_real_vectors"] + ic["fixed_real_vectors"]), "rows", "rows repeated in a second simulator", "Icarus Verilog, RTL", "simulated", "verification.icarus")
@@ -218,8 +257,8 @@ def main() -> int:
     fact("oneDesigns", str(b1["fixed_cell_area_um2"]["n"]), "designs", "repeated-block rows built", "", "laid out", "silicon.hardwired_row_length_sweep.blocks_per_row['1']")
     fact("fixedCells", n0(b288["fixed_cells"]["median"]), "cells", "cells of the fixed-weight block, median", FX, "laid out", "same .fixed_cells")
     fact("fixedFlops", n0(b288["fixed_flip_flops"]["median"]), "flip-flops", "flip-flops of the fixed-weight block", FX, "laid out", "same .fixed_flip_flops")
-    fact("fixedEnergy", nf(b288["fixed_energy_per_block_pj"]["median"], 2), "pJ", "energy per block of the fixed-weight block, median", FX + "; power as for the reloadable block", "simulated", "same .fixed_energy_per_block_pj")
-    fact("relEnergySame", nf(b288["reloadable_energy_per_block_pj_same_workload"]["median"], 2), "pJ", "energy per block of the reloadable block on the same 5 rows, median", FX, "simulated", "same .reloadable_energy_per_block_pj_same_workload")
+    fact("fixedEnergy", nf(b288["fixed_energy_per_block_pj"]["median"], 3), "pJ", "energy per block of the fixed-weight block, median", FX + "; power as for the reloadable block", "simulated", "same .fixed_energy_per_block_pj")
+    fact("relEnergySame", nf(b288["reloadable_energy_per_block_pj_same_workload"]["median"], 3), "pJ", "energy per block of the reloadable block on the same 5 rows, median", FX, "simulated", "same .reloadable_energy_per_block_pj_same_workload")
     ar, er = b288["area_ratio_reloadable_over_fixed"], b288["energy_ratio_reloadable_over_fixed"]
     fact("fixedAreaX", nf(1 / ar["median"], 2), "x", "fixed area over reloadable area", "1 / median of the 5 per-row ratios", "arithmetic", "same .area_ratio_reloadable_over_fixed")
     fact("fixedEnergyX", nf(1 / er["median"], 2), "x", "fixed energy over reloadable energy", "1 / median of the 5 per-row ratios", "arithmetic", "same .energy_ratio_reloadable_over_fixed")
@@ -229,12 +268,17 @@ def main() -> int:
     F1 = "288-block row whose 16 weights are the same in every block; 2 designs placed and routed; the reloadable block does the same work with its weight pins held"
     fact("oneArea", nf(b1["fixed_cell_area_um2"]["median"], 1), "µm²", "cell area of the fixed block when a lane always sees the same weight", F1, "laid out", "silicon.hardwired_row_length_sweep.blocks_per_row['1'].fixed_cell_area_um2")
     fact("oneFlops", n0(b1["fixed_flip_flops"]["median"]), "flip-flops", "its flip-flops, median of 2", F1, "laid out", "same .fixed_flip_flops")
-    fact("oneEnergy", nf(b1["fixed_energy_per_block_pj"]["median"], 2), "pJ", "its energy per block", F1, "simulated", "same .fixed_energy_per_block_pj")
-    fact("oneRelEnergy", nf(b1["reloadable_energy_per_block_pj_same_workload"]["median"], 2), "pJ", "energy per block of the reloadable block on that work", F1, "simulated", "same .reloadable_energy_per_block_pj_same_workload")
+    fact("oneEnergy", nf(b1["fixed_energy_per_block_pj"]["median"], 3), "pJ", "its energy per block", F1, "simulated", "same .fixed_energy_per_block_pj")
+    fact("oneRelEnergy", nf(b1["reloadable_energy_per_block_pj_same_workload"]["median"], 3), "pJ", "energy per block of the reloadable block on that work", F1, "simulated", "same .reloadable_energy_per_block_pj_same_workload")
     fact("oneAreaSavePct", pct(1 - 1 / b1["area_ratio_reloadable_over_fixed"]["median"]), "%", "area saved by fixing the weights in that case", "1 - fixed / reloadable", "arithmetic", "same .area_ratio_reloadable_over_fixed")
     fact("oneEnergySavePct", pct(1 - 1 / b1["energy_ratio_reloadable_over_fixed"]["median"]), "%", "energy saved in that case", "1 - fixed / reloadable", "arithmetic", "same .energy_ratio_reloadable_over_fixed")
     marg = S["hardwired_row_length_sweep"]["marginal_area_per_hardwired_weight_um2_1_to_288_blocks"]
     fact("perWeight", nf(marg, 3), "µm²", "cell area added per hard-wired weight between 1 and 288 distinct blocks", "(fixedArea - oneArea) / (4,608 - 16)", "arithmetic", "silicon.hardwired_row_length_sweep.marginal_area_per_hardwired_weight_um2_1_to_288_blocks")
+    bits = W["bytes"]["bits_per_param"]["nvfp4"]
+    fact("bitsPerWeight", nf(bits, 1), "bits", "stored bits per NVFP4 weight, scale included", "", "counted", "results/phase0_workload.json bytes.bits_per_param.nvfp4")
+    fact("romBitUm2", nf(marg / bits, 3), "µm²", "cell area per stored bit of the weight table", "perWeight / bitsPerWeight", "arithmetic", "")
+    fact("romBitCoreUm2", nf(marg / bits / (run["cell_area_um2"] / run["core_area_um2"]), 3), "µm²", "the same at the utilization of this block", "romBitUm2 / utilization", "arithmetic", "")
+    fact("sramBitUm2", nf(0.5e6 / 2 ** 23, 3), "µm²", "the SRAM allowance used further down, per bit", "0.5 mm² per MiB", "arithmetic", "")
     trap = S["hardwired_row_length_sweep"]["rows_of_one_block_accumulator_optimized_away"]
     fact("trapAreaX", nf(trap["area_ratio_reloadable_over_fixed"]["median"], 2), "x", "reloadable over fixed area for rows only one block long", "3 designs; synthesis removes the accumulator from the fixed block, so the ratio is not usable", "laid out", "silicon.hardwired_row_length_sweep.rows_of_one_block_accumulator_optimized_away")
     fact("trapDesigns", str(trap["fixed_cell_area_um2"]["n"]), "designs", "one-block rows built", "", "laid out", "same")
@@ -282,6 +326,9 @@ def main() -> int:
     fact("kTraffic", nf(k * tp["total"] / 1e12, 1), "TB/s", "weight bytes per second at that rate", "kTok x bytesToken", "arithmetic", "")
     h200 = cal["rows"]["h200"]
     assert "4.8 TB/s" in h200["memory"]
+    nvb = tp["bytes"]["routed_experts_nvfp4"]
+    fact("kNvTraffic", nf(k * nvb / 1e12, 2), "TB/s", "NVFP4 weight bytes per second at that rate", "kTok x nvBytesToken", "arithmetic", "")
+    fact("kNvTrafficX", nf(k * nvb / 1e12 / 4.8, 1), "x", "that over the memory bandwidth of one H200", "kNvTraffic / h200Bw", "arithmetic", "")
     fact("kTrafficX", nf(k * tp["total"] / 1e12 / 4.8, 1), "x", "that traffic over the memory bandwidth of one H200", "kTraffic / h200Bw", "arithmetic", "")
     fact("h200Bw", "4.8", "TB/s", "memory bandwidth of one H200", "vendor figure", "cited", "results/calibration_llama.json rows.h200.memory (docs/sources.md: nim-bench)")
 
@@ -291,6 +338,8 @@ def main() -> int:
     assert abs(mib * 0.5 - A["storage"]) < 1
     die = A["die_mm2"]
     fact("sramDensity", "0.5", "mm² per MiB", "SRAM area the study assumed, with error correction, routing and power grid", "a shipped 7 nm cache die holds 64 MB in 36 mm²", "assumed", "docs/03_architecture.md; docs/sources.md: vcache, sram-density")
+    fact("sramBasis", nf(36 / 64, 2), "mm² per MiB", "density of a shipped 7 nm cache die", "64 MB in 36 mm²", "cited", "docs/sources.md: vcache")
+    fact("storageRound", n0(round(A["storage"], -3)), "mm²", "area of the weights alone in SRAM, rounded", "fileGb at sramDensity", "arithmetic", "results/inkling.json designs.s.area.storage")
     fact("storageMm2", n0(A["storage"]), "mm²", "area of the weights alone in SRAM", "fileGb at sramDensity", "arithmetic", "results/inkling.json designs.s.area.storage")
     fact("dieMm2", n0(die), "mm²", "die size used for counting", "near the reticle limit", "assumed", "results/inkling.json designs.s.area.die_mm2")
     fact("storageDies", n0(math.ceil(A["storage"] / die)), "dies", "dies for the weights alone", "storageMm2 / dieMm2, rounded up", "arithmetic", "")
@@ -320,6 +369,9 @@ def main() -> int:
         fact("pub" + label, n0(r["published"]), "tokens/s", f"published speed, {r['label']}", "Llama 3.1 8B; " + r["conditions"], "cited", f"results/calibration_llama.json rows.{k2}.published")
         fact("mod" + label, n0(r["predicted"]), "tokens/s", "the study's simulator on the same machine", r["how"], "modelled", f"results/calibration_llama.json rows.{k2}.predicted")
         fact("err" + label, f"{100 * r['error']:+.0f}".replace("-", "−"), "%", "model over published, minus one", "", "arithmetic", f"results/calibration_llama.json rows.{k2}.error")
+    bounds = [k2 for k2 in names if "upper bound" in cal["rows"][k2]["how"]]
+    assert bounds == ["cerebras", "groq"]
+    fact("calBounds", str(len(bounds)), "machines", "machines for which the simulator's figure is an upper bound by construction", "Cerebras and Groq: nothing but the pass over the weights is on the clock", "modelled", "results/calibration_llama.json rows.*.how")
     fact("calN", str(cal["n"]), "machines", "machines in that check", "", "modelled", "results/calibration_llama.json n")
     fact("calTol", pct(cal["tolerance"]), "%", "tolerance of that check", "", "modelled", "results/calibration_llama.json tolerance")
     fact("borrowedUs", nf(cal["op_total_s_us"], 2), "µs", "time per weight operation the machine model took from a published wafer-scale machine", "Llama 3.1 8B", "modelled", "results/calibration_llama.json op_total_s_us; docs/04_results.md")
@@ -336,6 +388,11 @@ def main() -> int:
     fact("picUmPerPx", "0.02", "µm per pixel", "resolution the layout picture was saved at", "OpenROAD save_image", "laid out", "rerun of rel:1800 on 2026-11-25")
     fact("picSlack", "23.3", "ps", "setup slack of the rerun", "equals the committed run", "laid out", "rerun: finish__timing__setup__ws 23.3443")
     assert abs(519.558 - (run["cell_area_um2"] + a["tap_cell"])) < 0.01, "the rerun's stdcell area is the committed cell area plus tap cells"
+    assert 4839 - run["count_by_class"]["tap_cell"] == run["cells"]
+    fact("picCells", n0(4839 - run["count_by_class"]["tap_cell"]), "cells", "cells of the rerun without tap cells", "the flow reports 4,839 with the 291 tap cells; equals the committed run", "laid out", "rerun: finish__design__instance__count__stdcell")
+    fact("picFrameUm", "36.76", "µm", "side of the layout picture", "1,838 pixels at 0.02 µm", "laid out", "rerun: save_image")
+    fact("strapM6", "0.288", "µm", "width of the horizontal power straps, on M6", "pitch 5.4 µm", "laid out", "rerun: 6_final.def SPECIALNETS")
+    fact("strapM5", "0.12", "µm", "width of the vertical power straps, on M5", "", "laid out", "rerun: 6_final.def SPECIALNETS")
 
     D = {f["key"]: f["value"] for f in FACTS}
     D["commit"] = commit
