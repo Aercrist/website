@@ -102,6 +102,7 @@ export const D = {
   "torchOutputs": "2,359,296",
   "torchTokens": "512",
   "exactBound": "24",
+  "sampleLayers": "0, 13, 26 and 39",
   "sampleRows": "64",
   "sampleExperts": "6",
   "torchRandomPct": "9",

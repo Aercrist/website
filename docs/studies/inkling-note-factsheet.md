@@ -104,6 +104,7 @@ One row per number on the page. A sentence on the page that needs a number that 
 | torchOutputs | 2,359,296 outputs | outputs of one real expert projection where the reference equals torch.nn.functional.linear bit for bit | 4,608 x 4,608 weights of layer 0 expert 0 against 512 token rows; CPU, float32 | simulated | verification.torch.sets[w13 x 512 tokens] |
 | torchTokens | 512 token rows | token rows in that comparison |  | simulated | verification.torch.sets (name of the set) |
 | exactBound | 24 | exponent of the bound under which no addition rounds: partial sums stayed below 2^24 units | the real expert and its token rows | simulated | rtl/nvfp4/REPORT.md section 6 |
+| sampleLayers | 0, 13, 26 and 39 | layers the other experts were sampled from |  | counted | rtl/nvfp4/REPORT.md section 5 |
 | sampleRows | 64 rows | rows sampled from each of the other experts |  | counted | rtl/nvfp4/REPORT.md section 9 |
 | sampleExperts | 6 experts | other experts sampled |  | counted | rtl/nvfp4/REPORT.md section 9 |
 | torchRandomPct | 9 % | share of outputs bit-identical to torch when codes and scales are random | 512 rows x 64 tokens; additions round | simulated | verification.torch.sets[random codes] |

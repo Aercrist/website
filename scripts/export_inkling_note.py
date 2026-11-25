@@ -235,6 +235,8 @@ def main() -> int:
     assert re.search(r"partial sum\s+stayed below 2\^24 of that unit", report)
     fact("exactBound", "24", "", "exponent of the bound under which no addition rounds: partial sums stayed below 2^24 units", "the real expert and its token rows", "simulated", "rtl/nvfp4/REPORT.md section 6")
     assert re.search(r"plus 64-row samples of six others", report)
+    assert re.search(r"64-row samples of layers 0, 13, 26\s+and 39", report)
+    fact("sampleLayers", "0, 13, 26 and 39", "", "layers the other experts were sampled from", "", "counted", "rtl/nvfp4/REPORT.md section 5")
     fact("sampleRows", "64", "rows", "rows sampled from each of the other experts", "", "counted", "rtl/nvfp4/REPORT.md section 9")
     fact("sampleExperts", "6", "experts", "other experts sampled", "", "counted", "rtl/nvfp4/REPORT.md section 9")
     rnd = next(v for k, v in V["torch"]["sets"].items() if k.startswith("random codes"))

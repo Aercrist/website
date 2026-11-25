@@ -31,7 +31,7 @@ const CHECK = [
 
 const VECTORS = [
   { group: "Real weight rows, layer 0 expert 0", rows: D.vecReal0, what: "both projections, against embedding-derived token rows" },
-  { group: "Real weight rows, six other experts", rows: D.vecRealOther, what: "layers 0, 13, 26 and 39; Gaussian, heavy-tailed, sparse and embedding-derived token rows" },
+  { group: "Real weight rows, six other experts", rows: D.vecRealOther, what: `layers ${D.sampleLayers}; Gaussian, heavy-tailed, sparse and embedding-derived token rows` },
   { group: "Random codes and scale bytes", rows: D.vecRandom, what: "rows of 1 to 288 blocks; NaN scales in some" },
   { group: "Directed cases", rows: D.vecDirected, what: "NaN, zero, subnormal and maximum scales; cancellation; saturation; rounding orders" },
   { group: "Rounding stress", rows: D.vecStress, what: "terms built to give ties, long cancellations and sticky-only alignments" },
