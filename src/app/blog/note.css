@@ -38,8 +38,17 @@
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
 }
+/* One line under the title that says how the note was made. */
+.note .note__made {
+  margin: 0 0 var(--space-xl);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
 .note h1 {
-  margin: var(--space-sm) 0 var(--space-lg);
+  margin: var(--space-sm) 0 var(--space-md);
   font-family: var(--font-display);
   font-size: clamp(1.875rem, 2vw + 1.25rem, 2.75rem);
   font-weight: var(--display-weight);
