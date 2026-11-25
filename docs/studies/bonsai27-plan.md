@@ -365,3 +365,147 @@ Research (from `data/reviews.yaml` of that study):
 - Predictions stay frozen. Those about platforms or cost that the smaller scope does not test are reported as not tested.
 
 Started: builder agent on the ternary lane (reloadable with 2-bit codes, reloadable with packed bytes, fixed for 8 real groups), checked against a NumPy reference on real weights, placed and routed on ASAP7.
+
+
+## 15. Plan revision 2 (approved 2026-11-25)
+
+Section 14 said that Ben writes the prose and that an engineer reads the figures first. Four
+decisions on 2026-11-25 changed that: an agent writes and Ben approves; the first release is the
+measured core and one budget table; the Inkling post is rewritten first as a test of the format; no
+engineer is available for a structured read. Where this section and section 14 differ, this section
+holds.
+
+### Context
+
+- An engineer was asked to read the Inkling 2 Small post. Reply: "too AI and couldn't make it through."
+- The first plan told agents to copy the shape and voice of the two old posts. Those are the posts that failed. This revision replaces that.
+- Your four calls (2026-11-25):
+  1. Agent writes the prose, you approve.
+  2. First release = measured core + one budget table. No simulator output, no uncertainty ranges, no cost model.
+  3. Rewrite the Inkling post first, as a test of the new format.
+  4. No engineer available for a structured read.
+- Read together, 3 and 4 mean: no formal reviewer, but you send the rewritten Inkling note to the same chat. That reaction is the only human signal in this plan. Say so if I read that wrong.
+
+### Where things stand
+
+Done and pushed (`Aercrist/bonsai27-core-study`, `main`, 10 commits):
+- Tools installed, 7 nm flow smoke-tested.
+- Workload from file headers: 26 of 27 PrismML figures reproduced.
+- All 26.87B weights counted: 97.2% of 128-weight groups hold exactly 42 zeros, none more.
+- 43 predictions frozen before measurement. 3 scored: 2 inside, 1 miss.
+
+On disk, not reviewed, not committed (builder agent, stopped by a container restart):
+- `rtl/lane/` (ternary lane in 3 variants, NumPy reference, checker), `flow/` (place-and-route scripts), `tests/test_rtl_lane.py`, `results/lane_verify.json`.
+- Checker file reports 0 mismatches for all 10 designs, and the NumPy reference matched against PrismML's compiled C kernel. I have not rerun it.
+- 3 of 10 designs closed timing after a clock search (both reloadable lanes, one fixed lane). 7 fixed lanes and all activity-based power still to run. `results/lane.json` not written.
+
+Survived both restarts: weights (6.2 GB + 0.4 GB), reference runtime build, flow image data, all clones. Docker daemon is down and needs a start.
+
+### Why the old post failed (evidence, kept short)
+
+| Layer | What is there | 
+|---|---|
+| Page | Hero, four stat tiles, numbered kickers, a slogan after each section, call-to-action buttons. No block diagram, no layout picture. |
+| Prose | Every sentence the same short shape. Process reported as content ("36 predictions", "23 problems found", "1,589,011 vectors"). |
+| Claims | "We designed a core", "We built" for a model plus one synthesized block. A 521-die machine. Ratios with ranges like 1.3x-8.2x. |
+| Research | Chip speed taken from another vendor's published number. Model missed 4 of 4 real machines. Cost headline moved 9.5x to 1.0x as inputs were fixed. "Reviewers" were agents with a persona. |
+
+Worth knowing: that study's own `rtl/nvfp4/REPORT.md` holds real engineering (a lane measured at 31.9 um2 and 1.97 pJ per 16-value block at 556 MHz on the 7 nm kit; the guess before layout was 12 um2 against 33.9 after scaling; a fixed-weight version came out larger at equal throughput, with the reason). The post flattened it into slogans.
+
+### Rules from here
+
+1. Claim only what was built or measured. Verbs: counted, measured, laid out, simulated, estimated, cited.
+2. Lead with what a reader can check in a minute: a picture of the layout, a table with units and conditions, the arithmetic.
+3. One budget table carries the system story. Each line is measured by us, cited, or plain arithmetic on those.
+4. Absolute units beside published figures. No "Nx a GPU" headline.
+5. No design cost, break-even or dollars per token.
+6. A machine nobody would build is reported as a negative result, not as the design.
+7. Agent checks are called automated checks. No "reviewers".
+8. Format: technical note. Plain label headings. No stat tiles, slogans, kickers, call to action.
+
+### How the prose gets written (agent writes, you approve)
+
+Honest position: this is the highest-risk choice of the four. The steps below lower the risk. They do not remove it. Gate T1 is the real test.
+
+1. **Exemplars first.** Read 4-5 public write-ups by working chip engineers. Record concrete features: length, heading style, where figures sit, how numbers and limits are stated. That record becomes the writing brief.
+2. **Fact sheet before prose.** One row per claim: number with unit, condition, evidence class (counted / laid out / simulated / cited / arithmetic), source key. A sentence with no row gets cut.
+3. **Particulars from a real log.** `docs/log.md`: what was run, what failed, what surprised, with numbers. Real events only. Expectations quoted only from the frozen predictions file.
+4. **Draft rules.** Every result is followed by its mechanism in the same paragraph. Units and conditions inline. Normal connectives (because, so, which, although). Paragraph length follows the explanation. No rhetorical questions, no slogan sentences, no paired one-liners. Do not explain what a chip engineer knows.
+5. **Cold reads by fresh agents with no context**, three passes: where would a chip engineer stop reading and why; which paragraph claims something it does not support; which sentences read as machine-written. Revise, at most three rounds.
+6. **Mechanical checks.** Every number on the page traces to generated data. A prose lint flags the known tells (uniform sentence length, short punchline ending a paragraph, banned phrases).
+7. **You approve.** At that point you also choose byline and whether one line says how the work was made.
+
+### Steps
+
+**Step 0. Secure what exists** (first)
+- Start Docker. Read the lane RTL and reference. Rerun the full checker and `make test`.
+- If green: commit in small commits (author Aercrist, no trailers), push.
+- Finish the remaining layout and power runs (resume the builder or run `rtl/lane/layout.py`). Write `results/lane.json`. Commit, push.
+- Standing rule: container has restarted twice. Commit after each finished unit.
+
+**Step 1. Inkling post rewritten as the format test**
+- Source: `Aercrist/inkling2-core-study` at its published commit. Nothing new is modelled.
+- Fact sheet splits that study three ways:
+  - measured: the NVFP4 lane after place and route (area, energy, clock, critical path), and the fixed-against-reloadable result with its reason
+  - derived: parameter count reproduced, bytes read per token, die-count arithmetic (393 GB -> 521 dies), stated as a negative result
+  - modelled: system speed and cost. Named as modelled, moved out of the headline, borrowed inputs named as borrowed
+- Figures: block diagram of the lane (inline SVG), layout picture (rerun that study's flow for one design; its work files are gone, the flow is in its repo), one results table, one arithmetic table.
+- Built at a new preview path on the dev branch `claude/stoic-mccarthy-4z2683`. The live post stays untouched.
+- **Gate T1 (you):** read the preview, pick the title, send it to the same chat, tell me what comes back.
+  - Lands: you decide whether it replaces the live post. DeepSeek post gets the same treatment later.
+  - Does not land: we find out why before any Bonsai prose is written. Fallbacks: you write the opening and the limits section, or the note shrinks to figures, tables and captions.
+
+**Step 2. Bonsai measured core** (runs while T1 waits)
+- Real activations: a small debug hook in the reference runtime dumps the 8-bit activation blocks for chosen matrices during a real prompt. Lane power rerun with real activity instead of synthetic.
+- One multiplier placed and routed at 16x16 and 16x4 bits: measured energy for the scale, attention and state lines of the budget.
+- Hadamard-1024 unit, integer, checked against an integer reference, placed and routed. Stated limit: the runtime does it in float.
+- Budget table for three design points (weights in HBM, in on-die SRAM, fixed as logic): time, energy and area per token. First-order check of die count, power density and package before a design point is shown.
+- Said plainly as not done in release 1: DeltaNet block in fixed point, whole-model numerics, GPU model, cost. Predictions that this leaves untested are reported as not tested.
+
+**Step 3. Bonsai note** in the format that passed T1. Gate: you approve.
+
+**Step 4. Release.** Clean rerun in a fresh container. Repo public and site merge on your word.
+
+### Files
+
+Study repo `Aercrist/bonsai27-core-study`:
+- exist, to review and commit: `rtl/lane/{ternary_lane.sv, ternary_lane_packed.sv, ternary_sum.sv, ptq1_0_unpack.sv, gen_fixed.py, ref.py, verify.py, layout.py, designs.py}`, `rtl/lane/generated/`, `flow/{orfs.py, pnr_jobs.py, power.py, simlib.py, tb/}`, `tests/test_rtl_lane.py`, `results/lane_verify.json`
+- new: `results/lane.json`, `tools/dump_activations.patch`, `rtl/mult/`, `rtl/fwht/`, `experiments/budget.py`, `results/budget.json`, `docs/log.md`, `docs/factsheet.md`
+- reuse: `tools/fetch_gguf_manifest.py`, `tools/weight_stats.py`, `experiments/render_docs.py`, `sim/models/bonsai.py`
+
+Site repo `benblaine/aercrist`, dev branch:
+- new note page and its generated `data.ts` under `src/app/blog/<preview-path>/`
+- reuse from `src/app/blog/post.css` and `src/components/blog/figures.tsx`: `.post-prose`, `.post-fig`, `.post-table`, `Photos`. Add CSS only where an element is missing.
+- pictures under `public/images/`
+- not touched until you say: the two live study posts, `posts.ts`, `sitemap.ts`
+- private plan copy updated: `docs/studies/bonsai27-plan.md`
+
+Inkling repo: read only. Its flow is rerun in scratch for the layout picture.
+
+### Verification
+
+- Study: `make test` green. Full lane checker: 0 mismatches in Verilator, Icarus and gate level. `results/lane.json` complete for all designs, each figure from a tool report. `make reproduce` regenerates the budget.
+- Site: `npm run lint`, `npm run build`. Preview page opened in a browser at desktop and phone width. Script confirms every number on the page is in generated data. Prose lint clean. Cold reads reach the end.
+- Human: Gate T1 reaction, recorded in the private plan.
+
+### Risks
+
+- Agent prose may still read as agent prose. Only T1 tells. Fallbacks listed at T1.
+- No engineer checks the circuits or claims. Mitigation: claims limited to what tools report; RTL small enough for you to read (four files, about 200 lines).
+- Container restarts. Mitigation: commit per unit, long runs resumable from scratch.
+- Preview links may need a login. Mitigation: share link or page screenshots.
+- ASAP7 is a predictive kit and activity is zero-delay. Both stated wherever a number appears.
+
+## 16. Status log, 2026-11-25
+
+- Step 0. Lane RTL, reference and checker read and rerun (0 mismatches, both simulators; reference
+  equal to PrismML's compiled C kernel). Two injected faults were caught. Committed and pushed
+  (`de608f5`, `dcc9c4e`, `c57b495`). Layout and power runs for the last fixed lanes still running.
+- Step 1. Five engineer-written posts measured (`docs/studies/writing-brief.md`,
+  `prose-reference.json`). Our two old posts fail on six measures: sentences of 12 words with a
+  spread of 4.5, no sentence of 30 words, 6 to 9 connectives per 1,000 words against 19 to 25.
+- Step 1. The Inkling lane was rerun for its picture and gave the committed result again (23.3 ps
+  slack, 4,548 cells). Fact sheet of 166 rows generated (`inkling-note-factsheet.md`). Draft note at
+  `/blog/nvfp4-dot-product-lane-asap7` (not indexed, not listed). Number trace passes. First prose
+  lint: sentences too long (mean 24 words, 34% of 30 or more), paragraphs too even.
+- Next: cold reads, revision, screenshots, Gate T1.
