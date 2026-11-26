@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChipPlate } from "./ChipPlate";
+import { DesignSpace } from "./DesignSpace";
 
 /* The landing story: what Aercrist does and how to work with us, as one long read in the home column.
-   Every figure here comes from an open study on the blog; change a number there and change it here. */
+   Every figure here comes from an open study on the blog; change a number there and change it here.
+   The design space (./DesignSpace.tsx) is the one drawing with no numbers behind it: it is illustrative and says so. */
 
 const MAILTO = "mailto:partners@aercrist.com?subject=Tell%20us%20what%20you%20run";
 
@@ -72,8 +74,11 @@ export function StoryBody() {
         A GPU is built to run every model. That is exactly why it runs yours slowly. ASIC-based acceleration pushes
         the whole Pareto frontier for your workloads: speed for a single user, throughput across many, energy per token and cost per token. That takes
         co-design from the multiplier to the token: dataflow, precision, memory placement, the execution model, the
-        package and the system around it. Two breakthroughs make it happen.
+        package and the system around it.
       </p>
+      <p>You choose where your core sits on that frontier.</p>
+      <DesignSpace />
+      <p>Two breakthroughs move the frontier.</p>
 
       <h3>Weights that never move</h3>
       <p>
