@@ -131,6 +131,13 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Column heads of a wide table may wrap; the numbers under them may not. */
+.note .post-table th.num {
+  white-space: normal;
+}
+.note .note__tablenote {
+  margin: var(--space-sm) 0 var(--space-xl);
+}
 .note__tablenote {
   color: var(--color-ink-2);
   font-size: var(--text-sm);
