@@ -344,7 +344,8 @@ def lint(path: Path, ref_path: Path) -> int:
     check("connectives per 1,000 words", m["connectives_per_1000"], lo["connectives"], None)
     check("longest run of sentences of similar length", m["longest_run_of_similar_lengths"], None, hi["similar_run"])
     for k, v in m["tells_per_1000"].items():
-        if v > hi["tells"].get(k, 0):
+        # a single occurrence in a short text is above any rate measured on a long one; ask for two
+        if v > hi["tells"].get(k, 0) and v * m["words"] / 1000 > 1.5:
             problems.append(f"pattern '{k}' at {v} per 1,000 words, reference pages reach {hi['tells'].get(k, 0)}")
     print(json.dumps(m, indent=1))
     if problems:

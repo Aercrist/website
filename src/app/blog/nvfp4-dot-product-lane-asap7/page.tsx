@@ -14,7 +14,7 @@ import "../note.css";
 const STUDY = "https://github.com/Aercrist/inkling2-core-study";
 const MODEL = "https://huggingface.co/thinkingmachines/Inkling-2-Small";
 const TITLE = "A 16-lane NVFP4 multiply-accumulate block, placed and routed on ASAP7";
-const DESCRIPTION = `The inner loop of Inkling 2 Small's expert layers as one hardware block on the open ASAP7 kit: ${D.cellArea} µm², ${D.clockPs} ps, ${D.energyBlock} pJ per 16-value block after routing. What was laid out and simulated, and what was not.`;
+const DESCRIPTION = `The inner loop of Inkling 2 Small's expert layers as a hardware block on the open ASAP7 kit, built two ways: with a floating-point accumulator (${D.rbPs} ps, ${D.rbArea} µm²) and with an exact fixed-point one (${D.fbPs} ps, ${D.fbArea} µm²). What was laid out and simulated, and what was not.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -61,16 +61,18 @@ export default function Page() {
           {D.codeBits}-bit floating-point codes in blocks of {D.blockValues}, with one {D.scaleBits}-bit scale per
           block. In {D.nvLayers} of its {D.layers} layers the activations going into the expert projections are
           quantized to the same format. The inner loop of the model is therefore a dot product between two
-          block-scaled {D.codeBits}-bit vectors. We wrote that loop as a hardware block, checked it bit for bit
-          against a software reference, and placed and routed it on ASAP7, the open predictive 7 nm kit, to see what
-          one block costs in area, clock period and energy.
+          block-scaled {D.codeBits}-bit vectors. We wrote that loop as a hardware block in two versions, checked both
+          bit for bit against software references, and placed and routed them on ASAP7, the open predictive 7 nm
+          kit, to see what one block costs in area, clock period and energy.
         </p>
         <p>
-          The block takes one {D.blockValues}-value block of weights and one of activations on every clock and adds
-          their scaled dot product to a binary32 accumulator. After routing it meets a {D.clockPs} ps clock (
-          {D.clockMhz} MHz) at the typical corner ({D.volt} V, {D.temp} °C) in {D.cellArea} µm² of standard cells. On
-          a real weight row of the model it uses {D.energyBlock} pJ per block, or {D.energyMacFj} fJ per
-          multiply-accumulate. The floating-point addition in the accumulator loop sets the clock.
+          Both versions take one {D.blockValues}-value block of weights and one of activations on every clock and
+          form the dot product of the block exactly. They differ in how they add the blocks up. The first rounds to
+          binary32 after every block, as a C loop over floats does, so it has a floating-point adder in a loop, and
+          that adder sets its clock: {D.rbPs} ps at the typical corner ({D.volt} V, {D.temp} °C), in {D.rbArea} µm²
+          of standard cells, at {D.rbEnergy} pJ per block. The second keeps the row sum exactly in a {D.fxAccBits}
+          -bit fixed-point register and rounds once, at the end of the row. It meets {D.fbPs} ps in {D.fbArea} µm²
+          at {D.fbEnergy} pJ per block. On every real row of the model we tried, the two give the same bits.
         </p>
       </div>
 
@@ -99,7 +101,8 @@ export default function Page() {
             ))}
           </ul>
           <figcaption>
-            <b>Figure 1.</b> Left: the routed block, {D.dieSide} µm on a side, with every routing layer drawn. The
+            <b>Figure 1.</b> Left: the first version, with the floating-point accumulator, routed at {D.clockPs} ps. The
+            die is {D.dieSide} µm on a side and every routing layer is drawn. The
             horizontal bands are the M6 power straps, the thin vertical lines are the M5 straps, and the triangles on
             the edge are pins. Right: the same die showing only its {D.flops} flip-flops, coloured by pipeline stage
             (hover for the register name). The placer put most of the {D.s0Flops} input registers along the left
@@ -111,77 +114,100 @@ export default function Page() {
         <div className="post-table-wrap" tabIndex={0}>
           <table className="post-table">
             <caption>
-              Table 1. The routed block
+              Table 1. The two versions after routing
               <small>
-                ASAP7, RVT cells, typical corner, {D.volt} V, {D.temp} °C, one placement seed
+                ASAP7, RVT cells, typical corner, {D.volt} V, {D.temp} °C; one placement seed per run; power simulated
+                on a real weight row
               </small>
             </caption>
             <thead>
               <tr>
                 <th scope="col">Quantity</th>
                 <th scope="col" className="num">
-                  Value
+                  Float, {D.clockPs} ps
                 </th>
-                <th scope="col">Condition</th>
+                <th scope="col" className="num">
+                  Float, smallest clock
+                </th>
+                <th scope="col" className="num">
+                  Exact sum, {D.f18Ps} ps
+                </th>
+                <th scope="col" className="num">
+                  Exact sum, smallest clock
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Clock period</th>
-                <td className="num">{D.clockPs} ps</td>
-                <td>
-                  {D.clockMhz} MHz; setup slack {D.setupSlack} ps, hold slack {D.holdSlack} ps after routing; no clock
-                  uncertainty in the constraint
-                </td>
+                <th scope="row">Clock constraint, ps</th>
+                <td className="num">{D.clockPs}</td>
+                <td className="num">{D.rbPs}</td>
+                <td className="num">{D.f18Ps}</td>
+                <td className="num">{D.fbPs}</td>
               </tr>
               <tr>
-                <th scope="row">Cell area</th>
-                <td className="num">{D.cellArea} µm²</td>
-                <td>
-                  {D.cells} cells, {D.flops} flip-flops; fill and tap cells not counted
-                </td>
+                <th scope="row">Setup slack, ps</th>
+                <td className="num">{D.setupSlack}</td>
+                <td className="num">{D.rbSlack}</td>
+                <td className="num">{D.f18Slack}</td>
+                <td className="num">{D.fbSlack}</td>
               </tr>
               <tr>
-                <th scope="row">Core area</th>
-                <td className="num">{D.coreArea} µm²</td>
-                <td>
-                  cells cover {D.utilPct}% of it ({D.utilTarget}% target)
-                </td>
+                <th scope="row">Cell area, µm²</th>
+                <td className="num">{D.cellArea}</td>
+                <td className="num">{D.rbArea}</td>
+                <td className="num">{D.f18Area}</td>
+                <td className="num">{D.fbArea}</td>
               </tr>
               <tr>
-                <th scope="row">Area per lane</th>
-                <td className="num">{D.areaLane} µm²</td>
-                <td>cell area divided by {D.blockValues} multiply-accumulate lanes</td>
+                <th scope="row">Cells</th>
+                <td className="num">{D.cells}</td>
+                <td className="num">{D.rbCells}</td>
+                <td className="num">{D.f18Cells}</td>
+                <td className="num">{D.fbCells}</td>
               </tr>
               <tr>
-                <th scope="row">Dynamic power</th>
-                <td className="num">{D.powerDyn} mW</td>
-                <td>
-                  simulated: a real weight row, a block on every clock, zero-delay activity; internal{" "}
-                  {D.powerInternal} mW, switching {D.powerSwitching} mW
-                </td>
+                <th scope="row">Flip-flops</th>
+                <td className="num">{D.flops}</td>
+                <td className="num">{D.rbFlops}</td>
+                <td className="num">{D.f18Flops}</td>
+                <td className="num">{D.fbFlops}</td>
               </tr>
               <tr>
-                <th scope="row">Leakage</th>
-                <td className="num">{D.powerLeak} µW</td>
-                <td>library value at this corner</td>
+                <th scope="row">Dynamic power, mW</th>
+                <td className="num">{D.powerDyn}</td>
+                <td className="num">{D.rbPower}</td>
+                <td className="num">{D.f18Power}</td>
+                <td className="num">{D.fbPower}</td>
               </tr>
               <tr>
-                <th scope="row">Energy per block</th>
-                <td className="num">{D.energyBlock} pJ</td>
-                <td>
-                  {D.energyMacFj} fJ per multiply-accumulate; {D.energyRowsLow} to {D.energyRowsHigh} pJ over five
-                  rows
-                </td>
+                <th scope="row">Energy per block, pJ</th>
+                <td className="num">{D.energyBlock}</td>
+                <td className="num">{D.rbEnergy}</td>
+                <td className="num">{D.f18Energy}</td>
+                <td className="num">{D.fbEnergy}</td>
               </tr>
               <tr>
-                <th scope="row">Idle power</th>
-                <td className="num">{D.idlePower} mW</td>
-                <td>valid low, data pins at zero; the block has no clock gating</td>
+                <th scope="row">Worst setup path</th>
+                <td className="num">accumulator loop</td>
+                <td className="num">accumulator loop</td>
+                <td className="num">S0 to S1</td>
+                <td className="num">S0 to S1</td>
+              </tr>
+              <tr>
+                <th scope="row">Cells on that path</th>
+                <td className="num">{D.r18Depth}</td>
+                <td className="num">{D.rbDepth}</td>
+                <td className="num">{D.f18Depth}</td>
+                <td className="num">{D.fbDepth}</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p className="note__tablenote">
+          Cell area leaves out fill and tap cells. Energy is total power times the clock period with a block on every
+          clock; the activity is zero-delay, so glitches are not in it. The constraint has no clock uncertainty.
+        </p>
       </div>
 
       <div className="note__col">
@@ -213,10 +239,24 @@ export default function Page() {
           <code>sw[b]</code>, <code>sx[b]</code> the two scales, it is the loop{" "}
           <code>acc += dot[b] * sw[b] * sx[b]</code> on floats, with nothing fused or reordered.
         </p>
+        <p>
+          This definition was our first, and it is a choice, since the formats come from the files of the model
+          but the order and precision of the accumulation are ours. The second version makes the other obvious choice and
+          keeps the sum exact. Block terms are multiples of 2<sup>{D.termExpLow}</sup> and smaller than 2
+          <sup>{D.termBoundExp}</sup>, so a {D.fxAccBits}-bit two&apos;s-complement register holds every partial sum
+          of a row of up to {D.fxMaxBlocks} blocks, and the result is rounded to binary32 once, at the end of the row.
+        </p>
+        <p>
+          The two definitions are different functions. They agree whenever no intermediate addition of the first one
+          rounds, and on the real expert we have, that is always: all {D.defsReal} outputs of its two projections are
+          bit-identical. With random codes and scale bytes in the range the real weights use, they agree on{" "}
+          {D.defsRangePct}% of outputs, and with fully random scales on {D.defsRandomPct}%.
+        </p>
 
         <h2>The pipeline</h2>
         <p>
-          The block has five register stages and accepts a block on every clock, with no back-pressure (Figure 2).
+          The float version has five register stages and accepts a block on every clock, with no back-pressure
+          (Figure 2).
           S0 registers the two {D.codeWord}-bit code words and the two scale bytes. S1 forms the {D.blockValues}{" "}
           products, sums them in a signed adder tree and multiplies the two scale significands. S2 multiplies the
           magnitude of the sum by that product. S3 counts leading zeros and shifts, so that S4 receives a normalised
@@ -232,8 +272,8 @@ export default function Page() {
             <LaneDiagram />
           </div>
           <figcaption>
-            <b>Figure 2.</b> The five stages, each with the registers it ends in. The widths are those of the
-            generated RTL. The flip-flop counts were read from the routed netlist by register name and add up to{" "}
+            <b>Figure 2.</b> The five stages of the float version, each with the registers it ends in. The widths are
+            those of the generated RTL. The flip-flop counts were read from the routed netlist by register name and add up to{" "}
             {D.flops}.
           </figcaption>
         </figure>
@@ -242,8 +282,14 @@ export default function Page() {
       <div className="note__col">
         <p>
           Each sum must be rounded before the next term is added, so S4 is a recurrence and has to finish within one
-          clock. The four stages in front of it are feed-forward. They could be pipelined further, but that would not
-          help while S4 is the slowest stage.
+          clock, while the four stages in front of it are feed-forward.
+        </p>
+        <p>
+          The exact-sum version keeps S0 to S2 unchanged. Its S3 applies the sign and shifts the term left by 0 to{" "}
+          {D.fxShiftMax} places into a {D.fxTermBits}-bit word, and its S4 is a single {D.fxAccBits}-bit adder, which
+          is the only loop. Two more stages after the loop take the magnitude of the sum, count its leading zeros,
+          normalise and round. They work once per row, so the result appears {D.fxLatency} clocks after the last
+          block where the float version needs {D.latency}.
         </p>
 
         <h2>Place and route</h2>
@@ -252,21 +298,42 @@ export default function Page() {
           synthesis with the hierarchy flattened, placement at a target utilization of {D.utilTarget}%, clock-tree
           synthesis, global and detailed routing, parasitic extraction, and a final timing run in OpenSTA with
           propagated clocks. Inputs and outputs get {D.ioPct}% of the clock period as external delay. The default
-          corner of the flow for this kit is the fast one; we changed it to typical.
+          corner of the flow for this kit is the fast one, which we changed to typical.
         </p>
         <p>
-          The block meets {D.clockPs} ps with {D.setupSlack} ps of setup slack. At a {D.failPs} ps constraint it
-          misses by {D.failSlack} ps, in a run that ends with {D.failAreaExtra} µm² more cells.
+          We searched the clock constraint of each version down to 10 ps, {D.relSearchRuns} runs for the first and{" "}
+          {D.fxSearchRuns} for the second (Table 1). The float version meets {D.rbPs} ps and misses {D.relFailPs} ps
+          by {D.relFailBy} ps. In every run its worst path is the accumulator loop: from the flag that marks the first
+          block of a row, through the compare, the alignment shift, the adder, the normalisation and the rounding,
+          into the overflow flag, {D.rbDepth} to {D.r18Depth} cells deep. The overflow logic at the end of that path
+          can never fire, because block terms are far too small to overflow binary32 in any row the ports can
+          deliver. We built IEEE behaviour in full, and it sits on the critical path.
         </p>
         <p>
-          The critical path starts at the flag that marks the first block of a row and ends at the overflow flag. In
-          between it goes through the compare, the alignment shift, the adder, the normalisation and the rounding of
-          S4, which is the loop-carried binary32 addition. The overflow logic at its end can never fire: block terms
-          are far too small to overflow binary32 in any row the ports can deliver. We built IEEE behaviour in full
-          and it sits on the critical path.
+          The exact-sum version meets {D.fbPs} ps and misses {D.fxFailPs} ps by {D.fxFailBy} ps, but its loop is not
+          what limits it. At {D.fbPs} ps the {D.fxAccBits}-bit adder still has {D.fxLoopSlack} ps of slack, and the
+          worst path is in S1, from an input register through the products and the adder tree, {D.fbDepth} cells
+          deep. S1 is the same logic in both versions, and we left it alone so that only the accumulator differs.
+          With S1 split into two stages the exact-sum version would go faster still, though we did not build
+          that.
         </p>
         <p>
-          Of the cell area, {D.areaCombPct}% is multi-input combinational cells, {D.areaInvPct}% inverters,{" "}
+          So taking the floating-point adder out of the loop shortens the clock period by {D.fxPeriodCutPct}%, which
+          is {D.fxRatePct}% more blocks per second. It does not make the block smaller, because the exact-sum version
+          needs {D.fbFlops} flip-flops against {D.flops} for the wider accumulator and the two extra stages. At the
+          same{" "}
+          {D.clockPs} ps constraint it is {D.fxArea18Pct}% larger and uses the same energy per block, {D.f18Energy}{" "}
+          pJ against {D.energyBlock} pJ. With each version at its own smallest clock it has {D.fxAreaBestPct}% more
+          cells, which still comes to {D.fxAreaTimePct}% less cell area for the same number of blocks per second.
+        </p>
+        <p>
+          Each point of the search is one run with one seed, and the slack is not monotonic in the constraint: the
+          float version has {D.relSlack1730} ps at {D.relPs1730} ps and {D.setupSlack} ps at {D.clockPs} ps. The last
+          10 or 20 ps of either figure should therefore be read as noise.
+        </p>
+        <p>
+          Of the cell area of the float version at {D.clockPs} ps, {D.areaCombPct}% is multi-input combinational
+          cells, {D.areaInvPct}% inverters,{" "}
           {D.areaFlopsPct}% flip-flops, {D.areaRepairPct}% the {D.repairBuffers} buffers the tools inserted to repair
           timing, and {D.areaClockPct}% the clock tree.
         </p>
@@ -275,30 +342,33 @@ export default function Page() {
         <p>
           Power is OpenSTA&apos;s <code>report_power</code> on the routed netlist with the extracted parasitics. The
           activity comes from a VCD of a gate-level simulation of real work: one weight row of the model against{" "}
-          {D.powerTokens} token rows, with a block on every clock. The dynamic power is {D.powerDyn} mW:{" "}
+          {D.powerTokens} token rows, with a block on every clock. For the float version at {D.clockPs} ps the
+          dynamic power is {D.powerDyn} mW:{" "}
           {D.powerComb} mW in combinational cells, {D.powerSeq} mW in flip-flops and {D.powerClock} mW in the clock
           tree. Leakage is {D.powerLeak} µW at this corner. Per block that comes to {D.energyBlock} pJ, or{" "}
           {D.energyMacFj} fJ per multiply-accumulate. Four other rows of the same projection gave {D.energyRowsLow}{" "}
-          to {D.energyRowsHigh} pJ, and a row of the second projection {D.energyW2} pJ.
+          to {D.energyRowsHigh} pJ, and a row of the second projection {D.energyW2} pJ. The exact-sum version at{" "}
+          {D.fbPs} ps draws {D.fbPower} mW, which is {D.fbEnergy} pJ per block.
         </p>
         <p>
-          These figures are a floor. The simulation is zero-delay, so every net toggles at most once per clock and
-          glitches are not counted, although real adder trees and multipliers glitch. We tried to get them from an
+          These figures are a floor, because the simulation is zero-delay: every net toggles at most once per
+          clock and glitches are not counted, although real adder trees and multipliers glitch. We tried to get them from an
           SDF-annotated simulation, but Icarus rejected the conditional timing arcs in the SDF file and did not match
           the flip-flop instances, so that run never had valid timing and we dropped it. The energy also leaves out
           the memory that has to supply {D.tableBits} bits of weights on every clock.
         </p>
         <p>
-          The block has no clock gating. With its valid input low and the data pins held at zero it still draws{" "}
+          Neither version has clock gating. With its valid input low and the data pins held at zero, the float
+          version still draws{" "}
           {D.idlePower} mW, {D.idlePct}% of its active power, almost all of it in the flip-flops ({D.idleSeq} mW) and
           the clock tree ({D.idleClock} mW).
         </p>
 
         <h2>Checks</h2>
         <p>
-          A script generates the RTL and derives every width from the block size. Table 2 lists the rows it was
-          simulated on in Verilator. The reference is a NumPy model, and an integer model of the adder agreed with
-          it on every row both were run on.
+          A script generates the RTL of both versions and derives every width from the block size. Table 2 lists
+          the rows the float version and its fixed-weight variants were simulated on in Verilator. The reference is
+          a NumPy model, and an integer model of the adder agreed with it on every row both were run on.
         </p>
       </div>
 
@@ -345,12 +415,20 @@ export default function Page() {
           floating-point suite such as TestFloat.
         </p>
         <p>
-          A second simulator, Icarus Verilog, repeated {D.icarusVectors} of the rows. After place and route, every
-          routed netlist of the study was simulated again at gate level on its power rows and gave the same bits as
-          the reference.
+          The exact-sum version went through the same groups, with rows of up to {D.fxMaxBlocks} blocks and more
+          cases for its final rounding, against a reference that sums with Python integers: {D.fxVectors} rows, no
+          mismatch. Two deliberately broken copies of its RTL were run on {D.mutRows} of those rows. Rounding half up
+          in place of ties to even gave {D.mutRound} wrong results, and an alignment shift that is off by one gave{" "}
+          {D.mutShift}.
         </p>
         <p>
-          The reference was in turn compared with <code>torch.nn.functional.linear</code> on the CPU, for one whole
+          A second simulator, Icarus Verilog, repeated {D.icarusVectors} rows of the float version and {D.fxIcarus}{" "}
+          of the exact-sum version. After place and route, every routed netlist was simulated again at gate level on
+          its power rows and gave the same bits as its reference.
+        </p>
+        <p>
+          The float reference was in turn compared with <code>torch.nn.functional.linear</code> on the CPU, for one
+          whole
           expert projection of the model: {D.hidden} by {D.hidden} weights against {D.torchTokens} token rows. All{" "}
           {D.torchOutputs} outputs were bit-identical. With the scales of this expert, every term is a multiple of a
           small power of two and the partial sums stayed below 2<sup>{D.exactBound}</sup> of that unit. So no
@@ -373,7 +451,7 @@ export default function Page() {
           of the {D.blockValues} lanes meets {D.rowBlocks} different weights in turn, so the constants become a table
           of {D.rowBlocks} entries of {D.tableBits} bits, addressed by a block counter, and the multipliers behind
           the table cannot fold. Synthesis builds exactly that: a table in logic with registered outputs, in front of
-          the same datapath. The result is larger than the reloadable block, as it has to be: {D.fixedArea} µm² (
+          the same datapath. The result is therefore larger than the reloadable block: {D.fixedArea} µm² (
           {D.fixedAreaLow} to {D.fixedAreaHigh} across the rows) against {D.cellArea} µm², and {D.fixedEnergy} pJ per
           block against {D.relEnergySame} pJ on the same rows.
         </p>
@@ -383,7 +461,7 @@ export default function Page() {
           weight that is {D.romBitUm2} µm² per bit, or about {D.romBitCoreUm2} µm² of core area at the utilization
           of this block. The SRAM allowance used in the last section is {D.sramBitUm2} µm² per bit. The two are not
           like for like, since one is cell area on a predictive kit for a {D.rowBlocks}-entry table and the other a
-          system-level allowance with error correction and routing. They are the same order of magnitude, and we
+          system-level allowance with error correction and routing. They are the same order of magnitude, but we
           would not read more into them than that.
         </p>
         <p>
@@ -468,14 +546,14 @@ export default function Page() {
         <p>
           From the block one can count what the NVFP4 arithmetic of the model costs, for the blocks alone. A decoded
           token needs {D.macsToken} billion weight multiply-accumulates, of which {D.nvMacsToken} billion (
-          {D.nvMacsPct}%) are NVFP4 against NVFP4: {D.topK} experts in each of {D.nvLayers} layers. That is{" "}
-          {D.blocksToken} million blocks. One block running without a pause would need {D.laneSeconds} s per token
-          and, at the {D.energyBlock} pJ measured on one row, {D.energyToken} mJ. At {D.kTok} tokens per second,
-          which is only a convenient unit here, that is {D.kBlocks} blocks, {D.kAreaMm2} mm² of cells and{" "}
-          {D.kPowerW} W, with no memory, wiring or control.
+          {D.nvMacsPct}%) are NVFP4 against NVFP4: {D.topK} experts in each of {D.nvLayers} layers, which makes{" "}
+          {D.blocksToken} million blocks. One exact-sum block running at {D.fbPs} ps without a pause would need{" "}
+          {D.fxLaneSeconds} s per token and, at the {D.fbEnergy} pJ measured on one row, {D.fxEnergyToken} mJ. At{" "}
+          {D.kTok} tokens per second, which is only a convenient unit here, that is {D.fxKBlocks} blocks,{" "}
+          {D.fxKAreaMm2} mm² of cells and {D.fxKPowerW} W, with no memory, wiring or control.
         </p>
         <p>
-          Those blocks read {D.nvBytesToken} GB of NVFP4 weights per token. At the same rate they need{" "}
+          Those blocks read {D.nvBytesToken} GB of NVFP4 weights per token, so at the same rate they need{" "}
           {D.kNvTraffic} TB/s of weights delivered to them, {D.kNvTrafficX} times the {D.h200Bw} TB/s memory
           bandwidth of an H200. The whole model reads {D.bytesToken} GB per token when a request is decoded on its
           own.
@@ -486,14 +564,15 @@ export default function Page() {
         <p>
           The earlier post said that a machine built from this block would be {D.oldSpeedLow} to {D.oldSpeedHigh}{" "}
           times as fast for one user as a GPU system and give about {D.oldTpj} times the tokens per joule. Both
-          figures came from a simulator. Its time per weight operation was not derived from this block; it was taken
+          figures came from a simulator. Its time per weight operation was not derived from this block but taken
           from the published speed of a wafer-scale machine on another model ({D.borrowedUs} µs per operation).
         </p>
         <p>
           When we ran the same simulator on Llama 3.1 8B for {D.calN} machines whose speeds are published, it was
-          within {D.calTol}% of none of them (Table 4). For {D.calBounds} of the {D.calN} its figure is an upper
-          bound by construction, and it lies far above. With errors that large on machines that exist, we cannot use
-          it to rank one that does not, so we have withdrawn both ratios.
+          within {D.calTol}% of none of them (Table 4). For {D.calBounds} of the {D.calN} its figure is only an upper
+          bound, which says little, and for the other two it is off by {D.errH200}% and {D.errHc1}%. With errors
+          that large on machines that exist, we cannot use it to rank one that does not, so we have withdrawn both
+          ratios.
         </p>
       </div>
 
@@ -548,7 +627,7 @@ export default function Page() {
         <h2>Limits</h2>
         <ul>
           <li>
-            ASAP7 is a predictive academic kit. Its numbers are useful relative to one another and are not
+            ASAP7 is a predictive academic kit. Its numbers are useful relative to one another, but they are not
             predictions for a foundry process. We ran one corner and one placement seed per design, with no clock
             uncertainty or derating in the constraint, no multi-corner sign-off and no IR-drop or electromigration
             analysis.
@@ -556,8 +635,9 @@ export default function Page() {
           <li>Power leaves out glitches and the memory that supplies the weights.</li>
           <li>The token rows are realistic, but they are not taken from a forward pass of the model.</li>
           <li>
-            The accumulator was not optimised. It is a single-path adder with no leading-zero anticipation, and it
-            carries overflow logic that cannot fire.
+            The floating-point accumulator was not optimised. It is a single-path adder with no leading-zero
+            anticipation, and it carries overflow logic that cannot fire. The exact-sum version is limited by a
+            stage we did not touch, so {D.fbPs} ps is not what its loop can do.
           </li>
           <li>
             The fixed-weight block is one micro-architecture, a table in front of a shared datapath. A mask ROM, or
@@ -578,14 +658,18 @@ export default function Page() {
         <p>
           The scripts, the generated RTL, the fixtures and the result files are in the{" "}
           <a href={STUDY}>study&apos;s repository</a> at commit <code>{D.commit}</code>. Running{" "}
-          <code>python rtl/nvfp4/run_all.py</code> regenerates the RTL, runs the checks and the place and route (it
-          needs Docker and the <code>openroad/orfs</code> image) and writes <code>results/silicon.json</code>. The
-          place-and-route work files are not in the repository; the same command rebuilds them. The file{" "}
-          <code>rtl/nvfp4/REPORT.md</code> has every design, the constraint file and the tool versions.
+          <code>python rtl/nvfp4/run_all.py</code> regenerates the RTL of the float version and its variants, runs the
+          checks and the place and route (it needs Docker and the <code>openroad/orfs</code> image) and writes{" "}
+          <code>results/silicon.json</code>. Adding <code>--exact-sum</code> does the same for the exact-sum version
+          and the two clock searches. The place-and-route work files are not in the repository, but the commands rebuild
+          them. The file <code>rtl/nvfp4/REPORT.md</code> has every design, every search point, the constraint file
+          and the tool versions, and <code>docs/note_factsheet.md</code> lists each number of this note with its
+          source.
         </p>
         <p>
-          We reran the reloadable block on 25 November 2026 to draw Figure 1 and got the committed result again: the
-          same {D.picSlack} ps of slack and the same {D.picCells} cells.
+          The exact-sum runs and the clock searches were made on 25 November 2026 with a later build of the flow
+          image than the earlier runs. We routed the float version at {D.clockPs} ps again with that build, to draw
+          Figure 1, and got the committed result: the same {D.picSlack} ps of slack and the same {D.picCells} cells.
         </p>
       </div>
     </article>

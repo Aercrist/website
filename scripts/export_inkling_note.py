@@ -67,7 +67,8 @@ def main() -> int:
     cal = json.loads((R / "calibration_llama.json").read_text())
     spec = (study / "rtl/nvfp4/SPEC.md").read_text()
     report = (study / "rtl/nvfp4/REPORT.md").read_text()
-    commit = subprocess.run(["git", "-C", str(study), "rev-parse", "--short", "HEAD"],
+    # the last commit that changed a result or the block, so that adding documents does not move it
+    commit = subprocess.run(["git", "-C", str(study), "log", "-1", "--format=%h", "--", "results", "rtl/nvfp4"],
                             capture_output=True, text=True).stdout.strip()
 
     run = S["runs"]["rel:1800"]
@@ -385,6 +386,89 @@ def main() -> int:
     fact("oldSpeedLow", sp.group(1), "x", "speed for one user against a GPU system, low end, as the earlier post gave it", "simulator output", "modelled", EARLIER)
     fact("oldSpeedHigh", sp.group(2), "x", "the same, high end", "simulator output", "modelled", EARLIER)
     fact("oldTpj", tpj.group(1), "x", "tokens per joule against a GPU system, as the earlier post gave it", "simulator output", "modelled", EARLIER)
+
+    # ---- the exact-sum variant and the two clock searches
+    X = sil["exact_sum_variant"]
+    XS, XC = X["silicon"], X["silicon"]["comparison"]
+    r18, rb, f18, fb = (XC[k] for k in ("rel_at_common_clock", "rel_at_best_clock", "fx_at_common_clock", "fx_at_best_clock"))
+    assert r18["cell_area_um2"] == run["cell_area_um2"] and all(c["timing_closed"] for c in (r18, rb, f18, fb))
+    assert all(c["post_route_netlist_bit_exact"] is True for c in (r18, rb, f18, fb))
+    XK = "results/silicon.json exact_sum_variant.silicon.comparison"
+    SAME = "same flow, corner, constraints and power workload as the other block"
+    for pre, c, label in (("rb", rb, "float block at its smallest closing clock"), ("f18", f18, "exact-sum block at 1,800 ps"),
+                          ("fb", fb, "exact-sum block at its smallest closing clock")):
+        src_key = {"rb": "rel_at_best_clock", "f18": "fx_at_common_clock", "fb": "fx_at_best_clock"}[pre]
+        K = f"{XK}.{src_key}"
+        fact(pre + "Ps", n0(c["clock_period_ps"]), "ps", "clock constraint, " + label, SAME, "laid out", K + ".clock_period_ps")
+        fact(pre + "Mhz", nf(c["clock_mhz"], 0), "MHz", "the same as a frequency", "", "arithmetic", K + ".clock_mhz")
+        fact(pre + "Slack", nf(c["setup_wns_ps"], 1), "ps", "worst setup slack, " + label, "after routing", "laid out", K + ".setup_wns_ps")
+        fact(pre + "Area", nf(c["cell_area_um2"], 1), "µm²", "cell area, " + label, "fill and tap cells not counted", "laid out", K + ".cell_area_um2")
+        fact(pre + "Cells", n0(c["cells"]), "cells", "cells, " + label, "", "laid out", K + ".cells")
+        fact(pre + "Flops", n0(c["sequential_cells"]), "flip-flops", "flip-flops, " + label, "", "laid out", K + ".sequential_cells")
+        fact(pre + "Power", nf(1e3 * c["power_w"]["dynamic"], 3), "mW", "dynamic power, " + label, PW, "simulated", K + ".power_w.dynamic")
+        fact(pre + "Energy", nf(c["energy_per_block_pj"], 2), "pJ", "energy per block, " + label, "total power x clock period", "arithmetic", K + ".energy_per_block_pj")
+        fact(pre + "Depth", n0(c["worst_setup_path"]["cells_on_path"]), "cells", "cells on the worst setup path, " + label, "counted in the flow's final timing report", "laid out", K + ".worst_setup_path.cells_on_path")
+    fact("r18Depth", n0(r18["worst_setup_path"]["cells_on_path"]), "cells", "cells on the worst setup path, float block at 1,800 ps", "counted in the final timing report of the rerun", "laid out", XK + ".rel_at_common_clock.worst_setup_path")
+    for c in (r18, rb):
+        assert c["worst_setup_path"]["startpoint_stage"] == "S4 register" and "inf_q" in c["worst_setup_path"]["endpoint"]
+    for c in (f18, fb):
+        assert c["worst_setup_path"]["startpoint_stage"] == "S0 register" and "d_q[12]" in c["worst_setup_path"]["endpoint"]
+    st = fb["worst_setup_slack_by_stage_ps"]
+    fact("fxLoopSlack", n0(st["S4"]), "ps", "setup slack of the exact-sum accumulator loop at the block's smallest closing clock", "worst slack into the S4 registers", "laid out", XK + ".fx_at_best_clock.worst_setup_slack_by_stage_ps.S4")
+    pts = {name: {p["constraint_ps"]: p for p in XS["clock_search"][name]["all_points"]} for name in ("rel", "fx")}
+    for pre, name, best in (("rel", "rel", rb), ("fx", "fx", fb)):
+        cs = XS["clock_search"][name]
+        assert cs["complete"] and cs["smallest_closing_constraint_ps"] == best["clock_period_ps"]
+        lo = cs["largest_failing_constraint_ps"]
+        assert best["clock_period_ps"] - lo == 10
+        fact(pre + "FailPs", n0(lo), "ps", f"largest constraint the {'float' if name == 'rel' else 'exact-sum'} block failed", "10 ps below its smallest closing constraint", "laid out", f"exact_sum_variant.silicon.clock_search.{name}")
+        fact(pre + "FailBy", nf(-pts[name][lo]["setup_wns_ps"], 1), "ps", "setup violation at that constraint", "after routing", "laid out", "same")
+    fact("relSearchRuns", str(len(pts["rel"])), "runs", "clock constraints tried for the float block", "one placement seed each", "laid out", "exact_sum_variant.silicon.clock_search.rel.all_points")
+    fact("fxSearchRuns", str(len(pts["fx"])), "runs", "clock constraints tried for the exact-sum block", "one placement seed each", "laid out", "exact_sum_variant.silicon.clock_search.fx.all_points")
+    fact("relSlack1730", nf(pts["rel"][1730.0]["setup_wns_ps"], 1), "ps", "setup slack of the float block at a 1,730 ps constraint", "larger than at 1,800 ps: the slack is not monotonic", "laid out", "same")
+    assert pts["rel"][1730.0]["setup_wns_ps"] > run["setup_wns_ps"]
+    fact("relPs1730", "1,730", "ps", "that constraint", "", "laid out", "same")
+    rt = XS["ratios"]
+    fact("fxPeriodCutPct", pct(1 - rt["fx_at_best_over_rel_at_best"]["clock_period"]), "%", "shorter clock period of the exact-sum block, each at its smallest closing clock", "1 - fbPs / rbPs", "arithmetic", "exact_sum_variant.silicon.ratios")
+    fact("fxRatePct", pct(fb["clock_mhz"] / rb["clock_mhz"] - 1), "%", "more blocks per second, each at its smallest closing clock", "rbPs / fbPs - 1", "arithmetic", "same")
+    fact("fxAreaBestPct", pct(rt["fx_at_best_over_rel_at_best"]["cell_area"] - 1), "%", "more cell area, each at its smallest closing clock", "fbArea / rbArea - 1", "arithmetic", "same")
+    fact("fxArea18Pct", pct(rt["fx_over_rel_at_common_clock"]["cell_area"] - 1), "%", "more cell area at the same 1,800 ps constraint", "f18Area / cellArea - 1", "arithmetic", "same")
+    fact("fxAreaTimePct", pct(1 - fb["cell_area_um2"] * fb["clock_period_ps"] / (rb["cell_area_um2"] * rb["clock_period_ps"])), "%", "less cell area for the same number of blocks per second", "1 - (fbArea x fbPs) / (rbArea x rbPs)", "arithmetic", "same")
+    XD = X["design"]
+    fact("fxAccBits", str(XD["accumulator_bits"]), "bits", "width of the exact-sum accumulator", "two's complement, unit 2^-20", "spec", "exact_sum_variant.design; rtl/nvfp4/SPEC.md section 5")
+    assert XD["accumulator_bits"] == 57
+    fact("fxTermBits", str(XD["aligned_term_bits"]), "bits", "width of an aligned block term", "19 bits and sign, shifted by 0 to 28", "spec", "same")
+    fact("fxShiftMax", str(XD["largest_alignment_shift"]), "places", "largest alignment shift", "", "spec", "same")
+    fact("fxMaxBlocks", str(XD["max_blocks_per_row"]), "blocks", "longest row the accumulator holds exactly", "512 x 2^47 = 2^56", "spec", "same")
+    fact("fxLatency", str(XD["latency_clocks_last_block_to_out_valid"]), "clocks", "clocks from the last block to the result, exact-sum block", "", "spec", "same")
+    fact("fxStagesAfter", str(XD["feed_forward_stages_after_the_loop"]), "stages", "stages after the loop of the exact-sum block", "", "spec", "same")
+    xv = X["verification"]
+    assert xv["vectors"]["pass"] and xv["vectors"]["mismatches_total"] == 0 and xv["icarus"]["pass"]
+    fact("fxVectors", n0(xv["vectors"]["vectors_total"]), "rows", "rows of the exact-sum block compared with its reference, no mismatch", "Verilator; the reference sums with Python integers", "simulated", "exact_sum_variant.verification.vectors")
+    ic2 = xv["icarus"]
+    fact("fxIcarus", n0(ic2["real_vectors"] + ic2["random_vectors"] + ic2["directed_final_rounding_vectors"]), "rows", "rows repeated in Icarus", "", "simulated", "exact_sum_variant.verification.icarus")
+    mut = list(xv["mutation"]["mutants"].values())
+    assert len(mut) == 2 and all(m["mismatches"] > 0 for m in mut)
+    fact("mutRows", n0(mut[0]["vectors"]), "rows", "rows each deliberately broken copy of the RTL was run on", "", "simulated", "exact_sum_variant.verification.mutation")
+    fact("mutRound", n0(mut[0]["mismatches"]), "rows", "rows wrong with round-half-up in place of ties-to-even", "", "simulated", "same")
+    fact("mutShift", n0(mut[1]["mismatches"]), "rows", "rows wrong with the alignment shift off by one", "", "simulated", "same")
+    ds = X["definitions_compared"]["sets"]
+    real = [v for v in ds.values() if v["kind"] == "real"]
+    assert all(v["bit_identical"] == v["outputs"] for v in real)
+    fact("defsReal", n0(sum(v["outputs"] for v in real)), "outputs", "outputs of the real expert on which the two definitions give the same bits (all of them)", "both projections of layer 0 expert 0 against their token rows; references only", "simulated", "exact_sum_variant.definitions_compared")
+    rnd2 = next(v for k2, v in ds.items() if k2.startswith("random codes and random finite"))
+    rng2 = next(v for k2, v in ds.items() if k2.startswith("random codes, scale bytes in the range"))
+    fact("defsRandomPct", pct(rnd2["bit_identical_fraction"]), "%", "share with the same bits for random codes and random finite scales", "512 rows x 64 tokens", "simulated", "same")
+    fact("defsRangePct", pct(rng2["bit_identical_fraction"], 1), "%", "share with the same bits for random codes and scale bytes in the range real weights use", "512 rows x 64 tokens", "simulated", "same")
+    # one token, counted in exact-sum blocks at their smallest closing clock
+    fsec = blocks * fb["clock_period_ps"] * 1e-12
+    fact("fxLaneSeconds", nf(fsec, 2), "s", "time one exact-sum block needs for the NVFP4 work of one token", "blocksToken x fbPs", "arithmetic", "")
+    fact("fxEnergyToken", nf(blocks * fb["energy_per_block_pj"] * 1e-9, 2), "mJ", "energy of that work", "blocksToken x fbEnergy; the block only", "arithmetic", "")
+    fact("fxKBlocks", n0(k * fsec), "blocks", "exact-sum blocks busy at 1,000 tokens per second", "kTok x fxLaneSeconds", "arithmetic", "")
+    fact("fxKAreaMm2", nf(k * fsec * fb["cell_area_um2"] / 1e6, 2), "mm²", "their cell area", "fxKBlocks x fbArea", "arithmetic", "")
+    fact("fxKPowerW", nf(k * blocks * fb["energy_per_block_pj"] * 1e-12, 2), "W", "their power", "kTok x fxEnergyToken", "arithmetic", "")
+    again = XS["existing_run_measured_again"]
+    assert again["area_cells_and_timing_identical"] and again["all_workloads_identical"]
 
     # ---- the picture (a rerun of the same RTL, constraints and flow, 2026-11-25)
     fact("picUmPerPx", "0.02", "µm per pixel", "resolution the layout picture was saved at", "OpenROAD save_image", "laid out", "rerun of rel:1800 on 2026-11-25")
