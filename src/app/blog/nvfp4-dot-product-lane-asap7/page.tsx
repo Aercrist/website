@@ -807,11 +807,7 @@ export default function Page() {
 
         <h2>The earlier post</h2>
         <p>
-          An{" "}
-          <Link href="/blog/inkling-2-small-on-purpose-built-silicon">
-            earlier post
-          </Link>{" "}
-          about this study said that a machine built from this block would be{" "}
+          An earlier post about this study, which this note replaces, said that a machine built from this block would be{" "}
           {D.oldSpeedLow} to {D.oldSpeedHigh} times as fast for one user as a
           GPU system and give about {D.oldTpj} times the tokens per joule. Both
           figures came from a simulator. Its time per matrix-vector product was

@@ -203,9 +203,9 @@ withdrawn).
 | calTol | 30 % | tolerance of that check |  | modelled | results/calibration_llama.json tolerance |
 | calOps | 129 products | matrix-vector products per token of Llama 3.1 8B in that simulator |  | modelled | results/calibration_llama.json weight_ops_per_token |
 | borrowedUs | 3.91 µs | time per weight operation the machine model took from a published wafer-scale machine | Llama 3.1 8B | modelled | results/calibration_llama.json op_total_s_us; docs/04_results.md |
-| oldSpeedLow | 3 x | speed for one user against a GPU system, low end, as the earlier post gave it | simulator output | modelled | src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts (the earlier post) |
-| oldSpeedHigh | 4 x | the same, high end | simulator output | modelled | src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts (the earlier post) |
-| oldTpj | 4 x | tokens per joule against a GPU system, as the earlier post gave it | simulator output | modelled | src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts (the earlier post) |
+| oldSpeedLow | 3 x | speed for one user against a GPU system, low end, as the earlier post gave it | simulator output | modelled | docs/studies/archive/inkling-earlier-post-data.ts (the earlier post) |
+| oldSpeedHigh | 4 x | the same, high end | simulator output | modelled | docs/studies/archive/inkling-earlier-post-data.ts (the earlier post) |
+| oldTpj | 4 x | tokens per joule against a GPU system, as the earlier post gave it | simulator output | modelled | docs/studies/archive/inkling-earlier-post-data.ts (the earlier post) |
 | rbPs | 1,620 ps | clock constraint, float block at its smallest closing clock | same flow, corner, constraints and power workload as the other block | laid out | results/silicon.json exact_sum_variant.silicon.comparison.rel_at_best_clock.clock_period_ps |
 | rbMhz | 617 MHz | the same as a frequency |  | arithmetic | results/silicon.json exact_sum_variant.silicon.comparison.rel_at_best_clock.clock_mhz |
 | rbSlack | 6.7 ps | worst setup slack, float block at its smallest closing clock | after routing | laid out | results/silicon.json exact_sum_variant.silicon.comparison.rel_at_best_clock.setup_wns_ps |

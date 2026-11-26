@@ -10,7 +10,7 @@ import { DesignSpace } from "./DesignSpace";
 const MAILTO = "mailto:partners@aercrist.com?subject=Tell%20us%20what%20you%20run";
 
 const DSV41 = "/blog/deepseek-v41-flash-decode-silicon";
-const INKLING = "/blog/inkling-2-small-on-purpose-built-silicon";
+const INKLING = "/blog/nvfp4-dot-product-lane-asap7";
 
 export function StoryIntro() {
   return (
@@ -24,11 +24,12 @@ export function StoryIntro() {
         GPU.
       </p>
       <p>
-        This month we published two open hardware studies. A core for{" "}
+        This month we published two open hardware studies. For{" "}
         <Link href={INKLING} className="link">
           Thinking Machines&apos; Inkling 2 Small
         </Link>{" "}
-        runs it <b>3–4x faster</b> for one user than B300 GPUs. A decode chip for{" "}
+        we built the inner loop as a hardware block and laid it out: summing exactly cut its clock period by{" "}
+        <b>29%</b>. A decode chip for{" "}
         <Link href={DSV41} className="link">
           DeepSeek-V4.1-Flash
         </Link>{" "}
@@ -91,9 +92,9 @@ export function StoryBody() {
         weights stay put. And they stay reloadable: a new checkpoint, a fine-tune or a customer&apos;s adapter is a
         load, not a tape-out. Customizable models need customizable silicon.
       </p>
-      <Readout source="Read the Inkling 2 Small study" href={INKLING}>
-        <Figure value="3–4x" label="faster for one user than B300 GPUs" />
-        <Figure value="4x" label="the tokens per joule" />
+      <Readout source="Read the Inkling 2 Small note" href={INKLING}>
+        <Figure value="29%" label="shorter clock period with an exact sum" />
+        <Figure value="3,538,944" label="real outputs, bit for bit the same" />
       </Readout>
 
       <h3>One program that never stops</h3>

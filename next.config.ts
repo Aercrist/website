@@ -19,7 +19,11 @@ const nextConfig: NextConfig = {
   },
   // Stealth mode (11 Nov 2026) sent hidden pages home. The full site is on the `full-site` branch.
   async redirects() {
-    return STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false }));
+    return [
+      ...STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false })),
+      // The first Inkling 2 Small post (15 Nov 2026), replaced by the technical note on 26 Nov 2026.
+      { source: "/blog/inkling-2-small-on-purpose-built-silicon", destination: "/blog/nvfp4-dot-product-lane-asap7", permanent: true },
+    ];
   },
   // The AI inference market map is a self-contained page in public/market.
   async rewrites() {
