@@ -1,11 +1,11 @@
 /* Hallmark · shape: Narrative Workflow (/), Long Document (/about, /press) · genre: modern-minimal · theme: brand · job: hire
  * paper: oklch(98.2% 0.017 178.3) · accent: oklch(70.6% 0.167 157.3) · display: IBM Plex Sans 300 · body: IBM Plex Sans · hero: Banner · nav: floating pill · footer: mast · imagery: none but the founder's portrait and the logo
  * axes: light/grotesk-sans/chromatic-green · posture: restrained · v2.0.0 */
-/* Rewrite, October 2026: copy and structure only. The home page is five text sections and the form; the animated diagrams were removed; silicon-fx.css stays for the blog. */
+/* Rewrite, October 2026: copy and structure only. The home page is five text sections and the form; the animated diagrams were removed; silicon-fx.css stays for the blog.
+   November 2026: the design-space triangle and its balance chip are back, as a plate in the home page's story. */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
-@import "./silicon-fx.css";
 @import "./silicon-fx.css";
 
 /* Night band: the brand's dark surface. Every token the page reads is re-pointed here, so text and rings swap with the paper. */
@@ -1443,5 +1443,201 @@ textarea.field__input {
 @media (prefers-reduced-motion: reduce) {
   .plate__stage canvas {
     transition: none;
+  }
+}
+
+/* Home: the design space, a plate with a live die and the triangle that steers it
+   (src/components/home/DesignSpace.tsx). The die is the balance chip from silicon-fx.css. From 48rem up the die
+   sits beside the triangle; below that it sits above it, so a hand on the triangle never covers the die. */
+.balance {
+  scroll-margin-top: var(--space-xl);
+}
+.balance__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.balance__chip {
+  border-radius: 4px;
+}
+/* The die's own caption is a paragraph; the story's paragraph margin would push it off its edge. */
+.story .balance__chip p {
+  margin: 0;
+}
+.balance__control {
+  min-width: 0;
+}
+.balance__triangle {
+  position: relative;
+  margin: 30px 2px;
+}
+.balance__slider {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.balance__slider > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.balance__handle {
+  position: absolute;
+  z-index: var(--z-base);
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+.balance__handle > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.balance__halo {
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(0, 190, 117, 0.4), transparent 62%);
+}
+.balance__ring {
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--color-focus);
+  opacity: 0;
+  pointer-events: none;
+}
+.balance__slider:focus-visible .balance__ring {
+  opacity: 1;
+}
+.balance__corner,
+.balance__name {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--font-outlier);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+.balance__corner--power {
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.balance__corner--speed {
+  top: calc(100% + 16px);
+  left: 0;
+}
+.balance__corner--capacity {
+  top: calc(100% + 16px);
+  right: 0;
+}
+.balance__share {
+  display: inline-block;
+  min-width: 4ch;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+.balance__corner--capacity .balance__share {
+  min-width: 0;
+}
+.balance__name {
+  top: 82%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  color: var(--color-muted);
+}
+.story .balance__hint {
+  margin: 0;
+  padding-top: var(--space-md);
+  text-align: center;
+  font-family: var(--font-outlier);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+.balance__hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .balance__hint-fine {
+    display: none;
+  }
+  .balance__hint-touch {
+    display: inline;
+  }
+}
+.balance__legend {
+  display: grid;
+  gap: var(--space-sm);
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+.balance__legend > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+}
+.balance__legend dt {
+  font-family: var(--font-outlier);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.balance__legend dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+@media (min-width: 48rem) {
+  .balance__stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+    max-width: none;
+  }
+  .balance__legend {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+  .balance__legend > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+}
+/* On a wide screen the card is wider than the reading column, so the die and the triangle have room. */
+@media (min-width: 72rem) {
+  .balance {
+    margin: var(--space-xl) -7rem var(--space-2xl);
+  }
+  .balance .plate__frame {
+    padding: var(--space-xl);
+  }
+  .balance__stage {
+    gap: var(--space-2xl);
+    margin-top: var(--space-xl);
+  }
+  .balance__legend {
+    margin-top: var(--space-xl);
   }
 }

@@ -10,7 +10,7 @@ import { POSTS } from "./blog/posts";
    github.com/Aercrist/dsv41-accel-study) go under "/research" once they are public. */
 
 const CONTACT = "partners@aercrist.com";
-const UPDATED = "2026-11-18";
+const UPDATED = "2026-11-26";
 
 type Row = {
   title: string;

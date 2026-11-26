@@ -30,6 +30,8 @@ The spacing scale, the type scale, the easings and the durations are the scaffol
 ## Motion
 - Character: alive, by the owner's choice. The silicon effects in `src/app/silicon-fx.css` run: the animated die in the hero, the balance chip, the comet beams on the co-design diagram, the glowing border beam on the primary button, plus the production-line playhead (14s) with its pause button. Every loop pauses off-screen (`PauseScope`) and stops under reduced motion. No scroll reveals.
 
+- The home page's design space (`src/components/home/DesignSpace.tsx`): the triangle of power, speed and capacity beside the balance chip (`src/components/silicon/fx/BalanceChip.tsx`), which is redrawn for the balance the crosshair picks. On first view the crosshair makes one tour of the corners; any input stops it. The die stops off-screen, and under reduced motion there is no tour and each change is a still outline.
+
 - The home page's inference field (`src/components/home/InferenceField.tsx`): one decode step through a core, drawn in type on a canvas laid out with pretext. Static at rest; hover runs a token through it (on touch, once on first view and on each tap). Loads lazily, stops off-screen and stays still under reduced motion.
 
 ## Effects
