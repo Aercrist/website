@@ -381,10 +381,10 @@ def main() -> int:
     fact("calOps", n0(cal["weight_ops_per_token"]), "products", "matrix-vector products per token of Llama 3.1 8B in that simulator", "", "modelled", "results/calibration_llama.json weight_ops_per_token")
     fact("borrowedUs", nf(cal["op_total_s_us"], 2), "µs", "time per weight operation the machine model took from a published wafer-scale machine", "Llama 3.1 8B", "modelled", "results/calibration_llama.json op_total_s_us; docs/04_results.md")
 
-    earlier = (SITE / "src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts").read_text()
+    earlier = (SITE / "docs/studies/archive/inkling-earlier-post-data.ts").read_text()
     sp = re.search(r'"speedRange": "(\d)–(\d)x"', earlier)
     tpj = re.search(r'"tpj": "(\d)x"', earlier)
-    EARLIER = "src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts (the earlier post)"
+    EARLIER = "docs/studies/archive/inkling-earlier-post-data.ts (the earlier post)"
     fact("oldSpeedLow", sp.group(1), "x", "speed for one user against a GPU system, low end, as the earlier post gave it", "simulator output", "modelled", EARLIER)
     fact("oldSpeedHigh", sp.group(2), "x", "the same, high end", "simulator output", "modelled", EARLIER)
     fact("oldTpj", tpj.group(1), "x", "tokens per joule against a GPU system, as the earlier post gave it", "simulator output", "modelled", EARLIER)

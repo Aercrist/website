@@ -17,12 +17,6 @@ export const POSTS: Post[] = [
     date: "2026-11-17",
   },
   {
-    title: "We designed a core for Inkling 2 Small",
-    description: "An open hardware study. We compare reloadable weights on the die with B300 GPUs.",
-    href: "/blog/inkling-2-small-on-purpose-built-silicon",
-    date: "2026-11-15",
-  },
-  {
     title: "Four TPUs in one year",
     description: "Google just showed where AI silicon is going.",
     href: "/blog/four-tpus-one-year-specialised-silicon",
