@@ -56,6 +56,14 @@
   line-height: 1.12;
   text-wrap: balance;
 }
+/* The technical title, under the plain one. */
+.note .note__sub {
+  margin: calc(-1 * var(--space-xs)) 0 var(--space-lg);
+  color: var(--color-ink-2);
+  font-size: var(--text-lg, 1.125rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
 .note h2 {
   margin: var(--space-2xl) 0 var(--space-md);
   font-size: var(--text-xl);

@@ -6,7 +6,7 @@ import { ImageResponse } from "next/og";
 
 import { D } from "./data";
 
-export const alt = "Float versus exact accumulation in an NVFP4 dot-product block on ASAP7";
+export const alt = "We laid out the inner loop of Thinking Machines’ Inkling 2 Small";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -65,6 +65,9 @@ export default async function OpengraphImage() {
               lineHeight: 1.06,
             }}
           >
+            We laid out the inner loop of Thinking Machines’ Inkling 2 Small
+          </div>
+          <div style={{ display: "flex", marginTop: 18, maxWidth: 1040, fontSize: 28, fontWeight: 300, lineHeight: 1.2, opacity: 0.75 }}>
             Float versus exact accumulation in an NVFP4 dot-product block on ASAP7
           </div>
         </div>
