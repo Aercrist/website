@@ -10,7 +10,7 @@ import { POSTS } from "./blog/posts";
    github.com/Aercrist/dsv41-accel-study) go under "/research" once they are public. */
 
 const CONTACT = "partners@aercrist.com";
-const UPDATED = "2026-11-26";
+const UPDATED = "2026-11-27";
 
 type Row = {
   title: string;
@@ -82,6 +82,9 @@ const SOCIAL: Row = {
   kind: "external",
 };
 
+/* "/blog" -> "blog": the id each index section carries, for the jump links in the header. */
+const anchor = (path: string) => path.slice(1);
+
 function Arrow({ external }: { external: boolean }) {
   return (
     <svg className="home-row__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden>
@@ -132,6 +135,18 @@ export default function Page() {
           <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
         </div>
         <p className="home-head__meta">Aercrist, Inc. · Delaware</p>
+        {/* Jump links to the index at the foot of the page, so it can be found from the top without moving the story. */}
+        <nav className="home-jump" aria-label="On this page">
+          <ul>
+            {[...SECTIONS.map((s) => s.path), "/contact"].map((path) => (
+              <li key={path}>
+                <a href={`#${anchor(path)}`}>
+                  {path}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       <StoryIntro />
@@ -141,7 +156,7 @@ export default function Page() {
       <StoryBody />
 
       {SECTIONS.map((section) => (
-        <section key={section.path} className="home-sec" aria-labelledby={`sec-${section.label}`}>
+        <section key={section.path} id={anchor(section.path)} className="home-sec" aria-labelledby={`sec-${section.label}`}>
           <h2 id={`sec-${section.label}`} className="home-sec__head">
             <span className="home-sec__path">{section.path}</span>
             <span className="home-sec__label">{section.label}</span>
@@ -156,7 +171,7 @@ export default function Page() {
         </section>
       ))}
 
-      <section className="home-sec" aria-labelledby="sec-contact">
+      <section id="contact" className="home-sec" aria-labelledby="sec-contact">
         <h2 id="sec-contact" className="home-sec__head">
           <span className="home-sec__path">/contact</span>
           <span className="home-sec__label">Contact</span>
