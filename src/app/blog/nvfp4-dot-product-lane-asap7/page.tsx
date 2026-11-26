@@ -15,8 +15,8 @@ const URL = "https://aercrist.com/blog/nvfp4-dot-product-lane-asap7";
 const PUBLISHED = "2026-11-26";
 const STUDY = "https://github.com/Aercrist/inkling2-core-study";
 const MODEL = "https://huggingface.co/thinkingmachines/Inkling-2-Small";
-const TITLE =
-  "Float versus exact accumulation in an NVFP4 dot-product block on ASAP7";
+const TITLE = "We laid out the inner loop of Thinking Machines’ Inkling 2 Small";
+const SUBTITLE = "Float versus exact accumulation in an NVFP4 dot-product block on ASAP7";
 const DESCRIPTION = `The inner loop of Inkling 2 Small's expert layers as a hardware block on the open ASAP7 kit, built two ways: with a floating-point accumulator (${D.rbPs} ps, ${D.rbArea} µm²) and with an exact fixed-point one (${D.fbPs} ps, ${D.fbArea} µm²). What was laid out and simulated, and what was not.`;
 
 export const metadata: Metadata = {
@@ -43,6 +43,7 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   headline: TITLE,
+  alternativeHeadline: SUBTITLE,
   description: DESCRIPTION,
   datePublished: PUBLISHED,
   dateModified: PUBLISHED,
@@ -153,6 +154,7 @@ export default function Page() {
           Ben Blaine
         </p>
         <h1>{TITLE}</h1>
+        <p className="note__sub">{SUBTITLE}</p>
         <p className="note__made">
           The RTL, the checks and this text were produced with AI coding agents,
           directed by the author. Every number is listed with its source in a
