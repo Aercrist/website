@@ -1087,6 +1087,32 @@ textarea.field__input {
 }
 .home-sec {
   margin-top: var(--space-2xl);
+  scroll-margin-top: var(--space-lg);
+}
+/* Home: jump links in the header to the index sections at the foot of the page, in the mono of the section heads. */
+.home-jump {
+  margin-top: var(--space-sm);
+}
+.home-jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-jump a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.home-jump a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .home-sec__head {
   display: flex;
