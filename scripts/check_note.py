@@ -28,8 +28,9 @@ NAMES = [
 ]
 # Literals that are not measurements: (text, reason).
 LITERALS = {
-    "25 November 2026": "date of the note and of the rerun",
-    "Table 1": "label", "Table 2": "label", "Table 3": "label", "Table 4": "label",
+    "26 November 2026": "date of the note",
+    "25 November 2026": "date of the runs",
+    "Table 1": "label", "Table 2": "label", "Table 3": "label", "Table 4": "label", "Table 5": "label",
     "Figure 1": "label", "Figure 2": "label",
     "layer 0": "name of the layer the fixture comes from",
     "expert 0": "name of the expert the fixture comes from",

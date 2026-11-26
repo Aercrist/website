@@ -5,6 +5,12 @@ export type Post = { title: string; description: string; href: string; date: str
 
 export const POSTS: Post[] = [
   {
+    title: "Float versus exact accumulation in an NVFP4 dot-product block on ASAP7",
+    description: "A technical note. The inner loop of Inkling 2 Small as a hardware block, built two ways, with what was laid out and what was not.",
+    href: "/blog/nvfp4-dot-product-lane-asap7",
+    date: "2026-11-26",
+  },
+  {
     title: "We designed a decode chip for DeepSeek-V4.1-Flash",
     description: "An open hardware study. Half of each decode step is wait time. We show what a chip does about it.",
     href: "/blog/deepseek-v41-flash-decode-silicon",

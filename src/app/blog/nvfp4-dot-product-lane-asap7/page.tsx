@@ -9,17 +9,47 @@ import "../note.css";
 /* A technical note. Every number comes from ./data.ts (scripts/export_inkling_note.py reads the
    result files of Aercrist/inkling2-core-study); docs/studies/inkling-note-factsheet.md has one
    row per number with its source. The flip-flop map comes from ./placement.ts
-   (scripts/layout_figure.py reads the routed DEF). Preview: not indexed, not listed. */
+   (scripts/layout_figure.py reads the routed DEF). */
 
+const URL = "https://aercrist.com/blog/nvfp4-dot-product-lane-asap7";
+const PUBLISHED = "2026-11-26";
 const STUDY = "https://github.com/Aercrist/inkling2-core-study";
 const MODEL = "https://huggingface.co/thinkingmachines/Inkling-2-Small";
-const TITLE = "A 16-lane NVFP4 multiply-accumulate block, placed and routed on ASAP7";
+const TITLE = "Float versus exact accumulation in an NVFP4 dot-product block on ASAP7";
 const DESCRIPTION = `The inner loop of Inkling 2 Small's expert layers as a hardware block on the open ASAP7 kit, built two ways: with a floating-point accumulator (${D.rbPs} ps, ${D.rbArea} µm²) and with an exact fixed-point one (${D.fbPs} ps, ${D.fbArea} µm²). What was laid out and simulated, and what was not.`;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  robots: { index: false, follow: false },
+  alternates: { canonical: URL },
+  openGraph: {
+    type: "article",
+    siteName: "Aercrist",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: URL,
+    publishedTime: `${PUBLISHED}T06:00:00.000Z`,
+    authors: ["Ben Blaine"],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: TITLE,
+  description: DESCRIPTION,
+  datePublished: PUBLISHED,
+  dateModified: PUBLISHED,
+  mainEntityOfPage: URL,
+  image: `${URL}/opengraph-image`,
+  author: { "@type": "Person", name: "Ben Blaine", url: "https://aercrist.com/about" },
+  publisher: {
+    "@type": "Organization",
+    name: "Aercrist",
+    url: "https://aercrist.com",
+    logo: { "@type": "ImageObject", url: "https://aercrist.com/press/logos/aercrist-lockup-black.png" },
+  },
 };
 
 const CHECK = [
@@ -42,12 +72,13 @@ const VECTORS = [
 export default function Page() {
   return (
     <article className="note">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <div className="note__col">
         <Link href="/blog" className="note__home">
           Aercrist · Blog
         </Link>
         <p className="note__meta">
-          Technical note · <time dateTime="2026-11-25">25 November 2026</time> · Ben Blaine
+          Technical note · <time dateTime={PUBLISHED}>26 November 2026</time> · Ben Blaine
         </p>
         <h1>{TITLE}</h1>
         <p className="note__made">
@@ -56,10 +87,9 @@ export default function Page() {
         </p>
 
         <p>
-          <a href={MODEL}>Inkling 2 Small</a>, the open-weight model from Thinking Machines, is a {D.paramsBillion}
-          -billion-parameter mixture of experts, and {D.nvfp4ParamPct}% of its parameters are stored as NVFP4:{" "}
-          {D.codeBits}-bit floating-point codes in blocks of {D.blockValues}, with one {D.scaleBits}-bit scale per
-          block. In {D.nvLayers} of its {D.layers} layers the activations going into the expert projections are
+          <a href={MODEL}>Inkling 2 Small</a>, the open-weight model from Thinking Machines, stores{" "}
+          {D.nvfp4ParamPct}% of its parameters as NVFP4: {D.codeBits}-bit floating-point codes in blocks of{" "}
+          {D.blockValues}, with one {D.scaleBits}-bit scale per block. In {D.nvLayers} of its {D.layers} layers the activations going into the expert projections are
           quantized to the same format. The inner loop of the model is therefore a dot product between two
           block-scaled {D.codeBits}-bit vectors. We wrote that loop as a hardware block in two versions, checked both
           bit for bit against software references, and placed and routed them on ASAP7, the open predictive 7 nm
@@ -72,7 +102,8 @@ export default function Page() {
           that adder sets its clock: {D.rbPs} ps at the typical corner ({D.volt} V, {D.temp} °C), in {D.rbArea} µm²
           of standard cells, at {D.rbEnergy} pJ per block. The second keeps the row sum exactly in a {D.fxAccBits}
           -bit fixed-point register and rounds once, at the end of the row. It meets {D.fbPs} ps in {D.fbArea} µm²
-          at {D.fbEnergy} pJ per block. On every real row of the model we tried, the two give the same bits.
+          at {D.fbEnergy} pJ per block. On the one real expert we downloaded, with token rows built from the
+          embeddings of the model, the two give the same bits on every output.
         </p>
       </div>
 
@@ -211,13 +242,6 @@ export default function Page() {
       </div>
 
       <div className="note__col">
-        <p>
-          An <Link href="/blog/inkling-2-small-on-purpose-built-silicon">earlier post</Link> about this study gave
-          speed and cost figures for a whole machine built from this block. They came from a simulator that was
-          within {D.calTol}% of none of the {D.calN} published machines we tried it on, so we have withdrawn them; the
-          last section has the table. Everything else here is one block on a predictive kit.
-        </p>
-
         <h2>The arithmetic</h2>
         <p>
           An NVFP4 value is a {D.codeBits}-bit code: a sign and one of eight magnitudes, {D.magnitudes}. Sixteen
@@ -307,30 +331,69 @@ export default function Page() {
           block of a row, through the compare, the alignment shift, the adder, the normalisation and the rounding,
           into the overflow flag, {D.rbDepth} to {D.r18Depth} cells deep. The overflow logic at the end of that path
           can never fire, because block terms are far too small to overflow binary32 in any row the ports can
-          deliver. We built IEEE behaviour in full, and it sits on the critical path.
+          deliver. We built IEEE behaviour in full, it sits on the critical path, and we have not yet taken it out and
+          rerun the search.
         </p>
         <p>
           The exact-sum version meets {D.fbPs} ps and misses {D.fxFailPs} ps by {D.fxFailBy} ps, but its loop is not
           what limits it. At {D.fbPs} ps the {D.fxAccBits}-bit adder still has {D.fxLoopSlack} ps of slack, and the
           worst path is in S1, from an input register through the products and the adder tree, {D.fbDepth} cells
           deep. S1 is the same logic in both versions, and we left it alone so that only the accumulator differs.
-          With S1 split into two stages the exact-sum version would go faster still, though we did not build
-          that.
+          What the loop can do on its own would show only with S1 split into two stages, which we did not build.
         </p>
         <p>
-          So taking the floating-point adder out of the loop shortens the clock period by {D.fxPeriodCutPct}%, which
-          is {D.fxRatePct}% more blocks per second. It does not make the block smaller, because the exact-sum version
+          Between these two implementations, then, taking the floating-point adder out of the loop shortens the
+          clock period by {D.fxPeriodCutPct}%, which is {D.fxRatePct}% more blocks per second. Neither is tuned: the
+          float adder is the plainest one that works, and the exact-sum version is held back by a stage it shares. It does not make the block smaller, because the exact-sum version
           needs {D.fbFlops} flip-flops against {D.flops} for the wider accumulator and the two extra stages. At the
           same{" "}
           {D.clockPs} ps constraint it is {D.fxArea18Pct}% larger and uses the same energy per block, {D.f18Energy}{" "}
           pJ against {D.energyBlock} pJ. With each version at its own smallest clock it has {D.fxAreaBestPct}% more
-          cells, which still comes to {D.fxAreaTimePct}% less cell area for the same number of blocks per second.
+          cell area, which still comes to {D.fxAreaTimePct}% less cell area for the same number of blocks per second.
         </p>
         <p>
           Each point of the search is one run with one seed, and the slack is not monotonic in the constraint: the
           float version has {D.relSlack1730} ps at {D.relPs1730} ps and {D.setupSlack} ps at {D.clockPs} ps. The last
-          10 or 20 ps of either figure should therefore be read as noise.
+          10 or 20 ps of either figure should therefore be read as noise (Table 2).
         </p>
+      </div>
+
+      <div className="note__col note__col--wide">
+        <div className="post-table-wrap" tabIndex={0}>
+          <table className="post-table">
+            <caption>
+              Table 2. Every run of the two clock searches
+              <small>one placement seed each; a run closes when setup and hold slack are not negative</small>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Version</th>
+                <th scope="col" className="num">
+                  Constraint, ps
+                </th>
+                <th scope="col" className="num">
+                  Setup slack, ps
+                </th>
+                <th scope="col" className="num">
+                  Cell area, µm²
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {D.searchRows.map((r) => (
+                <tr key={r[0] + r[1]}>
+                  <th scope="row">{r[0]}</th>
+                  <td className="num">{r[1]}</td>
+                  <td className="num">{r[2]}</td>
+                  <td className="num">{r[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="note__col">
         <p>
           Of the cell area of the float version at {D.clockPs} ps, {D.areaCombPct}% is multi-input combinational
           cells, {D.areaInvPct}% inverters,{" "}
@@ -366,7 +429,7 @@ export default function Page() {
 
         <h2>Checks</h2>
         <p>
-          A script generates the RTL of both versions and derives every width from the block size. Table 2 lists
+          A script generates the RTL of both versions and derives every width from the block size. Table 3 lists
           the rows the float version and its fixed-weight variants were simulated on in Verilator. The reference is
           a NumPy model, and an integer model of the adder agreed with it on every row both were run on.
         </p>
@@ -376,7 +439,7 @@ export default function Page() {
         <div className="post-table-wrap" tabIndex={0}>
           <table className="post-table">
             <caption>
-              Table 2. What the RTL was simulated on
+              Table 3. What the RTL was simulated on
               <small>a row is one dot product streamed in and one binary32 result compared</small>
             </caption>
             <thead>
@@ -408,8 +471,8 @@ export default function Page() {
 
       <div className="note__col">
         <p>
-          On the real rows no addition is ever inexact. In a sample of {D.covRealAdds} additions from them, the
-          integer model counted none that rounded. The rounding logic is therefore exercised only by the stress and
+          In a sample of {D.covRealAdds} additions from the real rows, the integer model counted none that was
+          inexact. The rounding logic is therefore exercised only by the stress and
           directed rows, where a sample holds {D.covInexact} inexact additions, {D.covTies} ties and{" "}
           {D.covExpCarry} roundings that carry into the exponent. There is no formal proof and no run of a standard
           floating-point suite such as TestFloat.
@@ -420,6 +483,13 @@ export default function Page() {
           mismatch. Two deliberately broken copies of its RTL were run on {D.mutRows} of those rows. Rounding half up
           in place of ties to even gave {D.mutRound} wrong results, and an alignment shift that is off by one gave{" "}
           {D.mutShift}.
+        </p>
+        <p>
+          One weakness is built into all of the above. The RTL, its references and its checkers were all produced
+          by AI agents working from one specification, so their agreement is weaker evidence than a second team
+          would give. The checks that
+          do not share an author are the comparison with PyTorch below, the comparison of our quantizer with the
+          one in TokenSpeed, and the two faults we injected.
         </p>
         <p>
           A second simulator, Icarus Verilog, repeated {D.icarusVectors} rows of the float version and {D.fxIcarus}{" "}
@@ -461,8 +531,7 @@ export default function Page() {
           weight that is {D.romBitUm2} µm² per bit, or about {D.romBitCoreUm2} µm² of core area at the utilization
           of this block. The SRAM allowance used in the last section is {D.sramBitUm2} µm² per bit. The two are not
           like for like, since one is cell area on a predictive kit for a {D.rowBlocks}-entry table and the other a
-          system-level allowance with error correction and routing. They are the same order of magnitude, but we
-          would not read more into them than that.
+          system-level allowance with error correction and routing.
         </p>
         <p>
           Constants fold only when a lane always sees the same weight. We built that case too, as a {D.rowBlocks}
@@ -478,7 +547,7 @@ export default function Page() {
         <div className="post-table-wrap" tabIndex={0}>
           <table className="post-table">
             <caption>
-              Table 3. Fixed weights against reloadable
+              Table 4. Fixed weights against reloadable
               <small>
                 each design placed and routed at {D.clockPs} ps, one block per clock
               </small>
@@ -542,34 +611,26 @@ export default function Page() {
           {D.oneAreaSavePct}% above. Those {D.trapDesigns} designs are kept in the result file and used nowhere.
         </p>
 
-        <h2>One token in blocks</h2>
+        <h2>For scale</h2>
         <p>
-          From the block one can count what the NVFP4 arithmetic of the model costs, for the blocks alone. A decoded
-          token needs {D.macsToken} billion weight multiply-accumulates, of which {D.nvMacsToken} billion (
+          A decoded token needs {D.macsToken} billion weight multiply-accumulates, of which {D.nvMacsToken} billion (
           {D.nvMacsPct}%) are NVFP4 against NVFP4: {D.topK} experts in each of {D.nvLayers} layers, which makes{" "}
-          {D.blocksToken} million blocks. One exact-sum block running at {D.fbPs} ps without a pause would need{" "}
-          {D.fxLaneSeconds} s per token and, at the {D.fbEnergy} pJ measured on one row, {D.fxEnergyToken} mJ. At{" "}
-          {D.kTok} tokens per second, which is only a convenient unit here, that is {D.fxKBlocks} blocks,{" "}
-          {D.fxKAreaMm2} mm² of cells and {D.fxKPowerW} W, with no memory, wiring or control.
+          {D.blocksToken} million blocks. One exact-sum block at {D.fbPs} ps would need {D.fxLaneSeconds} s for
+          them, and {D.fxEnergyToken} mJ at the energy simulated above, which leaves out glitches, memory, wiring
+          and control. The MXFP8 and BF16 parts of the model need lanes of their own, which we did not build.
         </p>
-        <p>
-          Those blocks read {D.nvBytesToken} GB of NVFP4 weights per token, so at the same rate they need{" "}
-          {D.kNvTraffic} TB/s of weights delivered to them, {D.kNvTrafficX} times the {D.h200Bw} TB/s memory
-          bandwidth of an H200. The whole model reads {D.bytesToken} GB per token when a request is decoded on its
-          own.
-        </p>
-        <p>The MXFP8 and BF16 parts of the model need lanes of their own, which we did not build.</p>
 
         <h2>The earlier post</h2>
         <p>
-          The earlier post said that a machine built from this block would be {D.oldSpeedLow} to {D.oldSpeedHigh}{" "}
+          An <Link href="/blog/inkling-2-small-on-purpose-built-silicon">earlier post</Link> about this study
+          said that a machine built from this block would be {D.oldSpeedLow} to {D.oldSpeedHigh}{" "}
           times as fast for one user as a GPU system and give about {D.oldTpj} times the tokens per joule. Both
           figures came from a simulator. Its time per weight operation was not derived from this block but taken
           from the published speed of a wafer-scale machine on another model ({D.borrowedUs} µs per operation).
         </p>
         <p>
           When we ran the same simulator on Llama 3.1 8B for {D.calN} machines whose speeds are published, it was
-          within {D.calTol}% of none of them (Table 4). For {D.calBounds} of the {D.calN} its figure is only an upper
+          within {D.calTol}% of none of them (Table 5). For {D.calBounds} of the {D.calN} its figure is only an upper
           bound, which says little, and for the other two it is off by {D.errH200}% and {D.errHc1}%. With errors
           that large on machines that exist, we cannot use it to rank one that does not, so we have withdrawn both
           ratios.
@@ -580,7 +641,7 @@ export default function Page() {
         <div className="post-table-wrap" tabIndex={0}>
           <table className="post-table">
             <caption>
-              Table 4. The simulator against published speeds
+              Table 5. The simulator against published speeds
               <small>Llama 3.1 8B, tokens per second for one request; errors computed before rounding</small>
             </caption>
             <thead>

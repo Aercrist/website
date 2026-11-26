@@ -1,6 +1,6 @@
 # Fact sheet of the technical note on the NVFP4 block
 
-One row per number in the note, generated from the files of `Aercrist/inkling2-core-study` at `a425f8b`.
+One row per number in the note, generated from the files of `Aercrist/inkling2-core-study` at `4cd0257`.
 Evidence classes: laid out (report of the place-and-route tools on the routed design), simulated (RTL or
 gate-level simulation, including power from simulated activity), counted (arithmetic on the headers of the
 published checkpoint), spec (the definition of the block), arithmetic (computed from other rows, formula in
@@ -237,6 +237,7 @@ withdrawn).
 | relFailBy | 0.8 ps | setup violation at that constraint | after routing | laid out | same |
 | fxFailPs | 1,140 ps | largest constraint the exact-sum block failed | 10 ps below its smallest closing constraint | laid out | exact_sum_variant.silicon.clock_search.fx |
 | fxFailBy | 8.4 ps | setup violation at that constraint | after routing | laid out | same |
+| searchRows | (table) | constraint, setup slack and cell area of every run of the two clock searches | one placement seed each | laid out | exact_sum_variant.silicon.clock_search.{rel,fx}.all_points |
 | relSearchRuns | 7 runs | clock constraints tried for the float block | one placement seed each | laid out | exact_sum_variant.silicon.clock_search.rel.all_points |
 | fxSearchRuns | 10 runs | clock constraints tried for the exact-sum block | one placement seed each | laid out | exact_sum_variant.silicon.clock_search.fx.all_points |
 | relSlack1730 | 29.8 ps | setup slack of the float block at a 1,730 ps constraint | larger than at 1,800 ps: the slack is not monotonic | laid out | same |
