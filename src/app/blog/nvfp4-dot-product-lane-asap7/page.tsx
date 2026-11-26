@@ -155,8 +155,8 @@ export default function Page() {
         <h1>{TITLE}</h1>
         <p className="note__made">
           The RTL, the checks and this text were produced with AI coding agents,
-          directed by the author. Every number is traced to a result file of the
-          study, and the repository is linked at the end.
+          directed by the author. Every number is listed with its source in a
+          fact sheet in the study&apos;s repository, which is linked at the end.
         </p>
 
         <p>
@@ -349,10 +349,10 @@ export default function Page() {
           of magnitude at most {D.dMax}, which needs {D.dBits} bits with its
           sign. Multiplying |D| by the two scale significands, {D.mantBits} bits
           each with the leading one, gives a block term of at most {D.pBits}{" "}
-          bits. Its exponent is the sum of the two scale exponents. The term is
-          still exact and fits the {D.sigBits}-bit significand of a binary32
-          number, so the only rounding in the whole dot product happens when a
-          term is added to the running sum.
+          bits. Its exponent is the sum of the two scale exponents, less a
+          constant. The term is still exact and fits the {D.sigBits}-bit
+          significand of a binary32 number, so the only rounding in the whole
+          dot product happens when a term is added to the running sum.
         </p>
         <p>
           The block does that addition as IEEE 754 defines it, round to nearest
@@ -375,10 +375,11 @@ export default function Page() {
         <p>
           The two definitions are different functions. They agree whenever no
           intermediate addition of the first one rounds, and on the real expert
-          we have, that is always: all {D.defsReal} outputs of its two
-          projections are bit-identical. With random codes and scale bytes in
-          the range the real weights use, they agree on {D.defsRangePct}% of
-          outputs, and with fully random scales on {D.defsRandomPct}%.
+          we have, that is always: in the two reference models, all {D.defsReal}{" "}
+          outputs of its two projections are bit-identical. With random codes
+          and scale bytes in the range the real weights use, they agree on{" "}
+          {D.defsRangePct}% of outputs, and with fully random scales on{" "}
+          {D.defsRandomPct}%.
         </p>
 
         <h2>The pipeline</h2>
@@ -422,9 +423,9 @@ export default function Page() {
           sign and shifts the term left by 0 to {D.fxShiftMax} places into a{" "}
           {D.fxTermBits}-bit word, and its S4 is a single {D.fxAccBits}-bit
           adder, which is the only loop. Two more stages after the loop take the
-          magnitude of the sum, count its leading zeros, normalise and round.
-          They work once per row, so the result appears {D.fxLatency} clocks
-          after the last block where the float version needs {D.latency}.
+          magnitude of the sum, count its leading zeros, normalise and round, so
+          the result appears {D.fxLatency} clocks after the last block where the
+          float version needs {D.latency}. Their registers load once per row.
         </p>
 
         <h2>Place and route</h2>
@@ -442,14 +443,14 @@ export default function Page() {
           We searched the clock constraint of each version down to 10 ps,{" "}
           {D.relSearchRuns} runs for the first and {D.fxSearchRuns} for the
           second (Table 1). The float version meets {D.rbPs} ps and misses{" "}
-          {D.relFailPs} ps by {D.relFailBy} ps. In every run its worst path is
-          the accumulator loop, {D.rbDepth} to {D.r18Depth} cells deep. It runs
-          from the flag that marks the first block of a row, through the
-          compare, the alignment shift, the adder, the normalisation and the
-          rounding, into the overflow flag. The overflow logic at the end of
-          that path can never fire, because block terms are far too small to
-          overflow binary32 in any row the ports can deliver. It is on the path
-          only because we built IEEE behaviour in full, and we have not yet
+          {D.relFailPs} ps by {D.relFailBy} ps. At {D.rbPs} and {D.clockPs} ps
+          its worst path is the accumulator loop, {D.rbDepth} and {D.r18Depth}{" "}
+          cells deep. It runs from the flag that marks the first block of a row,
+          through the compare, the alignment shift, the adder, the normalisation
+          and the rounding, into the overflow flag. The overflow logic at the
+          end of that path can never fire, because block terms are far too small
+          to overflow binary32 in any row the ports can deliver. It is on the
+          path only because we built the IEEE overflow case, and we have not yet
           taken it out and rerun the search.
         </p>
         <p>
@@ -466,8 +467,8 @@ export default function Page() {
           Each point of the search is one run with one seed, and the slack is
           not monotonic in the constraint: the float version has{" "}
           {D.relSlack1730} ps at {D.relPs1730} ps and {D.setupSlack} ps at{" "}
-          {D.clockPs} ps. So read the last 10 or 20 ps of either figure as noise
-          (Table 2).
+          {D.clockPs} ps. We did not measure the spread over seeds, so we would
+          not lean on the last 10 ps of either figure (Table 2).
         </p>
         <p>
           Between these two implementations, taking the floating-point adder out
@@ -475,11 +476,11 @@ export default function Page() {
           {D.fxRatePct}% more blocks per second. Neither is tuned: the float
           adder is the plainest one that works, and the exact-sum version is
           held back by a stage it shares. It does not make the block smaller,
-          because the wider accumulator and the two extra stages take the
+          mostly because the wider accumulator and the two extra stages take the
           exact-sum version to {D.fbFlops} flip-flops, against {D.flops}. At the
           same {D.clockPs} ps constraint it is {D.fxArea18Pct}% larger and uses
-          the same energy per block, {D.f18Energy} pJ against {D.energyBlock}{" "}
-          pJ. With each version at its own smallest clock it has{" "}
+          nearly the same energy per block, {D.f18Energy} pJ against{" "}
+          {D.energyBlock} pJ. With each version at its own smallest clock it has{" "}
           {D.fxAreaBestPct}% more cell area, which still comes to{" "}
           {D.fxAreaTimePct}% less cell area for the same number of blocks per
           second.
@@ -618,20 +619,21 @@ export default function Page() {
       <div className="note__col">
         <p>
           In a sample of {D.covRealAdds} additions from the real rows, the
-          integer model counted none that was inexact. So the rounding logic is
-          exercised only by the stress and directed rows, where a sample holds{" "}
-          {D.covInexact} inexact additions, {D.covTies} ties and {D.covExpCarry}{" "}
-          roundings that carry into the exponent. There is no formal proof and
-          no run of a standard floating-point suite such as TestFloat.
+          integer model counted none that was inexact. So the real rows do not
+          exercise the rounding logic at all. The random, stress and directed
+          rows do: a sample of the stress and directed rows holds {D.covInexact}{" "}
+          inexact additions, {D.covTies} ties and {D.covExpCarry} roundings that
+          carry into the exponent. There is no formal proof and no run of a
+          standard floating-point suite such as TestFloat.
         </p>
         <p>
-          The exact-sum version went through the same groups, with rows of up to{" "}
-          {D.fxMaxBlocks} blocks and more cases for its final rounding, against
-          a reference that sums with Python integers: {D.fxVectors} rows, no
-          mismatch. Two deliberately broken copies of its RTL were run on{" "}
-          {D.mutRows} of those rows. Rounding half up in place of ties to even
-          gave {D.mutRound} wrong results, and an alignment shift that is off by
-          one gave {D.mutShift}.
+          The exact-sum version went through the real, random, directed and
+          stress groups, with rows of up to {D.fxMaxBlocks} blocks and more
+          cases for its final rounding, against a reference that sums with
+          Python integers: {D.fxVectors} rows, no mismatch. Two deliberately
+          broken copies of its RTL were run on {D.mutRows} of those rows.
+          Rounding half up in place of ties to even gave {D.mutRound} wrong
+          results, and an alignment shift that is off by one gave {D.mutShift}.
         </p>
         <p>
           One weakness is built into all of the above. The RTL, its references
@@ -642,10 +644,11 @@ export default function Page() {
           the one in TokenSpeed, and the two faults we injected.
         </p>
         <p>
-          A second simulator, Icarus Verilog, repeated {D.icarusVectors} rows of
-          the float version and {D.fxIcarus} of the exact-sum version. After
-          place and route, every routed netlist was simulated again at gate
-          level on its power rows and gave the same bits as its reference.
+          A second simulator, Icarus Verilog, repeated {D.icarusRel} rows of the
+          float version, {D.icarusFixed} of a fixed-weight module and{" "}
+          {D.fxIcarus} of the exact-sum version. After place and route, every
+          routed netlist was simulated again at gate level on its power rows and
+          gave the same bits as its reference.
         </p>
         <p>
           The float reference was compared with{" "}
@@ -665,12 +668,14 @@ export default function Page() {
           {D.rowBlocks} exact terms in block order.
         </p>
         <p>
-          The token rows in all of this are not activations of the running
-          model, which would need all {D.fileGb} GB of it loaded. They are real
-          token-embedding rows, normalised and scaled by the real normalisation
-          weights of layer 0, and then quantized by our own quantizer. On every
-          row we compared, it gave the same codes and scales as the one in
-          TokenSpeed, an open serving engine for this model.
+          None of the token rows are activations of the running model, which
+          would need all {D.fileGb} GB of it loaded. The most realistic ones are
+          real token-embedding rows, normalised and scaled by the real
+          normalisation weights of layer 0 and then quantized by our own
+          quantizer, with the outputs of the first projection on them as inputs
+          to the second. The rest are synthetic. On every row we compared, it
+          gave the same codes and scales as the one in TokenSpeed, an open
+          serving engine for this model.
         </p>
 
         <h2>Fixed weights</h2>
@@ -678,26 +683,28 @@ export default function Page() {
           The generator has a second mode in which the weights of one row are
           constants. We placed and routed it for {D.fixedRows} real rows of the
           model, at the same clock and the same one block per clock. At that
-          rate each of the {D.blockValues} lanes meets {D.rowBlocks} different
-          weights in turn. The constants then become a table of {D.rowBlocks}{" "}
-          entries of {D.tableBits} bits, addressed by a block counter, and the
-          multipliers behind the table cannot fold. Synthesis builds exactly
-          that: a table in logic with registered outputs, in front of the same
-          datapath. So the result is larger than the reloadable block:{" "}
-          {D.fixedArea} µm² ({D.fixedAreaLow} to {D.fixedAreaHigh} across the
-          rows) against {D.cellArea} µm², and {D.fixedEnergy} pJ per block
-          against {D.relEnergySame} pJ on the same rows.
+          rate each of the {D.blockValues} lanes takes its weight from{" "}
+          {D.rowBlocks} table entries in turn. The constants then become a table
+          of {D.rowBlocks} entries of {D.tableBits} bits, addressed by a block
+          counter, and the multipliers behind the table cannot fold. Synthesis
+          builds exactly that: a table in logic with registered outputs, in
+          front of the same datapath. So the result is larger than the
+          reloadable block: {D.fixedArea} µm² ({D.fixedAreaLow} to{" "}
+          {D.fixedAreaHigh} across the rows) against {D.cellArea} µm², and{" "}
+          {D.fixedEnergy} pJ per block against {D.relEnergySame} pJ on the same
+          rows.
         </p>
         <p>
           The comparison does put a price on the table: between a row with one
-          repeated block and a real row, each additional hard-wired weight costs{" "}
-          {D.perWeight} µm² of cells. At {D.bitsPerWeight} stored bits per
-          weight that is {D.romBitUm2} µm² per bit, or about {D.romBitCoreUm2}{" "}
-          µm² of core area at the utilization of this block. The SRAM allowance
-          used in the section on the earlier post is {D.sramBitUm2} µm² per bit.
-          The two are not like for like, since one is cell area on a predictive
-          kit for a {D.rowBlocks}-entry table and the other a system-level
-          allowance with error correction and routing.
+          repeated block and a real row, the fixed block grows by {D.perWeight}{" "}
+          µm² of cells per added weight. That slope comes from two points, and
+          it counts the table, its output registers and the multipliers that
+          fold in the one-block case. At {D.bitsPerWeight} stored bits per
+          weight it is {D.romBitUm2} µm² per bit. The SRAM allowance used in the
+          section on the earlier post is {D.sramBitUm2} µm² per bit. The two are
+          not like for like, since one is cell area on a predictive kit for a{" "}
+          {D.rowBlocks}-entry table and the other a system-level allowance with
+          error correction and routing.
         </p>
         <p>
           Constants fold only when a lane always sees the same weight. We built
@@ -705,10 +712,10 @@ export default function Page() {
           -block row whose {D.blockValues} weights repeat in every block. There
           the fixed block is {D.oneArea} µm², {D.oneAreaSavePct}% smaller than
           the reloadable block, and it uses {D.oneEnergySavePct}% less energy
-          for the same work. The multipliers turn into wiring and the weight
-          registers go away ({D.oneFlops} flip-flops against {D.flops}), but the
-          adder tree, the scale multiplier, the normaliser and the accumulator
-          are unchanged, and they bound the gain.
+          for the same work. The multipliers turn into wiring, zero weights drop
+          out of the adder tree and the weight registers go away ({D.oneFlops}{" "}
+          flip-flops against {D.flops}). What remains, above all the
+          accumulator, does not shrink with constants, and that bounds the gain.
         </p>
       </div>
 
@@ -807,10 +814,10 @@ export default function Page() {
           about this study said that a machine built from this block would be{" "}
           {D.oldSpeedLow} to {D.oldSpeedHigh} times as fast for one user as a
           GPU system and give about {D.oldTpj} times the tokens per joule. Both
-          figures came from a simulator. Its time per weight operation was not
-          derived from this block but taken from the published speed of a
-          wafer-scale machine on another model ({D.borrowedUs} µs per
-          operation).
+          figures came from a simulator. Its time per matrix-vector product was
+          not derived from this block but taken from the published speed of a
+          wafer-scale machine on another model ({D.borrowedUs} µs, with{" "}
+          {D.calOps} such products per token).
         </p>
         <p>
           When we ran the same simulator on Llama 3.1 8B for {D.calN} machines

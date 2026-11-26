@@ -192,11 +192,6 @@ def main() -> int:
     fact("termExpLow", "−20", "", "smallest exponent of a block term", "", "spec", in_spec(r"exponent lies in\s+\[-20, 8\]"))
     fact("termBoundExp", "27", "", "block terms are smaller than 2 to this power", "2,304 x 15 x 15 x 2^8 = 132,710,400 < 2^27", "arithmetic", "rtl/nvfp4/SPEC.md section 2")
     fact("termMax", "1.33e8", "", "largest magnitude of a block term", "", "spec", in_spec(r"1\.33e8"))
-    # An exact fixed-point accumulator: terms are multiples of 2^-20 below 2^27; 288 of them stay below 2^36.
-    term_max = 2304 * 15 * 15 * 2.0 ** 8
-    assert term_max < 2 ** 27 and 288 * term_max < 2 ** 36
-    fact("fixedPointBits", str(36 + 20 + 1), "bits", "width of a fixed-point accumulator that holds every partial sum of a 288-block row exactly", "terms are multiples of 2^-20 and below 2^27; 288 terms stay below 2^36; one sign bit. Not built", "arithmetic", "rtl/nvfp4/SPEC.md section 2")
-
     # ---- checks
     vec = V["vectors"]
     assert vec["pass"] and vec["mismatches_total"] == 0
@@ -232,6 +227,8 @@ def main() -> int:
     fact("covRealAdds", n0(covr["effective addition"] + covr["effective subtraction"]), "additions", "additions in a sample of the real rows, none of them inexact", "counted by the same model", "simulated", CS)
     ic = V["icarus"]
     assert ic["reloadable_mismatches"] == 0 and ic["fixed_mismatches"] == 0
+    fact("icarusRel", n0(ic["reloadable_real_vectors"]), "rows", "rows of the float block repeated in Icarus", "", "simulated", "verification.icarus")
+    fact("icarusFixed", n0(ic["fixed_real_vectors"]), "rows", "rows of a fixed-weight module repeated in Icarus", "", "simulated", "verification.icarus")
     fact("icarusVectors", n0(ic["reloadable_real_vectors"] + ic["fixed_real_vectors"]), "rows", "rows repeated in a second simulator", "Icarus Verilog, RTL", "simulated", "verification.icarus")
     t = V["torch"]["sets"]["w13 (4608 x 4608) x 512 embedding-derived tokens"]
     assert t["engine_vs_torch_linear"]["bit_identical_fraction"] == 1.0
@@ -381,6 +378,7 @@ def main() -> int:
     fact("calBounds", str(len(bounds)), "machines", "machines for which the simulator's figure is an upper bound by construction", "Cerebras and Groq: nothing but the pass over the weights is on the clock", "modelled", "results/calibration_llama.json rows.*.how")
     fact("calN", str(cal["n"]), "machines", "machines in that check", "", "modelled", "results/calibration_llama.json n")
     fact("calTol", pct(cal["tolerance"]), "%", "tolerance of that check", "", "modelled", "results/calibration_llama.json tolerance")
+    fact("calOps", n0(cal["weight_ops_per_token"]), "products", "matrix-vector products per token of Llama 3.1 8B in that simulator", "", "modelled", "results/calibration_llama.json weight_ops_per_token")
     fact("borrowedUs", nf(cal["op_total_s_us"], 2), "µs", "time per weight operation the machine model took from a published wafer-scale machine", "Llama 3.1 8B", "modelled", "results/calibration_llama.json op_total_s_us; docs/04_results.md")
 
     earlier = (SITE / "src/app/blog/inkling-2-small-on-purpose-built-silicon/data.ts").read_text()
@@ -438,7 +436,7 @@ def main() -> int:
     fact("fxPeriodCutPct", pct(1 - rt["fx_at_best_over_rel_at_best"]["clock_period"]), "%", "shorter clock period of the exact-sum block, each at its smallest closing clock", "1 - fbPs / rbPs", "arithmetic", "exact_sum_variant.silicon.ratios")
     fact("fxRatePct", pct(fb["clock_mhz"] / rb["clock_mhz"] - 1), "%", "more blocks per second, each at its smallest closing clock", "rbPs / fbPs - 1", "arithmetic", "same")
     fact("fxAreaBestPct", pct(rt["fx_at_best_over_rel_at_best"]["cell_area"] - 1), "%", "more cell area, each at its smallest closing clock", "fbArea / rbArea - 1", "arithmetic", "same")
-    fact("fxArea18Pct", pct(rt["fx_over_rel_at_common_clock"]["cell_area"] - 1), "%", "more cell area at the same 1,800 ps constraint", "f18Area / cellArea - 1", "arithmetic", "same")
+    fact("fxArea18Pct", pct(rt["fx_over_rel_at_common_clock"]["cell_area"] - 1, 1), "%", "more cell area at the same 1,800 ps constraint", "f18Area / cellArea - 1", "arithmetic", "same")
     fact("fxAreaTimePct", pct(1 - fb["cell_area_um2"] * fb["clock_period_ps"] / (rb["cell_area_um2"] * rb["clock_period_ps"])), "%", "less cell area for the same number of blocks per second", "1 - (fbArea x fbPs) / (rbArea x rbPs)", "arithmetic", "same")
     XD = X["design"]
     fact("fxAccBits", str(XD["accumulator_bits"]), "bits", "width of the exact-sum accumulator", "two's complement, unit 2^-20", "spec", "exact_sum_variant.design; rtl/nvfp4/SPEC.md section 5")
@@ -478,7 +476,7 @@ def main() -> int:
 
     # ---- the picture (a rerun of the same RTL, constraints and flow, 2026-11-25)
     fact("picUmPerPx", "0.02", "µm per pixel", "resolution the layout picture was saved at", "OpenROAD save_image", "laid out", "rerun of rel:1800 on 2026-11-25")
-    fact("picSlack", "23.3", "ps", "setup slack of the rerun", "equals the committed run", "laid out", "rerun: finish__timing__setup__ws 23.3443")
+    fact("picSlack", "23.3", "ps", "setup slack of the rerun", "equals the committed run", "laid out", "results/silicon.json exact_sum_variant.silicon.existing_run_measured_again; flow report finish__timing__setup__ws 23.3443")
     assert abs(519.558 - (run["cell_area_um2"] + a["tap_cell"])) < 0.01, "the rerun's stdcell area is the committed cell area plus tap cells"
     assert 4839 - run["count_by_class"]["tap_cell"] == run["cells"]
     fact("picCells", n0(4839 - run["count_by_class"]["tap_cell"]), "cells", "cells of the rerun without tap cells", "the flow reports 4,839 with the 291 tap cells; equals the committed run", "laid out", "rerun: finish__design__instance__count__stdcell")

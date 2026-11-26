@@ -509,3 +509,21 @@ Inkling repo: read only. Its flow is rerun in scratch for the layout picture.
   `/blog/nvfp4-dot-product-lane-asap7` (not indexed, not listed). Number trace passes. First prose
   lint: sentences too long (mean 24 words, 34% of 30 or more), paragraphs too even.
 - Next: cold reads, revision, screenshots, Gate T1.
+
+## 17. Status log, 2026-11-26
+
+- Plan revision 3 approved (baseline first; Inkling repo to go public, pushes allowed; byline at the top with the AI line).
+- Baseline built in the Inkling study: `nvfp4_dot_fx`, exact 57-bit sum, one rounding per row. Closes at 1,150 ps
+  against 1,620 ps for the float block; 9% more cell area at the smallest clocks, 12.5% more at 1,800 ps, nearly the
+  same energy per block; its limit is the shared stage S1. Same bits as the float block on all 3,538,944 outputs of
+  the real expert. Reviewed: RTL read, checks rerun, a third fault injected and caught, three runs compared with raw
+  reports.
+- Round 2 of the three reads on draft 2. Stop test: reads through Checks, would forward. Tell test: about 15% "machine
+  filler" by paragraph 3 (round 1: 55%). Claim audit: two arithmetic slips and 19 wordings that claimed slightly more
+  than the evidence; all fixed. Reads kept in `inkling-note-reads-round2.md`.
+- On the user's instruction the note went to production without a human read (Gate T1 skipped by the user): title
+  "Float versus exact accumulation in an NVFP4 dot-product block on ASAP7". The old Inkling post was left untouched.
+- Study repo: `main` brought up to date without force (new commit on top of the published one); README notice that
+  the system-level figures are withdrawn. The repo is still private: only the owner can change that.
+- Bonsai: lane results committed; power on real activations within 0.1% (reloadable) and 0.5-6% lower (fixed) of the
+  synthetic run. Step 2b (multiplier, Hadamard) not started; brief written.
