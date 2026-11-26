@@ -1,0 +1,300 @@
+/* Technical notes: one reading column on paper, with a plain head, prose, figures and tables.
+   No hero band, no stat strip, no pull quotes. Tokens come from tokens.css; tables reuse the
+   .post-table rules in post.css. */
+
+.note {
+  padding-top: calc(var(--space-3xl) + var(--space-lg));
+  padding-bottom: var(--space-3xl);
+  color: var(--color-ink);
+}
+.note__col {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(44rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+/* Figures and tables may run wider than the text column. */
+.note__col--wide {
+  max-width: calc(60rem + 2 * var(--gutter));
+}
+
+.note .note__home {
+  display: inline-block;
+  margin-bottom: var(--space-xl);
+  color: var(--color-ink-2);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+.note .note__home:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+.note__meta {
+  color: var(--color-ink-2);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+/* One line under the title that says how the note was made. */
+.note .note__made {
+  margin: 0 0 var(--space-xl);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.note h1 {
+  margin: var(--space-sm) 0 var(--space-md);
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 2vw + 1.25rem, 2.75rem);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.note h2 {
+  margin: var(--space-2xl) 0 var(--space-md);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.note p {
+  max-width: none;
+  line-height: 1.65;
+}
+.note p + p {
+  margin-top: var(--space-md);
+}
+.note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 0.18em;
+}
+.note a:hover {
+  text-decoration-color: var(--color-ink);
+}
+.note code {
+  font-family: var(--font-outlier);
+  font-size: 0.92em;
+}
+.note ul {
+  margin: var(--space-md) 0 0;
+  padding-left: 1.25em;
+  line-height: 1.65;
+}
+.note li + li {
+  margin-top: var(--space-xs);
+}
+
+.note figure {
+  margin: var(--space-xl) 0;
+}
+.note__frame {
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.note__frame--dark {
+  background: #000;
+}
+.note__frame img,
+.note__frame svg {
+  width: 100%;
+  height: auto;
+}
+.note figcaption {
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.note figcaption b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.note .post-table-wrap {
+  margin: var(--space-xl) 0 var(--space-sm);
+}
+.note .post-table {
+  min-width: 34rem;
+}
+.note .post-table td.num,
+.note .post-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Column heads of a wide table may wrap; the numbers under them may not. */
+.note .post-table th.num {
+  white-space: normal;
+}
+.note .note__tablenote {
+  margin: var(--space-sm) 0 var(--space-xl);
+}
+.note__tablenote {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.note__foot {
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.note__foot p + p {
+  margin-top: var(--space-sm);
+}
+
+.note sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+/* Two panels of one figure, side by side when there is room. */
+.note__pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+@media (min-width: 48rem) {
+  .note__pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.note__frame img {
+  display: block;
+}
+/* A wide drawing scrolls sideways on a narrow screen instead of shrinking its text. */
+.note__scroll {
+  overflow-x: auto;
+}
+.note__scroll svg {
+  min-width: 52rem;
+}
+.note__scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.note .note__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.note .note__legend li + li {
+  margin-top: 0;
+}
+.note__legend b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.note__swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+}
+
+/* Drawings. Text wears the text inks; the stage colours are set inline on the marks. */
+.note-svg {
+  display: block;
+}
+.note-svg text {
+  font-family: var(--font-outlier);
+  fill: var(--color-ink);
+}
+.note-svg .note-svg__head {
+  font-size: 16px;
+  font-weight: 600;
+}
+.note-svg .note-svg__text {
+  font-size: 13.5px;
+}
+.note-svg .note-svg__small {
+  font-size: 12.5px;
+  fill: var(--color-ink-2);
+}
+/* The map is drawn at 20 units per micrometre and shown at about half that, so its text is larger. */
+.note-svg .note-svg__map-small {
+  font-size: 21px;
+  fill: var(--color-ink-2);
+}
+.note-svg .note-svg__map-label {
+  font-size: 27px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-paper);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+.note-svg__box {
+  fill: var(--color-paper);
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+.note-svg__box--loop {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+.note-svg__wire {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+.note-svg__wire--loop {
+  stroke-width: 2.5;
+}
+.note-svg__leader {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+.note-svg__fill {
+  fill: var(--color-ink);
+}
+.note-svg__die {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+.note-svg__core {
+  fill: var(--color-paper);
+  stroke: var(--color-rule);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.note-svg__pin {
+  fill: var(--color-muted);
+}
+.note-svg__pin--out {
+  fill: var(--color-ink);
+}
+.note-svg__flop {
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+.note-svg__ring {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+.note-svg__scale {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
