@@ -7,7 +7,8 @@
 The page text is read from the built HTML (headings, paragraphs, lists, captions, table cells and
 the text inside drawings). A number passes when it is a value in src/app/blog/SLUG/data.ts, or part
 of a name listed in NAMES below (a format, a product, a standard), or one of the few literals in
-LITERALS, each with its reason. Anything else is reported and the script exits with 1.
+LITERALS, each with its reason. Both lists are kept per note (PER_SLUG). Anything else is reported
+and the script exits with 1.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 
 # Names that contain digits. They are removed from the text before numbers are looked for.
+# These two lists are the NVFP4 note's (nvfp4-dot-product-lane-asap7).
 NAMES = [
     "Inkling 2 Small", "NVFP4", "MXFP8", "BF16", "FP32", "FP8", "E4M3", "E2M1", "binary32", "ASAP7",
     "IEEE 754", "Llama 3.1 8B", "WSE-3", "HC1", "H200", "7 nm", "M5", "M6", "S0", "S1", "S2", "S3", "S4",
@@ -35,6 +37,20 @@ LITERALS = {
     "layer 0": "name of the layer the fixture comes from",
     "expert 0": "name of the expert the fixture comes from",
     "5 µm": "scale bar of Figure 1",
+}
+
+# The Ternary Bonsai note (ternary-bonsai-lane-asap7).
+BONSAI_NAMES = ["Ternary Bonsai 2.5 27B", "7 nm", "Inkling 2 Small"]
+BONSAI_LITERALS = {
+    "27 November 2026": "date of the note",
+    "Table 1": "label", "Table 2": "label", "Table 3": "label", "Table 4": "label",
+    "Figure 1": "label", "Figure 2": "label", "Figure 3": "label",
+    "−1, 0 or +1": "the three ternary weight values",
+}
+
+PER_SLUG = {
+    "nvfp4-dot-product-lane-asap7": (NAMES, LITERALS),
+    "ternary-bonsai-lane-asap7": (BONSAI_NAMES, BONSAI_LITERALS),
 }
 
 SKIP = {"script", "style", "noscript", "template", "head"}
@@ -138,6 +154,7 @@ def numbers(text: str) -> list[str]:
 
 def main() -> int:
     slug = sys.argv[1]
+    names, literals = PER_SLUG[slug]
     lines = page_lines(slug)
     if "--text" in sys.argv:
         Path(sys.argv[sys.argv.index("--text") + 1]).write_text(as_text(lines))
@@ -151,9 +168,9 @@ def main() -> int:
     count = 0
     for kind, text in lines:
         clean = text.replace("2^", " ")
-        for lit in LITERALS:
+        for lit in literals:
             clean = clean.replace(lit, " ")
-        for name in NAMES:
+        for name in names:
             clean = clean.replace(name, " ")
         for n in numbers(clean):
             count += 1
