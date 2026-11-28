@@ -22,6 +22,7 @@ such rows, and then the formula is in the row. Evidence classes:
   cited       a constant from a published source (key in the study's docs/sources.md)
   arithmetic  computed from other rows; the study's budget lines are of this class
   estimated   depends on the Hadamard unit at N = 1024, which was not laid out
+  setting     a choice of the flow or the run: corner, constraints, floorplan, search grid
 
 Each number is rounded to the precision of the least precise input under it: a line that rests on a
 cited constant with two significant figures gets two.
@@ -40,7 +41,7 @@ SITE = Path(__file__).resolve().parent.parent
 SLUG = "ternary-bonsai-lane-asap7"
 OUT_TS = SITE / f"src/app/blog/{SLUG}/data.ts"
 OUT_MD = SITE / "docs/studies/bonsai-note-factsheet.md"
-CLASSES = {"measured", "counted", "cited", "arithmetic", "estimated"}
+CLASSES = {"measured", "counted", "cited", "arithmetic", "estimated", "setting"}
 
 FACTS: list[dict] = []
 
@@ -162,14 +163,14 @@ def main() -> int:
     # ---- the flow
     libs = " ".join(lane["flow"]["libraries"])
     assert "nom_voltage:0.7" in libs and "nom_temperature:25" in libs and "_RVT_TT_" in libs
-    fact("volt", "0.70", "V", "supply of the library corner", "measured", "results/lane.json:flow.libraries")
-    fact("temp", "25", "°C", "temperature of the library corner", "measured", "results/lane.json:flow.libraries")
+    fact("volt", "0.70", "V", "supply of the library corner", "setting", "results/lane.json:flow.libraries")
+    fact("temp", "25", "°C", "temperature of the library corner", "setting", "results/lane.json:flow.libraries")
     assert "0.2 * $clk_period" in lane["flow"]["constraint_sdc"]
-    fact("ioPct", "20", "%", "input and output delay as a share of the clock period", "measured", "results/lane.json:flow.constraint_sdc")
+    fact("ioPct", "20", "%", "input and output delay as a share of the clock period", "setting", "results/lane.json:flow.constraint_sdc")
     assert H["fwht_n64"]["floorplan"]["change_from_lane_config"] == "none"
-    fact("util", str(H["fwht_n64"]["floorplan"]["core_utilization_percent"]), "%", "target core utilization of the lane floorplan", "measured",
+    fact("util", str(H["fwht_n64"]["floorplan"]["core_utilization_percent"]), "%", "target core utilization of the lane floorplan", "setting",
          "results/fwht.json:designs.fwht_n64.floorplan (lane config, unchanged)")
-    fact("stepPs", str(lane["flow"]["search"]["step_ps"]), "ps", "step of the clock search", "measured", "results/lane.json:flow.search.step_ps")
+    fact("stepPs", str(lane["flow"]["search"]["step_ps"]), "ps", "grid of the clock search", "setting", "results/lane.json:flow.search.step_ps")
 
     # ---- the lanes
     def lane_facts(name, k):
@@ -199,7 +200,16 @@ def main() -> int:
     fact("r2Clock", nf(r2["power_vcd_real_w"]["clock"] * 1e3, 2), "mW", "clock-tree power of R2", "measured", "results/lane.json:designs.R2.power_vcd_real_w.clock")
     fact("r2NoPort", nf(r2["energy_vcd_real_without_port_buffers"]["per_weight_fj"], 1), "fJ/weight", "R2 energy per weight without the port buffers the flow adds", "measured",
          "results/lane.json:designs.R2.energy_vcd_real_without_port_buffers.per_weight_fj")
-    fact("r1ExtraComb", n0(r1["combinational_area_um2"] - r2["combinational_area_um2"]), "µm²", "combinational area R1 has beyond R2", "arithmetic", "r1Comb - r2Comb")
+    fact("r1ExtraComb", n0(r1["combinational_area_um2"] - r2["combinational_area_um2"]), "µm²", "combinational area R1 has beyond R2, each at its smallest closed period", "arithmetic", "r1Comb - r2Comb")
+    fact("r1ExtraRelax", n0(r1["relaxed_clock"]["combinational_area_um2"] - r2["relaxed_clock"]["combinational_area_um2"]), "µm²",
+         "the same at relaxed clocks", "arithmetic", "results/lane.json:designs.R1|R2.relaxed_clock.combinational_area_um2")
+    fact("r1RelaxPs", n0(r1["relaxed_clock"]["clock_period_ps"]), "ps", "relaxed clock of R1", "setting", "results/lane.json:designs.R1.relaxed_clock.clock_period_ps")
+    fact("r2RelaxPs", n0(r2["relaxed_clock"]["clock_period_ps"]), "ps", "relaxed clock of R2", "setting", "results/lane.json:designs.R2.relaxed_clock.clock_period_ps")
+    fact("r2Fa", n0(r2["cells_by_type"]["FAx1_ASAP7_75t_R"]), "cells", "full-adder cells in R2", "measured", "results/lane.json:designs.R2.cells_by_type.FAx1_ASAP7_75t_R")
+    fact("f0Fa", n0(L["F0"]["cells_by_type"]["FAx1_ASAP7_75t_R"]), "cells", "full-adder cells in F0", "measured", "results/lane.json:designs.F0.cells_by_type.FAx1_ASAP7_75t_R")
+    gaps = [L[n]["clock_search"]["gap_ps"] for n in L]
+    fact("gapMin", n0(min(gaps)), "ps", "smallest gap between the closed period and the nearest failing one, over the ten lanes", "measured", "results/lane.json:designs.*.clock_search.gap_ps")
+    fact("gapMax", n0(max(gaps)), "ps", "largest such gap", "measured", "results/lane.json:designs.*.clock_search.gap_ps")
     fact("r1PsPct", pct(r1["clock_period_ps"] / r2["clock_period_ps"] - 1), "%", "how much longer R1's clock period is than R2's", "arithmetic", "r1Ps / r2Ps - 1")
     assert r1["opensta"]["critical_path"]["from"].startswith("q_q") and r2["opensta"]["critical_path"]["from"].startswith("w_q")
     assert max(abs(r2["real_over_synthetic_power"] - 1), abs(r1["real_over_synthetic_power"] - 1)) < 0.001
@@ -369,11 +379,13 @@ def main() -> int:
     fact("lanesD3", n0(line("D3", "time", "lanes")["value"]), "lanes", "fixed lanes: one per group a token multiplies (embedding table excluded)", "arithmetic",
          "results/budget.json:points.D3.time.lanes")
     fact("groupsAll", n0(W["groups"]), "groups", "groups of 128 ternary weights in the model file, embedding table included", "counted", "results/weights.json:bonsai25_27b.groups")
+    fact("nMult", n0(line("D1", "time", "n_mult")["value"]), "units", "16 x 16 multipliers for the scale multiplies", "arithmetic", "results/budget.json:points.D1.time.n_mult")
+    fact("scalePerGroup", "5", "multiplies", "scale multiplies per group: 4 by activation-block scales, 1 by the weight scale", "counted", "results/workload.json:per_token.scale_multiplies_source")
     fact("stacks", str(line("D1", "time", "hbm_stacks")["value"]), "stacks", "HBM3E stacks for D1", "arithmetic", "results/budget.json:points.D1.time.hbm_stacks")
     fact("hbmNeed", nf(line("D1", "time", "hbm_bw_need")["value"], 2), "TB/s", "HBM bandwidth D1 needs", "arithmetic", "results/budget.json:points.D1.time.hbm_bw_need")
     fact("hbmStack", "1.2", "TB/s", "bandwidth of one HBM3E stack", "cited", "micron-hbm3e; results/budget.json:inputs.hbm_bw")
-    assert I["hbm_pj_bit"]["value"] == 3.97 and "lower bound" in I["hbm_pj_bit"]["name"]
-    fact("hbmPj", "3.97", "pJ/bit", "HBM energy per bit, an HBM2 figure used as a lower bound for HBM3E", "cited", "fgdram-micro2017; results/budget.json:inputs.hbm_pj_bit")
+    assert I["hbm_pj_bit"]["value"] == 3.97 and "probably low" in I["hbm_pj_bit"]["name"]
+    fact("hbmPj", "3.97", "pJ/bit", "HBM energy per bit, an HBM2 figure, probably low for HBM3E", "cited", "fgdram-micro2017; results/budget.json:inputs.hbm_pj_bit")
     fact("sramCell", "0.021", "µm²/bit", "SRAM bit cell, N5 high density (lower bound on SRAM area)", "cited", "tsmc-n5-sram-isscc2020; results/budget.json:inputs.sram_bitcell")
     fact("sramShipped", nf(I["sram_shipped"]["value"] / 1e6, 3), "MB/mm²", "SRAM density of Cerebras WSE-3 (on-die SRAM over die area, cores and fabric included)", "cited",
          "cerebras-wse3-hc2024; results/budget.json:inputs.sram_shipped")
@@ -398,8 +410,8 @@ def main() -> int:
     # WSE-3 density (44 GB): 2. Wire energy (1.9 pJ per 64 bits per mm): 2. Leakage of the fixed lanes (0.39 to 0.41
     # uW, predictive kit): 2. The Hadamard lines are estimated: 1.
     EN = [  # key(s), label, evidence, precision per point (D1, D2, D3)
-        (("lanes",), "Ternary lanes", "measured × counted", (3, 3, 3)),
-        (("scale",), "Scale multiplies", "measured × counted", (3, 3, 3)),
+        (("lanes",), "Ternary lanes (D3: registers included)", "measured × counted", (3, 3, 3)),
+        (("scale_block", "scale_group"), "Scale multiplies", "measured × counted", (3, 3, 3)),
         (("hadamard",), "Hadamard transforms", "estimated", (1, 1, 1)),
         (("attention",), "Attention MACs", "measured × counted", (3, 3, 3)),
         (("state",), "DeltaNet state multiplies", "measured × counted", (3, 3, 3)),
@@ -409,7 +421,7 @@ def main() -> int:
         (("dist_weights",), "Wires: weights to the lanes", "cited × counted", (2, 2, 2)),
         (("dist_act",), "Wires: activations to the lanes", "cited × counted", (2, 2, 2)),
         (("dist_kv_state",), "Wires: KV cache and state to the MACs", "cited × counted", (2, 2, 2)),
-        (("lane_leak",), "Fixed lanes leaking while idle", "measured × counted", (2, 2, 2)),
+        (("lane_leak",), "Fixed lanes leaking while idle", "measured, adjusted × counted", (2, 2, 2)),
     ]
     e = {pt: {r["key"]: r["value"] for r in B[pt]["energy"]} for pt in B}
     erows = []
@@ -461,7 +473,7 @@ def main() -> int:
     fact("diesSum", str(ch["D3"]["dies_with_sum_registers"]), "dies", "D3 dies with sum registers added", "arithmetic", "results/budget.json:checks.D3.dies_with_sum_registers")
 
     AR = [
-        ("lanes", "Ternary lanes (D3: without registers)", "measured × counted", (3, 3, 3)),
+        ("lanes", "Ternary lanes (D3: without registers)", "measured × counted (D3: adjusted)", (3, 3, 3)),
         ("hadamard", "Hadamard unit", "estimated", (1, 1, 1)),
         ("mult", "Scale multipliers", "measured × counted", (3, 3, 3)),
         ("mac", "MAC units", "measured × counted", (3, 3, 3)),
@@ -511,6 +523,7 @@ def main() -> int:
     fact("pinPct", "0.1", "%", "difference the paper gives between the two", "cited", "ayna-hbm-2026")
     fact("wiMacro", "38.1", "Mbit/mm²", "SRAM macro density with periphery, TSMC N2", "cited", "tsmc-n2-sram-isscc2025")
     fact("wiMacroDies", str(wmac["dies_what_if"]), "dies", "D2 dies at that density", "arithmetic", "results/budget.json:what_ifs (macro density)")
+    fact("wiMacroA", sig(wmac["what_if"], 2), "mm²", "D2 area at that density", "arithmetic", "results/budget.json:what_ifs (macro density).what_if")
     fact("wiCenDist", sig(25.8, 3), "mm", "distance a weight travels with all lanes in one place: a third of the side of the square holding the weights", "arithmetic",
          "results/budget.json:what_ifs (one place).what")
     assert "25.8 mm" in wcen["what"]
@@ -530,7 +543,7 @@ def main() -> int:
     for i, pt in enumerate(("D1", "D2", "D3")):
         x = e[pt]
         hi = 3 if pt == "D1" else 2
-        arith = x["lanes"] + x["scale"] + x["hadamard"] + x["attention"] + x["state"]
+        arith = x["lanes"] + x["scale_block"] + x["scale_group"] + x["hadamard"] + x["attention"] + x["state"]
         mem = x["mem_weights"] + x["mem_embed"]
         kv = x["mem_kv"] + x["mem_state"]
         wire = x.get("dist_weights", 0.0) + x.get("dist_act", 0.0) + x.get("dist_kv_state", 0.0)
@@ -538,7 +551,7 @@ def main() -> int:
         bars.append({"pt": pt, "vals": [round(arith, 4), round(mem, 4), round(kv, 4), round(wire, 4), round(leak, 4)],
                      "shown": [sig(arith, 3), sig(mem, hi), sig(kv, hi), sig(wire, 2) if wire else "", sig(leak, 2) if leak else ""],
                      "total": sig(tot[pt], hi)})
-    fact("arithD1", sig(e["D1"]["lanes"] + e["D1"]["scale"] + e["D1"]["hadamard"] + e["D1"]["attention"] + e["D1"]["state"], 3), "mJ/token",
+    fact("arithD1", sig(e["D1"]["lanes"] + e["D1"]["scale_block"] + e["D1"]["scale_group"] + e["D1"]["hadamard"] + e["D1"]["attention"] + e["D1"]["state"], 3), "mJ/token",
          "arithmetic energy of D1 and D2 (lanes, scale, Hadamard, attention, state)", "arithmetic", "sum of results/budget.json:points.D1.energy lines")
 
     # ---- predictions
@@ -570,10 +583,11 @@ def main() -> int:
     prows = []
     for x in P:
         label, prec = SHORT[x["id"]]
-        verdict = x["verdict"] + (" (estimated)" if x["evidence"] == "estimated" else "")
+        verdict = x["verdict"] + (" (estimated)" if x.get("depends_on_estimate", False) else "")
         prows.append([x["id"], label, f"{g(x['central'])} ({g(x['low'])} to {g(x['high'])})", sig(x["obtained"], prec), verdict])
     pv = {x["id"]: x for x in P}
-    fact("predEstimated", str(sum(x["evidence"] == "estimated" for x in P)), "predictions", "verdicts that rest on the N = 1024 estimate", "arithmetic", "results/budget.json:predictions.tested[].evidence")
+    assert [x["id"] for x in P if x.get("depends_on_estimate", False)] == ["P25"]
+    fact("predEstimated", str(sum(x.get("depends_on_estimate", False) for x in P)), "predictions", "verdicts that rest on the N = 1024 estimate", "arithmetic", "results/budget.json:predictions.tested[].depends_on_estimate")
     fact("p29", sig(pv["P29"]["obtained"], 3), "million weights/mm²", "weights per mm² as logic: 128 / mean fixed-lane area", "arithmetic", "results/budget.json:predictions P29")
     fact("p29NoReg", sig(pv["P29"]["also"]["without input registers"], 2), "million weights/mm²", "the same without the lanes' registers", "arithmetic", "results/budget.json:predictions P29.also")
     fact("p29Central", "35", "million weights/mm²", "central value of the prediction", "arithmetic", "results/budget.json:predictions P29.central")
@@ -619,7 +633,7 @@ def main() -> int:
     D["bars"] = bars
     D["ticks"] = ["0", "50", "100", "150", "200"]  # axis of Figure 3, mJ per token
     D["kinds"] = ["arithmetic", "memory: weights", "memory: KV cache and state", "on-chip wires", "leakage"]
-    D["laneRows"] = [[n, n0(L[n]["clock_period_ps"]), nf(L[n]["setup_slack_ps"], 1), n0(L[n]["cell_area_um2"]), n0(L[n]["sequential_cells"]),
+    D["laneRows"] = [[n, n0(L[n]["clock_period_ps"]), n0(L[n]["clock_search"]["nearest_failing_period_ps"]), nf(L[n]["setup_slack_ps"], 1), n0(L[n]["cell_area_um2"]), n0(L[n]["sequential_cells"]),
                       nf(L[n]["energy_vcd_real"]["per_weight_fj"], 1), nf(L[n]["power_vcd_real_w"]["leakage"] * 1e6, 2),
                       f"{L[n]['weights']['tensor'].replace('.weight', '')}, row {L[n]['weights']['row']}, group {L[n]['weights']['group']}" if n.startswith("F") else
                       ("two-bit codes" if n == "R2" else "PTQ1_0 bytes")]

@@ -41,7 +41,7 @@ LITERALS = {
 
 # The Ternary Bonsai note (ternary-bonsai-lane-asap7).
 BONSAI_NAMES = ["Ternary Bonsai 2.5 27B", "7 nm", "Inkling 2 Small", "WSE-3", "arXiv:2610.14244",
-                "MICRO 2017", "ISCA 2021", "ISSCC 2020", "ISSCC 2025", "CACM 2022", "VLSI 2018", "Hot Chips 2024"]
+                "MICRO 2017", "ISCA 2021", "ISSCC 2020", "ISSCC 2025", "CACM 2022", "VLSI 2018", "Hot Chips 2024", "EuroSys 2025"]
 BONSAI_LITERALS = {
     "28 November 2026": "date of the note",
     "Table 1": "label", "Table 2": "label", "Table 3": "label", "Table 4": "label",
