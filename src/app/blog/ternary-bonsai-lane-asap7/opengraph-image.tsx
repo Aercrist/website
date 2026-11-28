@@ -52,7 +52,7 @@ export default async function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 2.5, color: ACCENT }}>
-            TECHNICAL NOTE · 27 NOVEMBER 2026
+            TECHNICAL NOTE · 28 NOVEMBER 2026
           </div>
           <div
             style={{

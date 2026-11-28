@@ -11,14 +11,14 @@ import "../note.css";
    one row per number with its source. The layout picture is a render of the routed R2 run at 920 ps. */
 
 const URL = "https://aercrist.com/blog/ternary-bonsai-lane-asap7";
-const PUBLISHED = "2026-11-27";
+const PUBLISHED = "2026-11-28";
 const STUDY = "https://github.com/Aercrist/bonsai27-core-study";
 const MODEL = "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF";
 const INKLING = "/blog/nvfp4-dot-product-lane-asap7";
 const TITLE = "We laid out the ternary inner loop of PrismML’s Ternary Bonsai 2.5 27B";
 const SUBTITLE =
   "Reloadable and hard-wired 128-weight lanes on ASAP7, and a per-token budget for weights in HBM, in SRAM and in logic";
-const DESCRIPTION = `The ternary lane of Ternary Bonsai 2.5 27B placed and routed on the open ASAP7 kit, reloadable (${D.r2Ps} ps, ${D.r2Area} µm²) and hard-wired to real weights (${D.fAreaMin} to ${D.fAreaMax} µm²), with power on real activations, the multipliers, the Hadamard unit, and a per-token budget for three ways of holding the weights.`;
+const DESCRIPTION = `The ternary lane of Ternary Bonsai 2.5 27B placed and routed on the open ASAP7 kit. A lane hard-wired to one group of weights takes ${D.fOverR2} of the area and energy of a reloadable one (${D.r2Area} µm² at ${D.r2Ps} ps), and weights stored as logic reach ${D.p29} million per mm². With the multipliers, the Hadamard unit and a per-token budget for three ways of holding the weights.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -87,7 +87,7 @@ export default function Page() {
           Aercrist · Blog
         </Link>
         <p className="note__meta">
-          Technical note · <time dateTime={PUBLISHED}>27 November 2026</time> ·
+          Technical note · <time dateTime={PUBLISHED}>28 November 2026</time> ·
           Ben Blaine
         </p>
         <h1>{TITLE}</h1>
@@ -99,34 +99,46 @@ export default function Page() {
         </p>
 
         <p>
-          <a href={MODEL}>Ternary Bonsai 2.5 27B</a>, the open-weight language
-          model from PrismML, has {D.params} billion parameters. Every weight
-          in its matrices is −1, 0 or +1, and each group of {D.groupWeights}{" "}
-          weights along the input shares one FP16 scale. A decoded token uses
-          every weight once, which comes to {D.weightTerms} billion
-          weight-times-activation terms and {D.bytesToken} GB read from memory,
-          but none of those terms needs a multiplier. We wrote the inner loop as
-          a lane that takes one group of {D.groupWeights} weights against{" "}
-          {D.groupWeights} int8 activations per clock, and placed and routed ten
-          versions of it on ASAP7, the open predictive 7 nm kit. We then laid out
-          the multipliers and the Hadamard transform the rest of the model
-          needs, and measured power with activations from a run of the model.
-          The sum per token is worked out for three ways of holding the weights.
+          The language model of <a href={MODEL}>Ternary Bonsai 2.5 27B</a>, the
+          open-weight model from PrismML, has {D.params} billion parameters.
+          Apart from {D.fullPrecM} million kept in full precision, each weight is
+          −1, 0 or +1, with one FP16 scale for every group of {D.groupWeights}{" "}
+          weights along the input. A decoded token multiplies all of them once,
+          except the {D.embedW} billion of the embedding table, which it only
+          looks up. That makes {D.weightTerms} billion weight-times-activation
+          terms per token and {D.bytesToken} GB read from memory, and none of
+          the terms needs a multiplier.
         </p>
         <p>
-          The reloadable lane R2, which takes two-bit weight codes, closes at{" "}
-          {D.r2Ps} ps at the typical corner ({D.volt} V, {D.temp} °C). It has{" "}
-          {D.r2Area} µm² of standard cells and uses {D.r2Energy} fJ per weight on
-          real activations. Lanes hard-wired to one real group of weights, F0 to
-          F7, take {D.fAreaMin} to {D.fAreaMax} µm², {D.fOverR2} of R2&apos;s
-          area, at {D.fEnergyMin} to {D.fEnergyMax} fJ per weight. Multiplied out
-          to the whole model the picture turns over, since the model has{" "}
-          {D.lanesD3} groups. A chip with every group hard-wired needs {D.aD3}{" "}
-          mm² of cells, or {D.diesD3} reticle-sized dies, and its idle lanes leak{" "}
-          {D.d3Leak} W at {D.tokS} tokens per second. Keeping the
-          weights in on-die SRAM comes to {D.diesD2} dies and about {D.eD2} mJ
-          per token. Streaming them from HBM costs {D.eD1} mJ per token, of which{" "}
-          {D.d1Weights} mJ is the HBM reading the weights.
+          We wrote the inner loop of that arithmetic as a lane that takes one
+          group of {D.groupWeights} weights against {D.groupWeights} int8
+          activations per clock, and placed and routed ten versions of it on
+          ASAP7, the open predictive 7 nm kit. Two are reloadable. Eight are
+          hard-wired, each to one group from the model file.
+        </p>
+        <p>
+          A hard-wired lane is still about half a reloadable one. The fixed
+          lanes take {D.fAreaMin} to {D.fAreaMax} µm² of cells against{" "}
+          {D.r2Area} µm² for the reloadable lane R2, a ratio of {D.fOverR2}, and
+          they use {D.fEnergyOverR2} of its energy per weight. Hard-wiring a
+          group removes the inputs whose weight is zero, together with their
+          registers, and the logic that chooses between x, zero and −x for each
+          input. The adder tree stays, and so do the registers on the{" "}
+          {D.nonzeroGroup} inputs that are left. Stored this way, the weights
+          reach {D.p29} million per mm² of cells, about {D.p29Times} times below
+          the {D.p29Central} million we predicted before any layout.
+        </p>
+        <p>
+          We also laid out the multipliers the model needs and its Hadamard
+          transform at two of three sizes, and added the blocks up per token for
+          three ways of holding the weights. Those totals mostly confirm what one
+          would expect, so they get less room here. At batch 1, reading the weights from HBM takes{" "}
+          {D.d1Weights} of {D.eD1} mJ per token, with an HBM energy per bit that
+          is a lower bound. With every group hard-wired, the model needs{" "}
+          {D.diesD3} reticle-sized dies even after the lanes lose their
+          registers, and it leaks {D.d3Leak} W. Holding the weights in SRAM on
+          the dies takes {D.diesD2} dies at the density of a shipped wafer-scale
+          chip, and {D.eD2} mJ per token with the wires counted.
         </p>
       </div>
 
@@ -157,8 +169,8 @@ export default function Page() {
               Table 1. The ten lanes after routing
               <small>
                 ASAP7, RVT cells, typical corner, {D.volt} V, {D.temp} °C; one
-                placement seed per run; energy on real activations, zeros
-                included
+                placement seed per run; energy on activations from a run of the
+                model, zero weights included
               </small>
             </caption>
             <thead>
@@ -204,8 +216,8 @@ export default function Page() {
         <p className="note__tablenote">
           Cell area leaves out fill and tap cells. The clock is the smallest
           period at which the run closed in a search in steps of {D.stepPs} ps.
-          A fixed lane holds the group named in its row, from the model file.
-          Energy is power times the clock period with one group per clock.
+          A fixed lane holds the group named in its row. Energy is power times
+          the clock period with one group per clock.
         </p>
       </div>
 
@@ -223,21 +235,20 @@ export default function Page() {
         <p>
           Each term is x, zero or −x. The RTL holds a term with its sign bit
           inverted and keeps the +1 of a negated term as a bit of its own, so the
-          adders see only unsigned numbers. The offsets then come off as one
-          constant, and synthesis can build each sum as one carry-save tree
+          adders see only unsigned numbers and the offsets come off as one
+          constant. Synthesis can then build each sum as one carry-save tree
           with a single carry-propagate adder at the end. There is no reset and
           no enable.
         </p>
         <p>
-          The weights arrive in one of two forms. R2 takes two-bit codes, as in
-          PrismML&apos;s PQ2_0 packing. R1 takes the {D.packedBytes} bytes of a
-          PTQ1_0 group as the model file stores them, {D.trits5} weights to a
-          byte in the first {D.qsBytes}, and unpacks them behind the input
-          register. A chip that stores weights would want PTQ1_0, which
-          needs {D.groupBytes} bytes per group with the scale, so the budget
-          below uses R1. The fixed lanes take no weights at all. Each is
-          generated from one real group, and only the activations whose weight
-          is not zero become inputs.
+          R2 takes its weights as two-bit codes, as in PrismML&apos;s PQ2_0
+          packing. R1 takes the {D.packedBytes} bytes of a PTQ1_0 group as the
+          model file stores them, {D.trits5} weights to a byte in the first{" "}
+          {D.qsBytes}, and unpacks them behind the input register. A chip that
+          stores weights would want PTQ1_0, at {D.groupBytes} bytes per group
+          with the scale, so the budget below uses R1. The fixed lanes take no
+          weights at all; each is generated from one group, and only the
+          activations whose weight is not zero become inputs.
         </p>
       </div>
 
@@ -264,71 +275,96 @@ export default function Page() {
           of {D.util}%. Inputs and outputs get {D.ioPct}% of the clock period as
           external delay, and the constraint has no clock uncertainty. A run
           counts as closed when setup and hold slack are not negative and the
-          router reports no violations, and each point of the clock search is
-          one run with one placement seed.
+          router reports no violations. Each point of the clock search is one
+          run with one placement seed, so we did not measure the spread over
+          seeds.
         </p>
         <p>
           R2 meets {D.r2Ps} ps with {D.r2Slack} ps of slack and misses{" "}
           {D.r2FailPs} ps by {D.r2FailBy} ps. R1 needs {D.r1Ps} ps, {D.r1PsPct}%
-          longer. Its worst path starts at the register of the packed bytes,
-          while R2&apos;s starts at the register of the weight codes, and both
-          end at a sum register. The unpacker turns each byte into its base-3 digits
-          with a chain of five small additions, and it adds {D.r1ExtraComb} µm²
-          of combinational cells. R1 still has fewer flip-flops than R2 (
-          {D.r1Flops} against {D.r2Flops}), since {D.packedBytes} bytes are
-          fewer bits than {D.groupWeights} two-bit codes. The additions are
-          written out bit by bit. A comment in the RTL records why: written with
-          a plain +, they became lookahead adders, and the unpacker came out of
-          synthesis larger and slower.
+          longer, and its worst path starts at the register of the packed bytes.
+          The unpacker has no pipeline register of its own, so its delay adds to
+          that of the adder trees behind it. A pipelined unpacker, or unpacking
+          at the SRAM port so that the lanes take two-bit codes, might recover
+          most of R2&apos;s clock, but we tried neither.
         </p>
         <p>
-          The fixed lanes close between {D.fPsMin} and {D.fPsMax} ps. They are
-          smaller than R2 because a third of their inputs are gone and nothing
-          selects between x, zero and −x. The adder tree and the registers stay. Seven of them have {D.fFlops} flip-flops, which is{" "}
-          {D.nonzeroGroup} activations of {D.xBits} bits plus the{" "}
-          {D.sumPortBits} bits of the sums. F2 has {D.f2Flops} and is the
-          largest at {D.fAreaMax} µm². Its group holds {D.f2Zeros} zeros where
-          almost every group in the model holds {D.zerosGroup}, so it has{" "}
-          {D.f2Inputs} inputs. In F0 the flip-flops are {D.fSeqPct}%
-          of the cell area.
+          The unpacker adds {D.r1ExtraComb} µm² of combinational area, of which{" "}
+          {D.r1Repair} µm² are buffers the tools inserted to repair timing. R1
+          still has fewer flip-flops than R2 ({D.r1Flops} against {D.r2Flops}),
+          since {D.packedBytes} bytes are fewer bits than {D.groupWeights}{" "}
+          two-bit codes. Its additions are written out bit by bit, and a comment
+          in the RTL records why: written with a plain +, they became lookahead
+          adders, and the unpacker came out of synthesis larger and slower.
         </p>
 
-        <h2>Power on real activations</h2>
+        <h2>Hard-wired lanes</h2>
         <p>
-          For real data we added a hook to the CPU matrix multiply of
-          PrismML&apos;s llama.cpp fork, which writes out the int8 activations
-          going into every ternary matrix. We ran one
-          prompt of {D.promptTokens} tokens with {D.decodeSteps} decode steps and
-          greedy decoding; the prompt asks the model how a ripple-carry adder
-          differs from a carry-save adder. Activations from {D.fTensors} of the{" "}
-          {D.rotated} matrices drive the lanes, each weight group against the
-          activation group at the same position of a token.
+          The fixed lanes close between {D.fPsMin} and {D.fPsMax} ps. Seven of
+          them have {D.fFlops} flip-flops, which is {D.nonzeroGroup} activations
+          of {D.xBits} bits plus the {D.sumPortBits} bits of the sums. F2 has{" "}
+          {D.f2Flops} and is the largest at {D.fAreaMax} µm², because its group
+          holds {D.f2Zeros} zeros where almost every group in the model holds{" "}
+          {D.zerosGroup}, which leaves {D.f2Inputs} inputs.
+        </p>
+        <p>
+          Flip-flops are {D.fSeqPct}% of the cell area of F0 and {D.r2SeqPct}%
+          of R2. Each non-zero weight is an {D.xBits}-bit term in the tree with
+          its own register, and spread over the {D.nonzeroGroup} inputs, the{" "}
+          {D.fAreaMean} µm² of a fixed lane is {D.nzWeightUm2} µm² for each
+          non-zero weight. Take the registers out and a fixed lane averages{" "}
+          {D.fNoRegArea} µm², which still gives only {D.p29NoReg} million
+          weights per mm².
+        </p>
+        <p>
+          The energy ratio follows the area: {D.fEnergyMean} fJ per weight on
+          average against {D.r2Energy} for R2, with the registers counted in
+          both.
+        </p>
+        <p>
+          Measured alone, a lane carries costs that an array would share. Every
+          lane here registers its own inputs, {D.groupWeights} or{" "}
+          {D.nonzeroGroup} of them, and the flow puts buffers on its ports,
+          which take {D.r2PortPct}% of R2&apos;s energy. In a chip, the lanes of
+          a column would take the same activations from shared registers and
+          wires. The budget&apos;s hard-wired design point removes the lane
+          registers for that reason; the reloadable lanes keep theirs, as laid
+          out.
+        </p>
+
+        <h2>Power</h2>
+        <p>
+          For activations from the model itself we added a hook to the CPU
+          matrix multiply of PrismML&apos;s llama.cpp fork, which writes out the
+          int8 activations going into every ternary matrix. We ran one prompt of{" "}
+          {D.promptTokens} tokens with {D.decodeSteps} decode steps and greedy
+          decoding; the prompt asks the model how a ripple-carry adder differs
+          from a carry-save adder. Activations from {D.fTensors} of the{" "}
+          {D.rotated} ternary matrices drive the lanes, each weight group
+          against the activation group at the same position of a token.
         </p>
         <p>
           Power is OpenSTA&apos;s <code>report_power</code> on the routed netlist
           with extracted parasitics, and the activity comes from a{" "}
-          {D.vcdClocks}-clock gate-level simulation in Icarus. That simulation
-          has no delays, so glitches are not counted. R2 draws {D.r2Total} mW,
-          which is {D.r2Group} pJ per group or {D.r2Energy} fJ per weight, and{" "}
-          {D.r2Clock} mW of it is the clock tree. The figure includes the
-          buffers the flow puts on the ports; without them R2 uses {D.r2NoPort}{" "}
-          fJ per weight. R1 uses {D.r1Energy} fJ and the fixed lanes{" "}
-          {D.fEnergyMin} to {D.fEnergyMax}, so a fixed lane spends{" "}
-          {D.fEnergyOverR2} of R2&apos;s energy on a group, which is also its
-          area ratio.
+          {D.vcdClocks}-clock gate-level simulation in Icarus without delays, so
+          glitches are not counted. R2 draws {D.r2Total} mW, of which{" "}
+          {D.r2Clock} mW is the clock tree. Per group that is {D.r2Group} pJ and
+          per weight {D.r2Energy} fJ, which drops to {D.r2NoPort} fJ without the
+          port buffers. R1 uses {D.r1Energy} fJ per weight.
         </p>
         <p>
-          Real activations changed little. The reloadable lanes draw within{" "}
-          {D.rRealPct}% of a run on Gaussian values quantized as the runtime
-          does it, and the fixed lanes draw {D.fRealLow}% to {D.fRealHigh}% less.
-          The two sets are alike where it matters for switching, since the real
-          int8 values have a mean magnitude of {D.realMeanAbs} and the synthetic
-          ones of the checks {D.synMeanAbs}.
+          The model&apos;s activations changed the result little. The
+          reloadable lanes draw within {D.rRealPct}% of a run on Gaussian values
+          quantized as the runtime does it, and the fixed lanes draw{" "}
+          {D.fRealLow}% to {D.fRealHigh}% less. The two sets have a similar mean
+          magnitude ({D.realMeanAbs} against {D.synMeanAbs}) and the same share
+          of zeros, {D.realZeroPct}%, although we did not compare their toggle
+          rates.
         </p>
 
         <h2>Multipliers and the Hadamard unit</h2>
         <p>
-          The lane produces integer sums that still have to be multiplied by the
+          The lane&apos;s integer sums still have to be multiplied by the
           scales, and attention and the DeltaNet state need true multiplies of
           one activation by another. We laid out {D.bits16} × {D.bits16} and{" "}
           {D.bits16} × {D.bits4} signed multipliers, and multiply-accumulate
@@ -336,53 +372,48 @@ export default function Page() {
           sums, each doing one operation per clock (Table 2). The multiplier is
           the <code>*</code> of SystemVerilog, so its structure is what
           synthesis chose. Yosys ran no Booth recoding and built the {D.bits16}{" "}
-          × {D.bits16} product from {D.multFa} full adders and {D.multHa} half
-          adders, with a Kogge-Stone adder at the end.
+          × {D.bits16} product with {D.multFa} full-adder and {D.multHa}{" "}
+          half-adder cells.
         </p>
         <p>
           That multiplier closes at {D.mult_s16x16Ps} ps and fails at{" "}
           {D.multFailPs} ps. On uniform random operands a multiply costs{" "}
-          {D.mult_s16x16E} fJ, {D.multOverLane} times one weight in R2. On the
-          operands of the real scale multiplies, which are the lane sums against
-          the significands of the activation scales, it costs {D.multScaleE} fJ.
-          These integer units stand in for the runtime&apos;s arithmetic, which
-          does the scale multiplies, attention and the state update in floating
-          point.
+          {D.mult_s16x16E} fJ, {D.multOverLane} times one weight in R2, and on
+          the operands of the model&apos;s scale multiplies (the lane sums
+          against the significands of the activation scales) it costs{" "}
+          {D.multScaleE} fJ. These integer units stand in for the
+          runtime&apos;s arithmetic, which does the scale multiplies, attention
+          and the state update in floating point.
         </p>
         <p>
-          The model also stores its weights in a rotated basis. Before each of{" "}
-          {D.rotated} matrices the runtime flips signs in the activation vector
-          and applies a Walsh-Hadamard transform in blocks of {D.n1024} values.
-          Matrices that read the same input can share a transform, which leaves{" "}
-          {D.hadBlocks} transforms and {D.hadAddSub} million additions and
-          subtractions per token, {D.hadOpsPct}% of the weight terms. Our unit is
-          folded, with N registers of {D.bits16} + log2 N bits and N/2
-          add-subtract pairs doing one pass per clock. It works on integers and
-          does not scale the result, whereas the runtime works in floating
-          point.
+          The model stores its weights in a rotated basis. Before each of its{" "}
+          {D.rotated} ternary matrices the runtime flips signs in the activation
+          vector and applies a Walsh-Hadamard transform in blocks of{" "}
+          {D.n1024} values. Matrices that read the same input can share a
+          transform, which leaves {D.hadBlocks} transforms and {D.hadAddSub}{" "}
+          million additions and subtractions per token, {D.hadOpsPct}% of the
+          weight terms. Our unit is folded, with N registers of {D.bits16} +
+          log2 N bits and N/2 add-subtract pairs doing one pass per clock. It
+          works on integers and does not scale the result, whereas the runtime
+          works in floating point.
         </p>
         <p>
           At N = {D.n64} the unit closes at {D.h64Ps} ps in {D.h64Area} µm², at{" "}
-          {D.h64Op} fJ per add or subtract on Gaussian inputs. N = {D.n256} was
-          harder, and not because of its logic. Every input and output of the
-          unit is a pin, {D.h64Pins} at N = {D.n64} and {D.h256Pins} at N ={" "}
-          {D.n256}, but the lane floorplan has room for {D.h256Slots}. A die
-          large enough for the pins on two layers ({D.h256TryUtil}% utilization)
-          was killed twice in detailed routing by the out-of-memory killer, the
-          second time on one thread with {D.h256Rss} kB resident, on a machine
-          with {D.machineGb} GB and no swap. One thread used as much memory as
-          two, so we made the die smaller instead, with pins on M6 and M7 as
-          well as M4 and M5. At {D.h256Util}% utilization and {D.h256Side} µm on
-          a side it routed, and it closes at {D.h256Ps} ps in {D.h256Area} µm².
+          {D.h64Op} fJ per add or subtract on Gaussian inputs. At N = {D.n256}{" "}
+          every input and output is a pin, {D.h256Pins} in all, more than the
+          lane floorplan has room for ({D.h256Slots}), and a larger die ran the
+          router out of memory. With pins on two more metal layers and a smaller
+          die at {D.h256Util}% utilization it routed, and it closes at{" "}
+          {D.h256Ps} ps in {D.h256Area} µm².
         </p>
         <p>
           N = {D.n1024}, the size the model uses, has {D.h1024Pins} signal pins
           against {D.h1024Slots} positions in the lane floorplan. With four pin
           layers and {D.h1024Util}% utilization the run stopped at its{" "}
-          {D.h1024Limit} s time limit in placement. It was never routed, so its
-          numbers are estimated from a straight line in log2 N through the two
-          measured points, which gives {D.h1024E} fJ per add or subtract,{" "}
-          {D.h1024Pair} µm² per add-subtract pair and {D.h1024Ps} ps.
+          {D.h1024Limit} s time limit in placement and was never routed. Its
+          figures are estimated from a straight line in log2 N through the two
+          measured sizes: {D.h1024E} fJ per add or subtract, {D.h1024Pair} µm²
+          per add-subtract pair and {D.h1024Ps} ps.
         </p>
       </div>
 
@@ -439,24 +470,41 @@ export default function Page() {
       <div className="note__col">
         <h2>The budget</h2>
         <p>
-          The budget adds up what the measured blocks and a few cited constants
-          come to per decoded token, for one request at {D.tokS} tokens per
-          second and {D.ctx} tokens of context, with an FP16 KV cache. The rate
-          is a choice, the same for all three design points. Every line is a
-          count from the model&apos;s file headers times a measured energy or
-          area, or times a cited constant, so it can be redone with a calculator
+          The budget adds up the measured blocks and a few published constants
+          per decoded token, for one request at {D.tokS} tokens per second and{" "}
+          {D.ctx} tokens of context, with an FP16 KV cache. Each line is a count
+          from the model&apos;s file headers times a measured energy or area, or
+          times a published constant, except the Hadamard lines, which rest on
+          the N = {D.n1024} estimate. All of it can be redone with a calculator
           from <code>results/budget.json</code>.
         </p>
         <p>
-          D1 keeps the weights, the KV cache and the DeltaNet state in HBM, and
-          needs {D.lanesR1} R1 lanes at {D.clockD1} MHz and {D.stacks} HBM3E
-          stacks for {D.hbmNeed} TB/s. D2 has the same lanes and holds all of it
-          in SRAM on the dies. D3 hard-wires every group of the model into a
-          lane of its own, {D.lanesD3} of them, and keeps the rest in SRAM. HBM
-          costs {D.hbmPj} pJ per bit, a figure NVIDIA published for HBM2. SRAM
-          reads cost {D.sramPj} pJ per {D.sramWord} bits, from Google&apos;s
-          TPUv4i paper for a {D.sramMb} MB array at 7 nm, and SRAM area is
-          TSMC&apos;s N5 bit cell of {D.sramCell} µm², without periphery.
+          D1 keeps the weights, the KV cache, the DeltaNet state and the
+          embedding table in HBM, and needs {D.lanesR1} R1 lanes at {D.clockD1}{" "}
+          MHz and {D.stacks} HBM3E stacks for {D.hbmNeed} TB/s. D2 has the same
+          lanes with all of it in SRAM on the dies, tiled so that each lane sits
+          at the centre of the {D.tileMb} MB that holds its share of the
+          weights, so that no weight crosses more than a tile. D3 hard-wires each of the {D.lanesD3} groups a token
+          multiplies into a lane of its own and keeps the rest in SRAM. The
+          model file has {D.groupsAll} groups; the difference is the embedding
+          table, which D3 stores like D2.
+        </p>
+        <p>
+          HBM costs {D.hbmPj} pJ per bit, the figure O&apos;Connor et al.
+          (NVIDIA) give for HBM2 in &ldquo;Fine-Grained DRAM&rdquo; (MICRO 2017),
+          which we use as a lower bound for HBM3E. SRAM reads cost {D.sramPj} pJ
+          per {D.sramWord} bits, from the {D.sramMb} MB array at 7 nm in Jouppi
+          et al., &ldquo;Ten Lessons From Three Generations Shaped Google&apos;s
+          TPUv4i&rdquo; (ISCA 2021). SRAM area follows Cerebras WSE-3, {D.wseGb}{" "}
+          GB of SRAM on {D.wseArea} mm² with its cores and fabric (Lie, Hot
+          Chips 2024), which gives {D.sramShipped} MB per mm². The {D.sramCell}{" "}
+          µm² bit cell of Chang et al. (TSMC, ISSCC 2020) gives the lower bound.
+          On-chip wires cost {D.wireFj} fJ per bit per mm, from Dally&apos;s
+          &ldquo;On the Model of Computation: Point&rdquo; (CACM 2022), which
+          puts moving {D.sramWord} bits 1 mm at {D.wirePj64} pJ; Dally et al.,
+          &ldquo;Hardware-Enabled Artificial Intelligence&rdquo; (VLSI 2018),
+          give {D.wireLo} to {D.wireHi} fJ. These constants come from different
+          nodes and years, so the totals are first-order.
         </p>
       </div>
 
@@ -517,16 +565,32 @@ export default function Page() {
                 <td className="num">{D.diesD3}</td>
                 <td>arithmetic</td>
               </tr>
+              <tr>
+                <th scope="row">Dies, SRAM as bit cells only</th>
+                <td className="num">{D.diesD1}</td>
+                <td className="num">{D.diesD2Low}</td>
+                <td className="num">{D.diesD3Low}</td>
+                <td>lower bound</td>
+              </tr>
+              <tr>
+                <th scope="row">Dies, fixed lanes as laid out</th>
+                <td className="num">–</td>
+                <td className="num">–</td>
+                <td className="num">{D.diesD3Meas}</td>
+                <td>arithmetic</td>
+              </tr>
             </tbody>
           </table>
         </div>
         <p className="note__tablenote">
-          Each value is rounded to the precision of its least precise input,
-          which is two figures where a line rests on the SRAM constants or on
-          leakage. A column therefore need not add up exactly to its total. &ldquo;Measured ×
-          counted&rdquo; is a measured energy or area times a count from the file
-          headers; &ldquo;cited × counted&rdquo; uses a published constant
-          instead. The Hadamard lines rest on the N = {D.n1024} estimate. An
+          Each value has the significant figures of its least precise input:
+          three for measured values and the HBM figure, two where a line rests
+          on the SRAM read energy, the WSE-3 density, the wire energy or the
+          leakage, and one for the Hadamard estimate. A column therefore need
+          not add up exactly to its total. &ldquo;Measured × counted&rdquo; is a
+          measured energy or area times a count from the file headers;
+          &ldquo;cited × counted&rdquo; uses a published constant instead. The
+          embedding row read, under a microjoule, is in the totals only. An
           exposure field is {D.reticleW} mm × {D.reticleH} mm, {D.reticle} mm²;
           dies are whole fields, with no yield or spacing. D1&apos;s weights sit
           in the HBM stacks, so its area is the logic alone.
@@ -545,93 +609,124 @@ export default function Page() {
             ))}
           </ul>
           <figcaption>
-            <b>Figure 3.</b> Energy per token from Table 3, grouped by kind. In
-            D2 the arithmetic is {D.arithD1} mJ of the {D.eD2}; in D1 the same
-            arithmetic is hidden under the HBM energy. Hover a segment for its
-            value.
+            <b>Figure 3.</b> Energy per token from Table 3, grouped by kind. The
+            arithmetic is {D.arithD1} mJ in D1 and D2; in D1 it is lost under
+            the HBM energy. Hover a segment for its value.
           </figcaption>
         </figure>
       </div>
 
       <div className="note__col">
-        <h2>Weights as logic</h2>
+        <h2>Weights in HBM</h2>
         <p>
-          D3 is a negative result. A fixed lane holds {D.groupWeights} weights in{" "}
-          {D.fAreaMean} µm² of cells, which is {D.p29} million weights per mm²,
-          and the prediction we froze before any layout put this between{" "}
-          {D.p29Low} and {D.p29High} million. It treated hard-wired weights as a
-          dense store. But a fixed lane is still an adder tree with a register
-          on every input, and each non-zero weight is an {D.xBits}-bit term in
-          that tree. Spread over {D.nonzeroGroup} inputs, the {D.fAreaMean} µm²
-          comes to {D.nzWeightUm2} µm² for each non-zero weight. Folding a weight
-          into the logic removes only the selection between x, zero and −x. With
-          the lanes&apos; registers taken out, D3 would still need{" "}
-          {D.diesD3Comb} dies.
+          In D1, because every token reads all the weights it multiplies from the stacks,{" "}
+          {D.d1Weights} of the {D.eD1} mJ per token is the HBM reading the
+          weights, {D.kvD1} mJ the KV cache and the state, and {D.d1Logic}{" "}
+          mJ the logic die, in {D.aD1} mm² of counted cells.
         </p>
         <p>
-          The leakage follows from the count. Each fixed lane leaks about{" "}
-          {D.leakNw} nW at the typical corner and computes once per token, for
-          one clock of {D.busyNs} ns in every {D.tokMs} ms at {D.tokS} tokens
-          per second. Across {D.lanesD3} lanes the idle leakage comes to{" "}
-          {D.d3Leak} mJ per token, {D.d3LeakPct}% of D3&apos;s energy, against{" "}
-          {D.d3Lanes} mJ of switching in the lanes themselves. No power gating
-          was designed, and the leakage comes from a predictive kit at one
-          corner, so we would read the {D.d3Leak} W as an order of magnitude.
+          The {D.hbmPj} pJ per bit is a lower bound. Olgun et al. (ETH Zurich),
+          &ldquo;Understanding the Power Consumption of Modern High Bandwidth
+          Memory&rdquo; (arXiv:2610.14244), model HBM4 at {D.wiHbmPj} pJ per bit
+          at {D.pin48} Gb/s per pin and put HBM3E above HBM4 at equal pin speed;
+          with that figure D1 needs {D.wiHbmE} mJ per token. The same paper puts
+          HBM4 at {D.pin80} Gb/s, {D.wiHbmPj2} pJ per bit, within {D.pinPct}% of
+          HBM3E at {D.pin64} Gb/s, and with that figure D1 needs {D.wiHbmE2} mJ.
+        </p>
+        <p>
+          Batch 1 is the worst case for D1, since requests decoded together
+          share one read of the weights while the KV cache, the state and the
+          arithmetic stay per token. At the same total rate, D1 needs{" "}
+          {D.b8D1} mJ per token at batch {D.batch8} and {D.b32D1} mJ at batch{" "}
+          {D.batch32}.
+        </p>
+        <p>
+          The stacks draw {D.d1HbmW} W at {D.tokS} tokens per second. Part of
+          that is spent in the PHY on the logic die, and we have no source for
+          the split. The counted logic runs at {D.d1Density} W/mm², above the{" "}
+          {D.densityFlag} W/mm² the study uses as a flag without a source,
+          though the die of a chip with {D.stacks} HBM interfaces is sized by
+          those interfaces, which are not counted.
         </p>
 
         <h2>Weights in SRAM</h2>
         <p>
-          D2 is plausible on these numbers. The weights take {D.d2SramW} mm² of
-          SRAM bit cells. With the KV cache, the state and the logic the total
-          is about {D.aD2} mm², or {D.diesD2} dies of one exposure field.
-          Reading the weights costs {D.d2Weights} mJ per token and the whole
-          token about {D.eD2} mJ. The area is a lower bound, because it counts
-          bit cells only. At the macro density TSMC reports for the same bit
-          cell with its periphery in N2, {D.wiMacro} Mbit per mm², it grows to{" "}
-          {D.wiMacroA} mm² and still fits on {D.diesD2} dies. Reads from small{" "}
-          {D.sramKb} KB arrays next to each lane, at {D.wiSram8} pJ per{" "}
-          {D.sramWord} bits in the
-          same TPUv4i table, would bring the token down to {D.wiSramE} mJ. The
-          dies need links between them, which are not counted, and neither are
-          SRAM leakage and periphery.
+          Each of D2&apos;s {D.lanesR1} lanes sits in a tile {D.tileSide} mm on
+          a side at the WSE-3 density, so a weight bit travels {D.tileDist} mm
+          on average. Reading the weights costs {D.d2Read} mJ per token, the
+          wires from the banks to the lanes {D.d2WireW} mJ, and broadcasting{" "}
+          {D.actValues} million activation values to every lane {D.d2WireA} mJ,
+          for {D.eD2} mJ in all. With every lane in one place the weights would
+          travel {D.wiCenDist} mm on average and D2 would need {D.wiCenTot} mJ
+          per token, which is why it is tiled.
+        </p>
+        <p>
+          At the WSE-3 density, which includes the cores and fabric of that chip, D2 needs {D.aD2} mm², {D.diesD2} reticle-sized
+          dies and {D.d2OverWse} of the silicon of the WSE-3 itself. Bit cells
+          alone give {D.aD2Low} mm² and {D.diesD2Low} dies, and so does the{" "}
+          {D.wiMacro} Mbit per mm² macro density TSMC reported for its N2 SRAM
+          at ISSCC 2025. The links between the dies are not counted. Nor is SRAM
+          leakage, for which we found no published figure per bit at these
+          nodes; leaving it out favours D2, which holds about {D.sramRatio}{" "}
+          times the SRAM of D3. At batch {D.batch8} D2 needs {D.b8D2} mJ per
+          token and at batch {D.batch32} {D.b32D2} mJ.
         </p>
 
-        <h2>Weights in HBM</h2>
+        <h2>Weights as logic</h2>
         <p>
-          D1 is dominated by the memory. Of {D.eD1} mJ per token, {D.d1Weights}{" "}
-          mJ is the HBM reading the weights and {D.kvD1} mJ the KV cache and the
-          state. Only {D.d1Logic} mJ is spent on the logic die, in {D.aD1} mm²
-          of counted cells. At {D.tokS} tokens per second the {D.stacks} stacks
-          dissipate {D.d1HbmW} W, {D.d1StackW} W each. The figure is high for a
-          stack, and it comes from an HBM2 energy per bit, since we found no
-          primary per-bit figure for HBM3E. A modelled HBM4
-          read energy of {D.wiHbmPj} pJ per bit, which the same paper puts below
-          HBM3E, would take D1 to {D.wiHbmE} mJ per token. The counted logic
-          runs at {D.d1Density} W/mm², above the {D.densityFlag} W/mm² the study
-          flags, though the die of a chip with {D.stacks} HBM interfaces is set
-          by those interfaces, and they are not counted.
+          D3 needs one fixed lane for each of the {D.lanesD3} groups a token multiplies. As laid
+          out, every lane registers its own inputs and sums, which an array of
+          that size would not, so the headline count takes the lanes without
+          their registers ({D.fNoRegArea} µm² on average) and assumes the inputs
+          come from registers shared along a column, whose wires are in the
+          budget. That gives {D.aD3} mm² and {D.diesD3} reticle-sized dies,{" "}
+          {D.d3OverWse} times the silicon of the WSE-3. Putting sum registers
+          back would add {D.sumRegMm2} mm² ({D.diesSum} dies), and the lanes as
+          laid out need {D.diesD3Meas} dies.
+        </p>
+        <p>
+          Each lane computes once per token, for one clock of {D.busyNs} ns in
+          every {D.tokMs} ms at {D.tokS} tokens per second, and leaks for the
+          rest. Without registers a lane leaks about {D.leakNoReg} nW at the
+          typical corner, so the lanes leak {D.d3Leak} W at any rate, while the
+          lanes as laid out leak {D.d3LeakMeas} W. At {D.tokS} tokens per second the
+          leakage is {D.d3Leak} mJ per token, {D.d3LeakPct}% of D3&apos;s
+          energy, against {D.d3Lanes} mJ of switching in the lanes themselves.
+          No power gating was designed.
+        </p>
+        <p>
+          The switching energy is kept as measured, registers included, because
+          the power report charges an input net&apos;s switching to the register
+          that drives it.
         </p>
 
         <h2>Predictions</h2>
         <p>
-          Before any of this was laid out we froze {D.predAll} predictions, on{" "}
-          {D.predFrozen}. Of the {D.predTested} that these blocks and this budget
-          can test, {D.predInside} fell inside their ranges (Table 4), and the
-          four misses all came out below. P29 is the density of weights as
-          logic, discussed above, and P30, the area of D2 over D3 ({D.p30}{" "}
-          against a central {D.p30Central}), follows from it. P31 put D2 at{" "}
-          {D.p31Low} to {D.p31High} dies, central {D.p31Central}, scaling from
-          the design in our Inkling study, which held about {D.p31BasisGbit}{" "}
-          Gbit of SRAM per die. With bit-cell density or with the macro density
-          the weights fit on {D.diesD2}.
+          Before any layout we froze {D.predAll} predictions, on{" "}
+          {D.predFrozen}. Of the {D.predTested} that these blocks and this
+          budget can test, {D.predInside} fell inside their ranges (Table 4),
+          and {D.predEstimated} of the verdicts rest on the N = {D.n1024}{" "}
+          estimate. The ranges were wide, so the count says little on its own.
+        </p>
+        <p>
+          The two predictions about hard-wired lanes went opposite ways. P28,
+          the area of a fixed lane over a reloadable one, was close at{" "}
+          {D.fOverR2} against a central 0.5; the basis we wrote for it says a
+          fixed group drops the zero inputs and the select logic while the adder
+          tree stays, which is what the layouts show. P29, the density of
+          weights as logic, missed by about {D.p29Times} times, because its basis
+          was a published density for weights stored as logic rather than our
+          own lane. P30, the area of D2 over D3, follows from it at {D.p30}{" "}
+          against a low end of {D.p30Low}.
         </p>
         <p>
           P25, the Hadamard share of the arithmetic energy, came out at{" "}
           {D.p25}% against a low end of {D.p25Low}%. The transform is{" "}
           {D.hadOpsPct}% of the operations, and an add or subtract in it costs
           about {D.hadOverLane} times a weight term in R1 ({D.h1024E} against{" "}
-          {D.r1Energy} fJ), and that is too little to lift it into the range. That
-          value rests on the N = {D.n1024} estimate.
+          {D.r1Energy} fJ). P31, the dies in D2, sits inside its range at{" "}
+          {D.diesD2} with SRAM at the WSE-3 density, and would have missed at{" "}
+          {D.diesD2Low} with bit cells.
         </p>
       </div>
 
@@ -642,7 +737,8 @@ export default function Page() {
               Table 4. The predictions these results can test
               <small>
                 frozen on {D.predFrozen}; central value with the range in
-                brackets
+                brackets; &ldquo;estimated&rdquo; marks a verdict that rests on
+                the Hadamard unit at N = {D.n1024}
               </small>
             </caption>
             <thead>
@@ -679,21 +775,27 @@ export default function Page() {
           Each lane was simulated in Verilator and in Icarus against a NumPy
           reference of the runtime&apos;s integer arithmetic, with no mismatch:{" "}
           {D.vR2} vectors for R2, {D.vR1} for R1 and {D.vF} for each fixed lane.
-          The reloadable lanes ran on {D.vRealGroups} real groups from{" "}
-          {D.vTensors} tensors, and also on made-up weights that put every byte
-          value in every position of a packed group. The reference itself
+          The reloadable lanes ran on {D.vRealGroups} groups from {D.vTensors}{" "}
+          tensors of the model file, and also on made-up weights that put every
+          byte value in every position of a packed group. The reference itself
           matched PrismML&apos;s compiled C kernel on {D.kWeights} decoded
-          weights and {D.kSums} sums. Every routed netlist was simulated again
-          at gate level ({D.glR2} vectors for R2, besides the power runs) and
-          gave the same results, and so did the {D.bits16} × {D.bits16}{" "}
-          multiplier on {D.vMult} vectors and the Hadamard RTL on {D.vHad64},{" "}
-          {D.vHad256} and {D.vHad1024} transforms at the three sizes.
+          weights and {D.kSums} sums. In RTL simulation the {D.bits16} ×{" "}
+          {D.bits16} multiplier went through {D.vMult} vectors and the Hadamard
+          unit through {D.vHad64}, {D.vHad256} and {D.vHad1024} transforms at
+          the three sizes.
+        </p>
+        <p>
+          After routing, each netlist was simulated again at gate level without
+          delays, besides the power runs: {D.glR2} vectors for each reloadable
+          lane, {D.glF} for each fixed lane, {D.glMult} for the {D.bits16} ×{" "}
+          {D.bits16} multiplier and {D.glHad} transforms for each of the two
+          routed Hadamard units, all with no mismatch.
         </p>
         <p>
           There is no formal proof. The RTL, its references and its checkers
-          were all produced by AI agents from one specification, so the
-          comparison with PrismML&apos;s kernel is the only check with a
-          different author.
+          were all produced by AI agents from one specification in one
+          pipeline, so the comparison with PrismML&apos;s kernel is the only
+          check with a different author.
         </p>
 
         <h2>Limits</h2>
@@ -705,40 +807,43 @@ export default function Page() {
             energy total and {D.estAreaD1}% of D1&apos;s area rest on it.
           </li>
           <li>
-            ASAP7 is a predictive academic kit, so its numbers are useful
-            relative to one another and are not predictions for a foundry
-            process. We ran one corner ({D.volt} V, {D.temp} °C) and one
-            placement seed per run, with no clock uncertainty, no multi-corner
-            sign-off and no IR-drop analysis.
+            ASAP7 is a predictive academic kit, and we ran one corner ({D.volt}{" "}
+            V, {D.temp} °C) and one placement seed per run, with no clock
+            uncertainty, no multi-corner sign-off and no IR-drop analysis. The
+            ratios between blocks are firmer than the absolute figures.
+          </li>
+          <li>
+            The budget mixes sources: ASAP7 logic, a 7 nm SRAM read energy, a
+            shipped chip&apos;s SRAM density, an HBM2 energy for HBM3E and a
+            wire energy with no node stated.
           </li>
           <li>
             Power comes from zero-delay gate-level simulation, so glitches are
-            missing, and adder trees and multipliers glitch. The leakage that
-            dominates D3 is from the typical corner.
+            missing. The leakage that dominates D3 is from the typical corner.
           </li>
           <li>
             The {D.bits16}-bit integer units stand in for the floating-point
             scale multiplies, attention, DeltaNet state update and Hadamard
-            transform of the runtime. Whether integer arithmetic keeps the
-            model&apos;s output was not tested.
+            transform of the runtime. Floating-point units were not costed, and
+            whether integer arithmetic keeps the model&apos;s output was not
+            tested.
           </li>
           <li>
-            The HBM3E energy borrows the HBM2 figure of {D.hbmPj} pJ per bit.
-          </li>
-          <li>
-            The activations come from one prompt on a CPU build of the runtime,
-            and {D.fTensors} matrices drive the lanes.
+            The activations come from one prompt of {D.promptTokens} tokens on a
+            CPU build of the runtime, and {D.fTensors} of {D.rotated} matrices
+            drive the lanes.
           </li>
           <li>
             The budget leaves out the DeltaNet block in fixed point, the vision
-            tower, prefill, links between dies, control, the clock tree outside
-            the measured blocks, I/O including the HBM interfaces, test logic,
-            the reduction of group sums across a row, normalization, softmax,
-            SiLU, RoPE and the other elementwise work, the convolution state and
-            the embedding read, SRAM leakage and periphery, leakage of the idle
+            tower, prefill, links between dies, the wires from the HBM
+            interfaces to the lanes in D1, gathering the outputs of the lanes,
+            control, the clock tree outside the measured blocks, I/O including
+            the HBM interfaces, test logic, the reduction of group sums across a
+            row, normalization, softmax, SiLU, RoPE and the other elementwise
+            work, the convolution state, SRAM leakage, leakage of the idle
             multipliers and Hadamard unit, and the draft head.
           </li>
-          <li>Nothing was fabricated, and nothing was measured on hardware.</li>
+          <li>Nothing was taped out or measured on silicon.</li>
         </ul>
 
         <h2>Reproducing it</h2>

@@ -102,15 +102,17 @@ export function LaneDiagram() {
   );
 }
 
-/* Figure 3: energy per token by kind, one bar per design point. Categorical colours, validated as a
-   palette against the light surface (adjacent pairs separate under colour-vision deficiency); every
-   segment is also named in the legend and in Table 4, and each carries its value as hover text. */
+/* Figure 3: energy per token by kind, one bar per design point. Categorical colours in a fixed order,
+   validated as a palette against the light surface (adjacent pairs separate under colour-vision
+   deficiency); every segment is also named in the legend and in Table 3, and carries its value as
+   hover text. */
 
 export const KIND = [
   { id: "arith", label: "arithmetic (lanes, multipliers, MACs, Hadamard)", color: "#257de0" },
-  { id: "weights", label: "memory: weights", color: "#f47230" },
+  { id: "weights", label: "memory: weights and embedding row", color: "#f47230" },
   { id: "kvstate", label: "memory: KV cache and DeltaNet state", color: "#00b894" },
-  { id: "leak", label: "fixed lanes leaking while idle", color: "#f2a600" },
+  { id: "wires", label: "on-chip wires", color: "#f2a600" },
+  { id: "leak", label: "fixed lanes leaking while idle", color: "#ee7fac" },
 ] as const;
 
 const NAME: Record<string, string> = {
@@ -128,7 +130,7 @@ export function EnergyBars() {
     <svg viewBox="0 0 1000 250" role="img" aria-labelledby="energy-bars-title" className="note-svg">
       <title id="energy-bars-title">
         Energy per token of the three design points, split into arithmetic, weight memory, KV cache and state
-        memory, and idle leakage of the fixed lanes.
+        memory, on-chip wires, and idle leakage of the fixed lanes.
       </title>
       {D.ticks.map((t) => (
         <g key={t}>
@@ -139,24 +141,22 @@ export function EnergyBars() {
         </g>
       ))}
       <text x={X0} y={70 + 3 * ROW} className="note-svg__small">
-        mJ per token, at {D.tokS} tok/s and {D.ctx} tokens of context
+        mJ per token, batch 1, at {D.tokS} tok/s and {D.ctx} tokens of context
       </text>
       {D.bars.map((b, i) => {
         const y = 24 + i * ROW;
-        const vals = [b.arith, b.weights, b.kvstate, b.leak];
-        const shown = [b.arithS, b.weightsS, b.kvS, b.leakS];
         let x = X0;
         return (
           <g key={b.pt}>
             <text x="8" y={y + 27} className="note-svg__text">
               {NAME[b.pt]}
             </text>
-            {vals.map((v, k) => {
+            {b.vals.map((v, k) => {
               if (v <= 0) return null;
               const w = Math.max(v * PX - 2, 1.5);
               const seg = (
                 <rect key={KIND[k].id} x={x} y={y + 8} width={w} height="28" rx="2" fill={KIND[k].color}>
-                  <title>{`${NAME[b.pt]}, ${KIND[k].label}: ${shown[k]} mJ`}</title>
+                  <title>{`${NAME[b.pt]}, ${KIND[k].label}: ${b.shown[k]} mJ`}</title>
                 </rect>
               );
               x += v * PX;
