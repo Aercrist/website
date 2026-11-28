@@ -7,7 +7,7 @@ export const POSTS: Post[] = [
   {
     title: "We laid out the inner loop of Thinking Machines’ Inkling 2 Small",
     description: "A technical note: float versus exact accumulation in an NVFP4 dot-product block, placed and routed on ASAP7. Built two ways, with what was laid out and what was not.",
-    href: "/blog/nvfp4-dot-product-lane-asap7",
+    href: "/blog/inkling-2-small-inner-loop-silicon",
     date: "2026-11-26",
   },
   {

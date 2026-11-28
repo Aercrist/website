@@ -4,7 +4,7 @@
   python3 scripts/export_inkling_note.py /path/to/inkling2-core-study
 
 Outputs:
-  src/app/blog/nvfp4-dot-product-lane-asap7/data.ts   every number the page shows
+  src/app/blog/inkling-2-small-inner-loop-silicon/data.ts   every number the page shows
   docs/studies/inkling-note-factsheet.md              one row per number: value, condition,
                                                       evidence class, where it comes from
 
@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-OUT_TS = SITE / "src/app/blog/nvfp4-dot-product-lane-asap7/data.ts"
+OUT_TS = SITE / "src/app/blog/inkling-2-small-inner-loop-silicon/data.ts"
 OUT_MD = SITE / "docs/studies/inkling-note-factsheet.md"
 
 FACTS: list[dict] = []
