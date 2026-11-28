@@ -122,7 +122,7 @@ const NAME: Record<string, string> = {
 };
 
 const X0 = 190;
-const PX = 3.4; // drawing units per mJ
+const PX = 3.2; // drawing units per mJ: 212 mJ ends at 868, its label inside the 1000-unit box
 const ROW = 64;
 
 export function EnergyBars() {

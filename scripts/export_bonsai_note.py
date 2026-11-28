@@ -379,6 +379,16 @@ def main() -> int:
     fact("lanesD3", n0(line("D3", "time", "lanes")["value"]), "lanes", "fixed lanes: one per group a token multiplies (embedding table excluded)", "arithmetic",
          "results/budget.json:points.D3.time.lanes")
     fact("groupsAll", n0(W["groups"]), "groups", "groups of 128 ternary weights in the model file, embedding table included", "counted", "results/weights.json:bonsai25_27b.groups")
+    import math as _m
+    r2_lanes = _m.ceil(PT["weight_ops_upper_bound"] * 1000 * L["R2"]["clock_period_ps"] * 1e-12 / 128)
+    assert r2_lanes == round(318 * 920 / 1590) or abs(r2_lanes - 318 * 920 / 1590) < 1.5
+    fact("lanesR2", str(r2_lanes), "lanes", "lanes at R2's 920 ps for the same rate: ceil(weight terms x tok/s x period / 128); arithmetic, not a measured pipelined R1", "arithmetic",
+         "results/workload.json:per_token.weight_ops_upper_bound; results/lane.json:designs.R2.clock_period_ps")
+    kvs = next(x for x in B["D2"]["area"] if x["key"] == "sram_kv_state")
+    kv_bytes = int(re.match(r"([\d,]+) B", kvs["formula"]).group(1).replace(",", ""))
+    sram_b = I["w_streamed"]["value"] + I["w_embed_bytes"]["value"] + kv_bytes
+    fact("d2SramGbit", n0(sram_b * 8 / 1e9), "Gbit", "SRAM bits D2 holds: weights and full-precision tensors, embedding table, KV cache and state", "arithmetic",
+         "results/budget.json:inputs.w_streamed + w_embed_bytes + KV and state bytes (points.D2.area.sram_kv_state formula)")
     fact("nMult", n0(line("D1", "time", "n_mult")["value"]), "units", "16 x 16 multipliers for the scale multiplies", "arithmetic", "results/budget.json:points.D1.time.n_mult")
     fact("scalePerGroup", "5", "multiplies", "scale multiplies per group: 4 by activation-block scales, 1 by the weight scale", "counted", "results/workload.json:per_token.scale_multiplies_source")
     fact("stacks", str(line("D1", "time", "hbm_stacks")["value"]), "stacks", "HBM3E stacks for D1", "arithmetic", "results/budget.json:points.D1.time.hbm_stacks")
@@ -403,6 +413,22 @@ def main() -> int:
     fact("reticleH", "33", "mm", "exposure field height", "cited", "asml-nxe3600d")
     fact("embedMb", n0(I["w_embed_bytes"]["value"] / 1e6), "MB", "bytes of the token embedding table (PTQ1_0), stored and looked up", "counted", "results/budget.json:inputs.w_embed_bytes")
     fact("embedW", nf(p["ternary_embedding"] / 1e9, 2), "billion", "weights of the embedding table", "counted", "results/workload.json:params.ternary_embedding")
+    cfg = wl["config"]
+    assert cfg["full_interval"] == 4 and len(cfg["full_blocks"]) == 16
+    fact("blocks", str(cfg["blocks"]), "blocks", "blocks of the model", "counted", "results/workload.json:config.blocks")
+    fact("fullBlocks", str(len(cfg["full_blocks"])), "blocks", "full-attention blocks, every fourth", "counted", "results/workload.json:config.full_blocks")
+    fact("linBlocks", str(cfg["blocks"] - len(cfg["full_blocks"])), "blocks", "Gated DeltaNet linear-attention blocks", "counted", "results/workload.json:config")
+    fact("qHeads", str(cfg["heads"]), "heads", "query heads of a full-attention block", "counted", "results/workload.json:config.heads")
+    fact("kvHeads", str(cfg["kv_heads"]), "heads", "key-value heads of a full-attention block", "counted", "results/workload.json:config.kv_heads")
+    fact("headDim", str(cfg["head_dim"]), "", "head dimension, full attention", "counted", "results/workload.json:config.head_dim")
+    fact("linK", str(cfg["linear_key_heads"]), "heads", "key heads of a DeltaNet block", "counted", "results/workload.json:config.linear_key_heads")
+    fact("linV", str(cfg["linear_value_heads"]), "heads", "value heads of a DeltaNet block", "counted", "results/workload.json:config.linear_value_heads")
+    fact("linDim", str(cfg["linear_head_dim"]), "", "head dimension, DeltaNet", "counted", "results/workload.json:config.linear_head_dim")
+    fact("hidden", n0(cfg["hidden"]), "", "hidden size", "counted", "results/workload.json:config.hidden")
+    fact("ffn", n0(cfg["inter"]), "", "feed-forward inner size", "counted", "results/workload.json:config.inter")
+    fact("share4044", pct(W["zeros_per_group"]["share_40_to_44"], 1), "%", "share of groups holding 40 to 44 zeros", "counted", "results/weights.json:bonsai25_27b.zeros_per_group.share_40_to_44")
+    fact("groups42Round", pct(W["zeros_per_group"]["share_at_mode"], 0), "%", "share of groups holding exactly 42 zeros, rounded", "counted", "results/weights.json:bonsai25_27b.zeros_per_group.share_at_mode")
+    assert W["zeros_per_group"]["share_above_mode"] == 0.0
     fact("fullPrecM", nf(p["full_precision"] / 1e6, 1), "million", "parameters kept in full precision", "counted", "results/workload.json:params.full_precision")
 
     # Precision per line, the rule of the table note: a line gets the significant figures of its least precise

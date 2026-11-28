@@ -65,6 +65,11 @@ const JSON_LD = {
   },
 };
 
+/* Units inside the uppercase table heads keep their case: "ps", not "PS". */
+function U({ children }: { children: string }) {
+  return <span style={{ textTransform: "none" }}>{children}</span>;
+}
+
 const CHECK = [
   {
     machine: "NVIDIA H200, one GPU",
@@ -246,13 +251,13 @@ export default function Page() {
               <tr>
                 <th scope="col">Quantity</th>
                 <th scope="col" className="num">
-                  Float, {D.clockPs} ps
+                  Float, {D.clockPs} <U>ps</U>
                 </th>
                 <th scope="col" className="num">
                   Float, smallest clock
                 </th>
                 <th scope="col" className="num">
-                  Exact sum, {D.f18Ps} ps
+                  Exact sum, {D.f18Ps} <U>ps</U>
                 </th>
                 <th scope="col" className="num">
                   Exact sum, smallest clock
@@ -503,13 +508,13 @@ export default function Page() {
               <tr>
                 <th scope="col">Version</th>
                 <th scope="col" className="num">
-                  Constraint, ps
+                  Constraint, <U>ps</U>
                 </th>
                 <th scope="col" className="num">
-                  Setup slack, ps
+                  Setup slack, <U>ps</U>
                 </th>
                 <th scope="col" className="num">
-                  Cell area, µm²
+                  Cell area, <U>µm²</U>
                 </th>
               </tr>
             </thead>
@@ -738,16 +743,16 @@ export default function Page() {
                   Weights a lane meets
                 </th>
                 <th scope="col" className="num">
-                  Cell area, µm²
+                  Cell area, <U>µm²</U>
                 </th>
                 <th scope="col" className="num">
                   Flip-flops
                 </th>
                 <th scope="col" className="num">
-                  Energy per block, pJ
+                  Energy per block, <U>pJ</U>
                 </th>
                 <th scope="col" className="num">
-                  Reloadable, same work, pJ
+                  Reloadable, same work, <U>pJ</U>
                 </th>
               </tr>
             </thead>

@@ -109,6 +109,17 @@ export default function Page() {
           and reads {D.bytesToken} GB, and none of the terms needs a multiplier.
         </p>
         <p>
+          The model has {D.blocks} blocks with a hidden size of {D.hidden} and a
+          feed-forward inner size of {D.ffn}. Every fourth block ({D.fullBlocks}{" "}
+          in all) is full attention, with {D.qHeads} query heads, {D.kvHeads}{" "}
+          key-value heads and a head dimension of {D.headDim}; the other{" "}
+          {D.linBlocks} are Gated DeltaNet linear attention, with {D.linK} key
+          heads and {D.linV} value heads of dimension {D.linDim}. That&apos;s why
+          the KV cache, which only the {D.fullBlocks} full-attention blocks
+          keep, and the DeltaNet state of the other {D.linBlocks} are separate
+          lines in the budget.
+        </p>
+        <p>
           We wrote the inner loop of that arithmetic as a lane: one group of{" "}
           {D.groupWeights} weights times {D.groupWeights} int8 activations per
           clock. We then placed and routed ten versions of it on ASAP7, the open
@@ -128,7 +139,9 @@ export default function Page() {
         <p>
           The surprise was density. Stored as logic, the weights reach {D.p29}{" "}
           million per mm² of cells. Before any layout we had predicted{" "}
-          {D.p29Central} million, about {D.p29Times} times more.
+          {D.p29Central} million, about {D.p29Times} times more. That prediction
+          came from a published density for weights stored as logic, which left
+          out the adder tree and the registers each group needs.
         </p>
         <p>
           We also laid out integer stand-ins for the multipliers, and the
@@ -136,7 +149,8 @@ export default function Page() {
           per token for three ways of holding the weights (Table 3). With the
           weights in HBM at batch 1, reading them takes {D.d1Weights} of{" "}
           {D.eD1} mJ per token. With the weights in SRAM on the dies, the chip
-          takes {D.diesD2} reticle-sized dies and {D.eD2} mJ per token, while
+          takes {D.diesD2} reticle-sized dies and {D.eD2} mJ per token, not
+          counting SRAM leakage, while
           every group hard-wired in the plainest structure takes {D.diesD3}{" "}
           dies and leaks {D.d3Leak} W.
         </p>
@@ -163,16 +177,12 @@ export default function Page() {
           </figcaption>
         </figure>
 
-        <div className="post-table-wrap" tabIndex={0}>
-          <table className="post-table">
-            <caption>
-              Table 1. The ten lanes after routing
-              <small>
-                ASAP7, RVT cells, typical corner, {D.volt} V, {D.temp} °C; one
-                placement seed per run; energy on activations from a run of the
-                model, zero weights included
-              </small>
-            </caption>
+        <figure className="note__table">
+          <figcaption id="table-1" className="note__tcap">
+            <b>Table 1. The ten lanes after routing</b> <small>ASAP7, RVT cells, typical corner, {D.volt} V, {D.temp} °C; one placement seed per run; energy on activations from a run of the model, zero weights included</small>
+          </figcaption>
+          <div className="post-table-wrap" tabIndex={0} role="region" aria-labelledby="table-1">
+            <table className="post-table" aria-labelledby="table-1">
             <thead>
               <tr>
                 <th scope="col">Lane</th>
@@ -215,8 +225,9 @@ export default function Page() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </figure>
         <p className="note__tablenote">
           The clock is the smallest period that closed among those tried, on a{" "}
           {D.stepPs} ps grid; the next column is the nearest period tried that
@@ -311,8 +322,11 @@ export default function Page() {
           them have {D.fFlops} flip-flops: {D.nonzeroGroup} activations of{" "}
           {D.xBits} bits plus the {D.sumPortBits} bits of the sums. F2 has{" "}
           {D.f2Flops} and is the largest, at {D.fAreaMax} µm². Its group holds{" "}
-          {D.f2Zeros} zeros, while almost every group in the model holds{" "}
-          {D.zerosGroup}, so it has {D.f2Inputs} inputs.
+          {D.f2Zeros} zeros, so it has {D.f2Inputs} inputs. No group in the
+          model file holds more than {D.zerosGroup} zeros, which is{" "}
+          {D.groupWeights}/3 rounded down, and {D.groups42Round}% hold exactly{" "}
+          {D.zerosGroup}. That looks like a cap applied when the model was
+          quantized, though PrismML&apos;s documents don&apos;t say so.
         </p>
         <p>
           Flip-flops are {D.fSeqPct}% of the cell area of F0 and {D.r2SeqPct}%
@@ -321,7 +335,9 @@ export default function Page() {
           registers out and it averages {D.fNoRegArea} µm², which is still only{" "}
           {D.p29NoReg} million weights per mm². The energy also follows the area:{" "}
           {D.fEnergyMean} fJ per weight on average in the fixed lanes and{" "}
-          {D.r2Energy} in R2, registers counted in both.
+          {D.r2Energy} in R2, registers counted in both. Both are zero-delay
+          figures with no glitch power, so they are lower bounds for the
+          switching energy.
         </p>
         <p>
           A lane measured alone carries costs an array could share, because
@@ -386,7 +402,7 @@ export default function Page() {
           transform. That leaves {D.hadBlocks} transforms and {D.hadAddSub}{" "}
           million additions and subtractions per token, {D.hadOpsPct}% of the
           number of weight terms. Our unit is folded: N registers of {D.bits16}{" "}
-          + log2 N bits and N/2 add-subtract pairs do one pass per clock. It
+          + log<sub>2</sub> N bits and N/2 add-subtract pairs do one pass per clock. It
           works on integers and doesn&apos;t scale the result, whereas the
           runtime works in floating point.
         </p>
@@ -402,22 +418,18 @@ export default function Page() {
           N = {D.n1024} is the size the model uses. It has {D.h1024Pins} signal
           pins, and the run stopped at its {D.h1024Limit} s time limit in
           placement. It was never routed, so its figures are a straight line in
-          log2 N through the two routed sizes: {D.h1024E} fJ per add or
+          log<sub>2</sub> N through the two routed sizes: {D.h1024E} fJ per add or
           subtract, {D.h1024Pair} µm² per add-subtract pair and {D.h1024Ps} ps.
         </p>
       </div>
 
       <div className="note__col note__col--wide">
-        <div className="post-table-wrap" tabIndex={0}>
-          <table className="post-table">
-            <caption>
-              Table 2. Multipliers and Hadamard units after routing
-              <small>
-                same flow, corner and power method as the lanes; registered
-                inputs and outputs; the N = {D.n256} unit has its own floorplan,
-                at {D.h256Util}% utilization with pins on four metal layers
-              </small>
-            </caption>
+        <figure className="note__table">
+          <figcaption id="table-2" className="note__tcap">
+            <b>Table 2. Multipliers and Hadamard units after routing</b> <small>same flow, corner and power method as the lanes; registered inputs and outputs; the N = {D.n256} unit has its own floorplan, at {D.h256Util}% utilization with pins on four metal layers</small>
+          </figcaption>
+          <div className="post-table-wrap" tabIndex={0} role="region" aria-labelledby="table-2">
+            <table className="post-table" aria-labelledby="table-2">
             <thead>
               <tr>
                 <th scope="col">Design</th>
@@ -448,8 +460,9 @@ export default function Page() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </figure>
         <p className="note__tablenote">
           An operation of a MAC unit is one multiply and one add into the
           running sum. For the Hadamard units it is one add or subtract; a
@@ -472,7 +485,8 @@ export default function Page() {
         <p>
           D1 keeps the weights, the KV cache, the DeltaNet state and the
           embedding table in HBM, with {D.lanesR1} R1 lanes at {D.clockD1} MHz
-          and {D.stacks} HBM3E stacks for {D.hbmNeed} TB/s. D2 has the same
+          and {D.stacks} HBM3E stacks, the smallest number that sustains{" "}
+          {D.hbmNeed} TB/s at {D.hbmStack} TB/s each. D2 has the same
           lanes and holds all of it in SRAM on the dies. It is tiled, so each
           lane sits at the centre of the {D.tileMb} MB that holds its share of
           the weights. D3 hard-wires each of the {D.lanesD3} groups a token
@@ -480,7 +494,14 @@ export default function Page() {
           model file&apos;s other groups, out of {D.groupsAll}, are the embedding
           table. All three need {D.nMult} multipliers for the scales, since the
           runtime&apos;s dot product does {D.scalePerGroup} scale multiplies per
-          group.
+          group: four by activation-block scales and one by the weight-group
+          scale.
+        </p>
+        <p>
+          Using the unpipelined R1 makes the reloadable lane count conservative.
+          At R2&apos;s {D.r2Ps} ps the same rate needs about {D.lanesR2} lanes,
+          not {D.lanesR1}; that is arithmetic on the measured clock, not a
+          measurement of a pipelined R1.
         </p>
         <p>
           HBM costs {D.hbmPj} pJ per bit, the figure O&apos;Connor et al.
@@ -505,15 +526,12 @@ export default function Page() {
       </div>
 
       <div className="note__col note__col--wide">
-        <div className="post-table-wrap" tabIndex={0}>
-          <table className="post-table">
-            <caption>
-              Table 3. The budget per token for three design points
-              <small>
-                batch 1, decode, {D.tokS} tok/s, {D.ctx} tokens of context, FP16
-                KV cache; energy in mJ per token, area in mm²
-              </small>
-            </caption>
+        <figure className="note__table">
+          <figcaption id="table-3" className="note__tcap">
+            <b>Table 3. The budget per token for three design points</b> <small>batch 1, decode, {D.tokS} tok/s, {D.ctx} tokens of context, FP16 KV cache; energy in mJ per token, area in mm²</small>
+          </figcaption>
+          <div className="post-table-wrap" tabIndex={0} role="region" aria-labelledby="table-3">
+            <table className="post-table" aria-labelledby="table-3">
             <thead>
               <tr>
                 <th scope="col">Line</th>
@@ -576,8 +594,9 @@ export default function Page() {
                 <td>arithmetic</td>
               </tr>
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </figure>
         <p className="note__tablenote">
           Each value has the significant figures of its least precise input:
           three for measured values and the HBM figure, two where a line rests
@@ -591,7 +610,9 @@ export default function Page() {
           read, under a microjoule, is in the totals only. An exposure field is{" "}
           {D.reticleW} mm × {D.reticleH} mm, {D.reticle} mm²; dies are whole
           fields, with no yield or spacing. D1&apos;s weights sit in the HBM
-          stacks, so its area is the logic alone.
+          stacks, and its {D.aD1} mm² is counted logic only; a real D1 die is
+          set by its {D.stacks} HBM PHYs and their shoreline, which are not
+          counted.
         </p>
 
         <figure>
@@ -621,6 +642,11 @@ export default function Page() {
           stacks, so of {D.eD1} mJ per token, {D.d1Weights} mJ is the HBM reading
           the weights, {D.kvD1} mJ the KV cache and the state, and {D.d1Logic}{" "}
           mJ the logic die, in {D.aD1} mm² of counted cells.
+        </p>
+        <p>
+          That {D.aD1} mm² is the logic alone. A real D1 die is set by its{" "}
+          {D.stacks} HBM PHYs and the shoreline they need, which are not counted
+          and would be far larger than the logic.
         </p>
         <p>
           The HBM figure is probably low. Olgun et al. (ETH Zurich),
@@ -658,6 +684,12 @@ export default function Page() {
           macro density TSMC reported for its N2 SRAM at ISSCC 2025 gives about{" "}
           {D.wiMacroA} mm², also {D.wiMacroDies} dies. At batch {D.batch8}, though, D2
           needs {D.b8D2} mJ per token, and at batch {D.batch32} {D.b32D2} mJ.
+        </p>
+        <p>
+          SRAM leakage isn&apos;t in any of this. D2 holds about {D.d2SramGbit}{" "}
+          Gbit of SRAM, and its leakage could be comparable with the lane
+          leakage of D3, which would narrow or erase D2&apos;s energy lead. We
+          found no primary source to count it.
         </p>
 
         <h2>Weights as logic</h2>
@@ -723,16 +755,12 @@ export default function Page() {
       </div>
 
       <div className="note__col note__col--wide">
-        <div className="post-table-wrap" tabIndex={0}>
-          <table className="post-table">
-            <caption>
-              Table 4. The predictions these results can test
-              <small>
-                frozen on {D.predFrozen}; central value with the range in
-                brackets; &ldquo;estimated&rdquo; marks the verdict that rests on
-                the Hadamard unit at N = {D.n1024}
-              </small>
-            </caption>
+        <figure className="note__table">
+          <figcaption id="table-4" className="note__tcap">
+            <b>Table 4. The predictions these results can test</b> <small>frozen on {D.predFrozen}; central value with the range in brackets; &ldquo;estimated&rdquo; marks the verdict that rests on the Hadamard unit at N = {D.n1024}</small>
+          </figcaption>
+          <div className="post-table-wrap" tabIndex={0} role="region" aria-labelledby="table-4">
+            <table className="post-table" aria-labelledby="table-4">
             <thead>
               <tr>
                 <th scope="col">Id</th>
@@ -757,8 +785,9 @@ export default function Page() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </figure>
       </div>
 
       <div className="note__col">
@@ -783,21 +812,10 @@ export default function Page() {
           {D.glMult} for the {D.bits16} × {D.bits16} multiplier and {D.glHad}{" "}
           transforms for each routed Hadamard unit.
         </p>
-        <p>
-          There is no formal proof. AI agents wrote the RTL, its references and
-          its checkers from one specification in one pipeline, so the
-          comparison with PrismML&apos;s kernel is the only check with a
-          different author.
-        </p>
 
         <h2>Limits</h2>
+        <h3>Physical design and power method</h3>
         <ul>
-          <li>
-            The Hadamard unit at N = {D.n1024} was not laid out. Its energy,
-            area and clock are a straight line in log2 N through the N ={" "}
-            {D.n64} and N = {D.n256} results. At most {D.estEnergyMax}% of any
-            energy total and {D.estAreaD1}% of D1&apos;s area rest on it.
-          </li>
           <li>
             ASAP7 is a predictive academic kit. We ran one corner ({D.volt} V,{" "}
             {D.temp} °C) and one placement seed per run, with no clock
@@ -806,16 +824,30 @@ export default function Page() {
           </li>
           <li>
             Power comes from zero-delay gate-level simulation, so glitches are
-            missing. We did not compare toggle rates between the model&apos;s
-            activations and the synthetic ones.
+            missing and the switching energies are lower bounds.
           </li>
           <li>
-            D3&apos;s lane area and leakage are adjusted: the measured lanes
-            with their registers removed, and leakage scaled by area. The shared
-            column registers this assumes are not counted. D3&apos;s switching
-            energy keeps the registers, because the power report charges an
-            input net&apos;s switching to the register that drives it. No power
-            gating was designed.
+            We did not compare toggle rates between the model&apos;s activations
+            and the synthetic ones.
+          </li>
+          <li>
+            D1&apos;s HBM power, {D.d1HbmW} W at {D.tokS} tokens per second,
+            includes the PHY on the logic die, and we have no source for the
+            split.
+          </li>
+          <li>
+            D1&apos;s counted logic runs at {D.d1Density} W/mm², above the{" "}
+            {D.densityFlag} W/mm² the study uses as a flag without a source.
+          </li>
+          <li>Nothing was taped out or measured on silicon.</li>
+        </ul>
+        <h3>Stand-ins and estimates</h3>
+        <ul>
+          <li>
+            The Hadamard unit at N = {D.n1024} was not laid out. Its energy,
+            area and clock are a straight line in log<sub>2</sub> N through the
+            N = {D.n64} and N = {D.n256} results. At most {D.estEnergyMax}% of
+            any energy total and {D.estAreaD1}% of D1&apos;s area rest on it.
           </li>
           <li>
             The {D.bits16}-bit integer units stand in for the floating-point
@@ -825,40 +857,63 @@ export default function Page() {
             tested.
           </li>
           <li>
+            D3&apos;s lane area and leakage are adjusted: the measured lanes
+            with their registers removed, and leakage scaled by area. D3&apos;s
+            switching energy keeps the registers, because the power report
+            charges an input net&apos;s switching to the register that drives
+            it.
+          </li>
+          <li>
             The budget mixes sources: ASAP7 logic, a 7 nm SRAM read energy, a
             shipped chip&apos;s SRAM density, an HBM2 energy for HBM3E and a
-            wire energy with no node stated. The HBM energies are for pin rates
-            up to {D.pin80} Gb/s, while the {D.hbmStack} TB/s per stack needs
-            more.
+            wire energy with no node stated.
           </li>
           <li>
-            D1&apos;s HBM power, {D.d1HbmW} W at {D.tokS} tokens per second,
-            includes the PHY on the logic die, and we have no source for the
-            split. Its counted logic runs at {D.d1Density} W/mm², above the{" "}
-            {D.densityFlag} W/mm² the study uses as a flag without a source.
+            The HBM energies are for pin rates up to {D.pin80} Gb/s, while the{" "}
+            {D.hbmStack} TB/s per stack needs more.
+          </li>
+        </ul>
+        <h3>Left out of the budget</h3>
+        <ul>
+          <li>
+            SRAM leakage, for want of a published figure per bit at these
+            nodes. That favours D2, which holds about {D.sramRatio} times the
+            SRAM of D3.
+          </li>
+          <li>The shared column registers that D3 assumes.</li>
+          <li>No power gating was designed for D3&apos;s idle lanes.</li>
+          <li>
+            Links between dies, the wires from the HBM interfaces to the lanes
+            in D1, and I/O including the HBM interfaces.
           </li>
           <li>
-            SRAM leakage is not counted, for want of a published figure per bit
-            at these nodes. That favours D2, which holds about {D.sramRatio}{" "}
-            times the SRAM of D3. The links between dies are not counted either.
+            Gathering the outputs of the lanes and the reduction of group sums
+            across a row.
           </li>
+          <li>Control, test logic and the clock tree outside the measured blocks.</li>
+          <li>
+            The DeltaNet block in fixed point, the convolution state, and the
+            multiplies of the full-precision ssm_alpha and ssm_beta matrices.
+          </li>
+          <li>
+            Normalization, softmax, SiLU, RoPE and the other elementwise work.
+          </li>
+          <li>Leakage of the idle multipliers and Hadamard unit.</li>
+          <li>The vision tower, prefill and the draft head.</li>
+        </ul>
+        <h3>Checks</h3>
+        <ul>
           <li>
             The activations come from one prompt of {D.promptTokens} tokens on a
             CPU build of the runtime, and {D.fTensors} of {D.rotated} matrices
             drive the lanes.
           </li>
+          <li>There is no formal proof.</li>
           <li>
-            The budget also leaves out the DeltaNet block in fixed point, the
-            multiplies of the full-precision ssm_alpha and ssm_beta matrices,
-            the vision tower, prefill, the wires from the HBM interfaces to the
-            lanes in D1, gathering the outputs of the lanes, control, the clock
-            tree outside the measured blocks, I/O including the HBM interfaces,
-            test logic, the reduction of group sums across a row, normalization,
-            softmax, SiLU, RoPE and the other elementwise work, the convolution
-            state, leakage of the idle multipliers and Hadamard unit, and the
-            draft head.
+            AI agents wrote the RTL, its references and its checkers from one
+            specification in one pipeline, so the comparison with PrismML&apos;s
+            kernel is the only check with a different author.
           </li>
-          <li>Nothing was taped out or measured on silicon.</li>
         </ul>
 
         <h2>Reproducing it</h2>
