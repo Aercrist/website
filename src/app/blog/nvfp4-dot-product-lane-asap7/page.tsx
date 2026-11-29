@@ -205,6 +205,9 @@ export default function Page() {
                 width={1838}
                 height={1838}
                 sizes="(min-width: 64rem) 30rem, 100vw"
+                priority
+                unoptimized
+                decoding="sync"
               />
             </div>
             <div className="note__frame">

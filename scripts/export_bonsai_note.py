@@ -646,6 +646,16 @@ def main() -> int:
     fact("hadOverLane", n0(I["fwht1024_energy"]["value"] / I["lane_R1_energy"]["value"]), "ratio", "estimated Hadamard add or subtract over one weight term in R1", "estimated",
          "h1024E / r1Energy")
 
+    eq = [d.get("flow_equivalence_check_passed") for src_ in (L, M, H) for d in src_.values() if d.get("timing_closed")]
+    assert eq and all(eq)
+    fact("eqDesigns", str(len(eq)), "designs", "routed designs whose flow equivalence check passed: synthesized netlist against final routed netlist, and before against after timing repair", "measured",
+         "results/lane.json, mult.json, fwht.json:designs.*.flow_equivalence_check_passed; flow/power.py (4_rsz_lec_check.log, 6_final_lec_check.log)")
+    src_act = js("data/activations/adder_prompt.source.json")
+    fact("dumpMb", n0(src_act["dump_bytes"] / 1e6), "MB", "size of the full activation dump, not kept", "measured", "data/activations/adder_prompt.source.json:dump_bytes")
+    csv_rows = len(show("data/activations/adder_prompt.activations.csv").strip().splitlines()) - 1
+    assert csv_rows == src_act["tensors"] == 401
+    fact("csvRows", str(csv_rows), "rows", "rows of the committed summary CSV, one per tensor", "counted", "data/activations/adder_prompt.activations.csv")
+
     # ---- the picture (rendered from the routed R2 run at 920 ps; that run's report gives 2.17 ps slack)
     fact("r2DieSide", nf(math.sqrt(r2["die_area_um2"]), 1), "µm", "side of R2's square die", "arithmetic", "sqrt(results/lane.json:designs.R2.die_area_um2)")
     fact("r2Pins", n0(r2["pins"]), "pins", "pins of R2", "measured", "results/lane.json:designs.R2.pins")

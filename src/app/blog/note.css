@@ -338,6 +338,57 @@
   font-size: var(--text-sm);
 }
 
+/* Glyph safety for tables, code and drawings: no ligatures or contextual alternates, figures of
+   equal width, and fallbacks that carry *, ×, µ and ² if the web font is missing. */
+.note .post-table,
+.note code,
+.note-svg text {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+.note .post-table {
+  font-variant-numeric: tabular-nums;
+}
+.note code,
+.note .post-table .num,
+.note .post-table thead th {
+  font-family: var(--font-ibm-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono",
+    "Liberation Mono", monospace;
+}
+.note .post-table th,
+.note .post-table td {
+  padding: 0.5rem 0.85rem;
+}
+.note .note__nowrap {
+  white-space: nowrap;
+}
+
+/* Figure 3: each bar segment takes focus and shows its value on hover, focus or tap. */
+.note-svg .note-bar {
+  cursor: default;
+  outline: none;
+}
+.note-svg .note-bar:focus-visible rect,
+.note-svg .note-bar:hover rect,
+.note-svg .note-bar:focus rect {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+.note-svg .note-bar__val {
+  font-size: 13px;
+  fill: #0b1f19;
+  pointer-events: none;
+}
+.note-svg .note-bar__tip {
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+}
+.note-svg .note-bar:hover .note-bar__tip,
+.note-svg .note-bar:focus .note-bar__tip {
+  opacity: 1;
+}
+
 /* Print: tables at the page width in a smaller type, cells that wrap, no scroll boxes, drawings
    scaled to the page, and nothing split inside a row or a figure. */
 @media print {
@@ -411,6 +462,19 @@
   }
   .note .note__tcap small {
     font-size: 8pt;
+  }
+  /* Pictures print as they are: no filter or blend, never split across pages. */
+  .note img {
+    filter: none;
+    mix-blend-mode: normal;
+    break-inside: avoid;
+  }
+  .note .note__frame--dark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .note-svg .note-bar__tip {
+    display: none;
   }
   /* The two panels of a figure stay side by side on paper. */
   .note .note__pair {

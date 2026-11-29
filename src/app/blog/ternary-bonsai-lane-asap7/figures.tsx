@@ -154,10 +154,24 @@ export function EnergyBars() {
             {b.vals.map((v, k) => {
               if (v <= 0) return null;
               const w = Math.max(v * PX - 2, 1.5);
+              const label = `${NAME[b.pt]}, ${KIND[k].label}: ${b.shown[k]} mJ`;
+              // Segments wide enough carry their value in print and on screen; every segment shows its
+              // value on hover, keyboard focus or tap.
+              const inside = w >= 64;
               const seg = (
-                <rect key={KIND[k].id} x={x} y={y + 8} width={w} height="28" rx="2" fill={KIND[k].color}>
-                  <title>{`${NAME[b.pt]}, ${KIND[k].label}: ${b.shown[k]} mJ`}</title>
-                </rect>
+                <g key={KIND[k].id} className="note-bar" tabIndex={0} role="img" aria-label={label}>
+                  <title>{label}</title>
+                  <rect x={x} y={y + 8} width={w} height="28" rx="2" fill={KIND[k].color} />
+                  {inside ? (
+                    <text x={x + w / 2} y={y + 27} textAnchor="middle" className="note-bar__val">
+                      {b.shown[k]}
+                    </text>
+                  ) : (
+                    <text x={x + w / 2} y={y + 3} textAnchor="middle" className="note-bar__tip">
+                      {b.shown[k]} mJ
+                    </text>
+                  )}
+                </g>
               );
               x += v * PX;
               return seg;

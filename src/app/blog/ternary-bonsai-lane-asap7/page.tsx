@@ -101,7 +101,8 @@ export default function Page() {
         <p>
           The language model of <a href={MODEL}>Ternary Bonsai 2.5 27B</a>,
           PrismML&apos;s open-weight model, has {D.params} billion parameters.
-          All but {D.fullPrecM} million of them are −1, 0 or +1, with one FP16
+          All but {D.fullPrecM} million of them are{" "}
+          <span className="note__nowrap">−1, 0 or +1</span>, with one FP16
           scale per group of {D.groupWeights} weights along the input. A decoded
           token multiplies each of these weights once, but the embedding table,{" "}
           {D.embedW} billion weights, is only looked up.
@@ -165,6 +166,9 @@ export default function Page() {
               width={1726}
               height={1726}
               sizes="(min-width: 32rem) 30rem, 100vw"
+              priority
+              unoptimized
+              decoding="sync"
             />
           </div>
           <figcaption>
@@ -610,9 +614,8 @@ export default function Page() {
           read, under a microjoule, is in the totals only. An exposure field is{" "}
           {D.reticleW} mm × {D.reticleH} mm, {D.reticle} mm²; dies are whole
           fields, with no yield or spacing. D1&apos;s weights sit in the HBM
-          stacks, and its {D.aD1} mm² is counted logic only; a real D1 die is
-          set by its {D.stacks} HBM PHYs and their shoreline, which are not
-          counted.
+          stacks, and its {D.aD1} mm² is counted logic only (see Weights in
+          HBM).
         </p>
 
         <figure>
@@ -628,9 +631,13 @@ export default function Page() {
             ))}
           </ul>
           <figcaption>
-            <b>Figure 3.</b> Energy per token from Table 3, grouped by kind. The
-            arithmetic is {D.arithD1} mJ in D1 and D2, and in D1 it is lost under
-            the HBM energy. Hover a segment for its value.
+            <b>Figure 3.</b> Energy per token from Table 3, grouped by kind.
+            Segments wide enough carry their value in mJ. D2&apos;s {D.bars[1].total}{" "}
+            mJ is {D.bars[1].shown[1]} mJ of weight reads, {D.bars[1].shown[3]} mJ
+            of wires, {D.bars[1].shown[0]} mJ of arithmetic and{" "}
+            {D.bars[1].shown[2]} mJ of KV cache and state; the arithmetic is the
+            same {D.arithD1} mJ in D1. On screen, hover, focus or tap a segment for
+            its value.
           </figcaption>
         </figure>
       </div>
@@ -812,6 +819,13 @@ export default function Page() {
           {D.glMult} for the {D.bits16} × {D.bits16} multiplier and {D.glHad}{" "}
           transforms for each routed Hadamard unit.
         </p>
+        <p>
+          The flow&apos;s own formal equivalence check also passed for all{" "}
+          {D.eqDesigns} routed designs. It compares the synthesized netlist with
+          the final routed netlist, and the netlist before timing repair with the
+          one after it, so it shows that place and route kept the logic of
+          synthesis. It does not compare the RTL with its specification.
+        </p>
 
         <h2>Limits</h2>
         <h3>Physical design and power method</h3>
@@ -836,8 +850,9 @@ export default function Page() {
             split.
           </li>
           <li>
-            D1&apos;s counted logic runs at {D.d1Density} W/mm², above the{" "}
-            {D.densityFlag} W/mm² the study uses as a flag without a source.
+            D1&apos;s counted logic runs at {D.d1Density} W/mm², above an
+            unsourced {D.densityFlag} W/mm² threshold that the budget uses to
+            flag power density.
           </li>
           <li>Nothing was taped out or measured on silicon.</li>
         </ul>
@@ -863,6 +878,7 @@ export default function Page() {
             charges an input net&apos;s switching to the register that drives
             it.
           </li>
+          <li>No power gating was designed for D3&apos;s idle lanes.</li>
           <li>
             The budget mixes sources: ASAP7 logic, a 7 nm SRAM read energy, a
             shipped chip&apos;s SRAM density, an HBM2 energy for HBM3E and a
@@ -881,7 +897,6 @@ export default function Page() {
             SRAM of D3.
           </li>
           <li>The shared column registers that D3 assumes.</li>
-          <li>No power gating was designed for D3&apos;s idle lanes.</li>
           <li>
             Links between dies, the wires from the HBM interfaces to the lanes
             in D1, and I/O including the HBM interfaces.
@@ -901,14 +916,17 @@ export default function Page() {
           <li>Leakage of the idle multipliers and Hadamard unit.</li>
           <li>The vision tower, prefill and the draft head.</li>
         </ul>
-        <h3>Checks</h3>
+        <h3>Verification limits</h3>
         <ul>
           <li>
             The activations come from one prompt of {D.promptTokens} tokens on a
             CPU build of the runtime, and {D.fTensors} of {D.rotated} matrices
             drive the lanes.
           </li>
-          <li>There is no formal proof.</li>
+          <li>
+            There is no formal proof that the RTL meets its specification; the
+            RTL was checked against the reference by simulation only.
+          </li>
           <li>
             AI agents wrote the RTL, its references and its checkers from one
             specification in one pipeline, so the comparison with PrismML&apos;s
@@ -926,9 +944,14 @@ export default function Page() {
           Neither lays anything out again; <code>rtl/lane/layout.py</code>,{" "}
           <code>rtl/mult/layout.py</code> and <code>rtl/fwht/layout.py</code>{" "}
           do, in the <code>openroad/orfs</code> image whose digest the result
-          files record, and a first call takes hours. The activation dump is not
-          kept, but the hook is <code>tools/dump_activations.patch</code> and{" "}
-          <code>results/lane.json</code> holds the command that recreates it.
+          files record, and a first call takes hours. The full activation dump
+          across all {D.rotated} tensors, {D.dumpMb} MB, is not kept. The subset
+          that drives the lanes is committed as{" "}
+          <code>data/activations/adder_prompt.lane.npz</code>, with a summary CSV
+          of {D.csvRows} rows, one per tensor. The hook is{" "}
+          <code>tools/dump_activations.patch</code>, and{" "}
+          <code>results/lane.json</code> holds the command that recreates the
+          dump.
           Figure 1 is a render of the routed R2 run at {D.r2Ps} ps, the run
           whose timing report gives the committed {D.r2Slack} ps of slack.
         </p>
