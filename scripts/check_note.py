@@ -49,10 +49,20 @@ BONSAI_LITERALS = {
     "−1, 0 or +1": "the three ternary weight values",
 }
 
+# The companion post to the Bonsai note: the note's names, its own date and figure label.
+VISION_LITERALS = {
+    "29 November 2026": "date of the post",
+    "Figure 1": "label",
+    "−1, 0 or +1": "the three ternary weight values",
+}
+
 PER_SLUG = {
     "nvfp4-dot-product-lane-asap7": (NAMES, LITERALS),
     "ternary-bonsai-lane-asap7": (BONSAI_NAMES, BONSAI_LITERALS),
+    "ternary-bonsai-on-a-chip": (BONSAI_NAMES, VISION_LITERALS),
 }
+# A page that shows another page's numbers reads that page's data.ts.
+DATA_OF = {"ternary-bonsai-on-a-chip": "ternary-bonsai-lane-asap7"}
 
 SKIP = {"script", "style", "noscript", "template", "head"}
 BLOCK = {"p", "li", "h1", "h2", "h3", "figcaption", "caption", "tr", "text", "title", "time", "ul", "table", "figure", "svg", "div"}
@@ -159,7 +169,7 @@ def main() -> int:
     lines = page_lines(slug)
     if "--text" in sys.argv:
         Path(sys.argv[sys.argv.index("--text") + 1]).write_text(as_text(lines))
-    data = (SITE / f"src/app/blog/{slug}/data.ts").read_text()
+    data = (SITE / f"src/app/blog/{DATA_OF.get(slug, slug)}/data.ts").read_text()
     D = json.loads(data[data.index("{", data.index("export const D")): data.rindex("}") + 1])
     allowed: set[str] = set()
     for v in D.values():

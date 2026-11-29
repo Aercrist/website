@@ -320,5 +320,9 @@ N = 1024, which was not laid out).
 | eqDesigns | 16 designs | routed designs whose flow equivalence check passed: synthesized netlist against final routed netlist, and before against after timing repair | measured | results/lane.json, mult.json, fwht.json:designs.*.flow_equivalence_check_passed; flow/power.py (4_rsz_lec_check.log, 6_final_lec_check.log) |
 | dumpMb | 370 MB | size of the full activation dump, not kept | measured | data/activations/adder_prompt.source.json:dump_bytes |
 | csvRows | 401 rows | rows of the committed summary CSV, one per tensor | counted | data/activations/adder_prompt.activations.csv |
+| d1OverD2 | 11 ratio | D1 energy per token over D2 energy per token | arithmetic | points.D1.energy_total / points.D2.energy_total |
+| laneAreaMm2 | 0.481 mm² | cell area of the 318 R1 lanes for 1,000 tok/s | arithmetic | results/budget.json:points.D1.area.lanes |
+| ptqBits | 1.75 bits | bits per ternary weight in PTQ1_0 | counted | results/workload.json:storage.packings.PTQ1_0.ternary_bits_per_weight |
+| pq2Bits | 2.125 bits | bits per ternary weight with two-bit codes (PQ2_0) | counted | results/workload.json:storage.packings.PQ2_0.ternary_bits_per_weight |
 | r2DieSide | 47.1 µm | side of R2's square die | arithmetic | sqrt(results/lane.json:designs.R2.die_area_um2) |
 | r2Pins | 1,339 pins | pins of R2 | measured | results/lane.json:designs.R2.pins |

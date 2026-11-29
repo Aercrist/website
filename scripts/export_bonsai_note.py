@@ -656,6 +656,13 @@ def main() -> int:
     assert csv_rows == src_act["tensors"] == 401
     fact("csvRows", str(csv_rows), "rows", "rows of the committed summary CSV, one per tensor", "counted", "data/activations/adder_prompt.activations.csv")
 
+    # for the companion post (ternary-bonsai-on-a-chip)
+    fact("d1OverD2", n0(tot["D1"] / tot["D2"]), "ratio", "D1 energy per token over D2 energy per token", "arithmetic", "points.D1.energy_total / points.D2.energy_total")
+    fact("laneAreaMm2", sig(line("D1", "area", "lanes")["value"], 3), "mm²", "cell area of the 318 R1 lanes for 1,000 tok/s", "arithmetic", "results/budget.json:points.D1.area.lanes")
+    fact("ptqBits", nf(st["ternary_bits_per_weight"], 2), "bits", "bits per ternary weight in PTQ1_0", "counted", "results/workload.json:storage.packings.PTQ1_0.ternary_bits_per_weight")
+    fact("pq2Bits", nf(wl["storage"]["packings"]["PQ2_0"]["ternary_bits_per_weight"], 3), "bits", "bits per ternary weight with two-bit codes (PQ2_0)", "counted",
+         "results/workload.json:storage.packings.PQ2_0.ternary_bits_per_weight")
+
     # ---- the picture (rendered from the routed R2 run at 920 ps; that run's report gives 2.17 ps slack)
     fact("r2DieSide", nf(math.sqrt(r2["die_area_um2"]), 1), "µm", "side of R2's square die", "arithmetic", "sqrt(results/lane.json:designs.R2.die_area_um2)")
     fact("r2Pins", n0(r2["pins"]), "pins", "pins of R2", "measured", "results/lane.json:designs.R2.pins")

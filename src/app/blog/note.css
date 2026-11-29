@@ -98,6 +98,9 @@
 .note li + li {
   margin-top: var(--space-xs);
 }
+.note ul + p {
+  margin-top: var(--space-md);
+}
 
 .note figure {
   margin: var(--space-xl) 0;
