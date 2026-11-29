@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       { source: "/blog/inkling-2-small-on-purpose-built-silicon", destination: "/blog/inkling-2-small-inner-loop-silicon", permanent: true },
       // The technical note's first URL (26 Nov 2026), renamed for sharing on 28 Nov 2026.
       { source: "/blog/nvfp4-dot-product-lane-asap7", destination: "/blog/inkling-2-small-inner-loop-silicon", permanent: true },
+      // The Bonsai write-up's preview URL (27 Nov 2026), already linked from the study's README.
+      { source: "/blog/ternary-bonsai-lane-asap7", destination: "/blog/ternary-bonsai-27b-silicon", permanent: true },
     ];
   },
   // The AI inference market map is a self-contained page in public/market.

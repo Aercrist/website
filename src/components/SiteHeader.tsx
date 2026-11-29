@@ -10,6 +10,11 @@ export function SiteHeader() {
         </Link>
         <ul className="nav__links">
           <li>
+            <Link href="/blog" className="nav__link">
+              Blog
+            </Link>
+          </li>
+          <li>
             <Link href="/about" className="nav__link">
               About
             </Link>

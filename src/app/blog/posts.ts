@@ -5,6 +5,12 @@ export type Post = { title: string; description: string; href: string; date: str
 
 export const POSTS: Post[] = [
   {
+    title: "We designed hardware around PrismML’s Ternary Bonsai to see what it changes",
+    description: "A research experiment with a 1.75-bit language model on an open 7 nm kit: what we asked, what we found, and the full technical note.",
+    href: "/blog/ternary-bonsai-27b-silicon",
+    date: "2026-11-29",
+  },
+  {
     title: "We laid out the inner loop of Thinking Machines’ Inkling 2 Small",
     description: "A technical note: float versus exact accumulation in an NVFP4 dot-product block, placed and routed on ASAP7. Built two ways, with what was laid out and what was not.",
     href: "/blog/inkling-2-small-inner-loop-silicon",

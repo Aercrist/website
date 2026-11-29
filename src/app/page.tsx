@@ -6,11 +6,10 @@ import { StoryBody, StoryIntro } from "@/components/home/Story";
 import { POSTS } from "./blog/posts";
 
 /* The home page is the landing story (src/components/home/Story.tsx), then an index: every page, post, file and contact on the site, one row each.
-   Posts come from ./blog/posts.ts; add a page by adding a row below. The study repos (github.com/Aercrist/inkling2-core-study,
-   github.com/Aercrist/dsv41-accel-study) go under "/research" once they are public. */
+   Posts come from ./blog/posts.ts; add a page by adding a row below. Public study repos go under "/research". */
 
 const CONTACT = "partners@aercrist.com";
-const UPDATED = "2026-11-26";
+const UPDATED = "2026-11-29";
 
 type Row = {
   title: string;
@@ -48,6 +47,20 @@ const SECTIONS: Section[] = [
     path: "/research",
     label: "Research",
     rows: [
+      {
+        title: "Ternary Bonsai 2.5 27B hardware study",
+        description: "Ternary lanes, multipliers and Hadamard units laid out on ASAP7, and a per-token budget, open on GitHub.",
+        href: "https://github.com/Aercrist/bonsai27-core-study",
+        tag: "github",
+        kind: "external",
+      },
+      {
+        title: "Inkling 2 Small hardware study",
+        description: "The NVFP4 dot-product block built two ways, laid out on ASAP7, open on GitHub.",
+        href: "https://github.com/Aercrist/inkling2-core-study",
+        tag: "github",
+        kind: "external",
+      },
       {
         title: "DeepSeek-V4.1 accelerator study",
         description: "Simulator, calibration and router RTL, open on GitHub.",

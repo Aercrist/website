@@ -11,6 +11,7 @@ const MAILTO = "mailto:partners@aercrist.com?subject=Tell%20us%20what%20you%20ru
 
 const DSV41 = "/blog/deepseek-v41-flash-decode-silicon";
 const INKLING = "/blog/inkling-2-small-inner-loop-silicon";
+const BONSAI = "/blog/ternary-bonsai-27b-silicon";
 
 export function StoryIntro() {
   return (
@@ -24,7 +25,12 @@ export function StoryIntro() {
         GPU.
       </p>
       <p>
-        This month we published two open hardware studies. For{" "}
+        This month we published three open hardware studies. For{" "}
+        <Link href={BONSAI} className="link">
+          PrismML&apos;s Ternary Bonsai 2.5 27B
+        </Link>{" "}
+        we laid out the ternary arithmetic and added up a whole chip: with the weights in on-chip SRAM, a token
+        costs about <b>11x less energy</b> than streaming them from HBM. For{" "}
         <Link href={INKLING} className="link">
           Thinking Machines&apos; Inkling 2 Small
         </Link>{" "}
@@ -84,17 +90,19 @@ export function StoryBody() {
       <h3>Weights that never move</h3>
       <p>
         A GPU keeps the weights in HBM and the arithmetic on the die, so every token drags its weights across that
-        gap. For Inkling 2 Small that is gigabytes per token, and arithmetic is a sliver of the time.
+        gap. For PrismML&apos;s Ternary Bonsai 2.5 27B that is 5.70 GB of weights per token, while all of its ternary
+        arithmetic fits in about half a square millimetre of logic.
       </p>
       <p>
-        We put the memory next to the circuits that use it. Our Inkling 2 Small core holds all 393 GB of the
-        checkpoint in SRAM across 521 dies, each bank beside the multipliers that read it. The token moves; the
-        weights stay put. And they stay reloadable: a new checkpoint, a fine-tune or a customer&apos;s adapter is a
-        load, not a tape-out. Customizable models need customizable silicon.
+        We put the memory next to the circuits that use it. In our design study for Ternary Bonsai, each lane sits in
+        the middle of the SRAM that holds its share of the weights, so a weight bit travels about 2 mm instead of
+        leaving the chip. The token moves; the weights stay put. And they stay reloadable: a new checkpoint, a
+        fine-tune or a customer&apos;s adapter is a load, not a tape-out. Customizable models need customizable
+        silicon.
       </p>
-      <Readout source="Read the Inkling 2 Small note" href={INKLING}>
-        <Figure value="29%" label="shorter clock period with an exact sum" />
-        <Figure value="3,538,944" label="real outputs, bit for bit the same" />
+      <Readout source="Read the Ternary Bonsai study" href={BONSAI}>
+        <Figure value="19 mJ" label="per token with the weights in on-chip SRAM, against 212 mJ from HBM" />
+        <Figure value="0.48 mm²" label="of logic for all the ternary arithmetic at 1,000 tokens per second" />
       </Readout>
 
       <h3>One program that never stops</h3>
@@ -114,8 +122,8 @@ export function StoryBody() {
         <Figure value="1.5x" label="lower cost per million tokens" />
       </Readout>
       <p>
-        Both studies are open: the simulators, the calibration and the RTL. We show our working, because the number
-        that matters is the one measured on your model.
+        Our studies are open: the RTL, the layout scripts, the simulators and the source of every number. We show our
+        working, because the number that matters is the one measured on your model.
       </p>
 
       <h2 id="architectures">Three architectures, one method</h2>

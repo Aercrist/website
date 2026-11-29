@@ -10,11 +10,11 @@ import "../note.css";
    committed result files of Aercrist/bonsai27-core-study); docs/studies/bonsai-note-factsheet.md has
    one row per number with its source. The layout picture is a render of the routed R2 run at 920 ps. */
 
-const URL = "https://aercrist.com/blog/ternary-bonsai-lane-asap7";
+const URL = "https://aercrist.com/blog/ternary-bonsai-27b-silicon";
 const PUBLISHED = "2026-11-29";
 const STUDY = "https://github.com/Aercrist/bonsai27-core-study";
 const MODEL = "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF";
-const INKLING = "/blog/nvfp4-dot-product-lane-asap7";
+const INKLING = "/blog/inkling-2-small-inner-loop-silicon";
 const NOTE_ANCHOR = "#technical-note";
 const TITLE = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
 const SUBTITLE = `A research experiment with a ${D.ptqBits}-bit language model on an open 7 nm kit, with the full technical note`;
@@ -24,8 +24,6 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: URL },
-  // Preview only: remove this line at release, when the note is listed and goes in the sitemap.
-  robots: { index: false },
   openGraph: {
     type: "article",
     siteName: "Aercrist",

@@ -22,7 +22,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 
 # Names that contain digits. They are removed from the text before numbers are looked for.
-# These two lists are the NVFP4 note's (nvfp4-dot-product-lane-asap7).
+# These two lists are the NVFP4 note's (inkling-2-small-inner-loop-silicon).
 NAMES = [
     "Inkling 2 Small", "NVFP4", "MXFP8", "BF16", "FP32", "FP8", "E4M3", "E2M1", "binary32", "ASAP7",
     "IEEE 754", "Llama 3.1 8B", "WSE-3", "HC1", "H200", "7 nm", "M5", "M6", "S0", "S1", "S2", "S3", "S4",
@@ -39,7 +39,7 @@ LITERALS = {
     "5 µm": "scale bar of Figure 1",
 }
 
-# The Ternary Bonsai note (ternary-bonsai-lane-asap7).
+# The Ternary Bonsai note (ternary-bonsai-27b-silicon).
 BONSAI_NAMES = ["Ternary Bonsai 2.5 27B", "7 nm", "Inkling 2 Small", "WSE-3", "arXiv:2610.14244",
                 "MICRO 2017", "ISCA 2021", "ISSCC 2020", "ISSCC 2025", "CACM 2022", "VLSI 2018", "Hot Chips 2024", "EuroSys 2025"]
 BONSAI_LITERALS = {
@@ -50,8 +50,8 @@ BONSAI_LITERALS = {
 }
 
 PER_SLUG = {
-    "nvfp4-dot-product-lane-asap7": (NAMES, LITERALS),
-    "ternary-bonsai-lane-asap7": (BONSAI_NAMES, BONSAI_LITERALS),
+    "inkling-2-small-inner-loop-silicon": (NAMES, LITERALS),
+    "ternary-bonsai-27b-silicon": (BONSAI_NAMES, BONSAI_LITERALS),
 }
 # A page that shows another page's numbers reads that page's data.ts (none at present).
 DATA_OF: dict[str, str] = {}
