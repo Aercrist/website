@@ -43,26 +43,18 @@ LITERALS = {
 BONSAI_NAMES = ["Ternary Bonsai 2.5 27B", "7 nm", "Inkling 2 Small", "WSE-3", "arXiv:2610.14244",
                 "MICRO 2017", "ISCA 2021", "ISSCC 2020", "ISSCC 2025", "CACM 2022", "VLSI 2018", "Hot Chips 2024", "EuroSys 2025"]
 BONSAI_LITERALS = {
-    "28 November 2026": "date of the note",
+    "29 November 2026": "date of the note",
     "Table 1": "label", "Table 2": "label", "Table 3": "label", "Table 4": "label",
     "Figure 1": "label", "Figure 2": "label", "Figure 3": "label",
-    "−1, 0 or +1": "the three ternary weight values",
-}
-
-# The companion post to the Bonsai note: the note's names, its own date and figure label.
-VISION_LITERALS = {
-    "29 November 2026": "date of the post",
-    "Figure 1": "label",
     "−1, 0 or +1": "the three ternary weight values",
 }
 
 PER_SLUG = {
     "nvfp4-dot-product-lane-asap7": (NAMES, LITERALS),
     "ternary-bonsai-lane-asap7": (BONSAI_NAMES, BONSAI_LITERALS),
-    "designing-hardware-for-ternary-bonsai": (BONSAI_NAMES, VISION_LITERALS),
 }
-# A page that shows another page's numbers reads that page's data.ts.
-DATA_OF = {"designing-hardware-for-ternary-bonsai": "ternary-bonsai-lane-asap7"}
+# A page that shows another page's numbers reads that page's data.ts (none at present).
+DATA_OF: dict[str, str] = {}
 
 SKIP = {"script", "style", "noscript", "template", "head"}
 BLOCK = {"p", "li", "h1", "h2", "h3", "figcaption", "caption", "tr", "text", "title", "time", "ul", "table", "figure", "svg", "div"}

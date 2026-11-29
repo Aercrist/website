@@ -6,7 +6,7 @@ import { ImageResponse } from "next/og";
 
 import { D } from "./data";
 
-export const alt = "We laid out the ternary inner loop of PrismML’s Ternary Bonsai 2.5 27B";
+export const alt = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -52,7 +52,7 @@ export default async function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 2.5, color: ACCENT }}>
-            TECHNICAL NOTE · 28 NOVEMBER 2026
+            29 NOVEMBER 2026
           </div>
           <div
             style={{
@@ -65,10 +65,10 @@ export default async function OpengraphImage() {
               lineHeight: 1.06,
             }}
           >
-            We laid out the ternary inner loop of PrismML’s Ternary Bonsai 2.5 27B
+            We designed hardware around PrismML’s Ternary Bonsai to see what it changes
           </div>
           <div style={{ display: "flex", marginTop: 18, maxWidth: 1040, fontSize: 28, fontWeight: 300, lineHeight: 1.2, opacity: 0.75 }}>
-            Reloadable and hard-wired 128-weight lanes on ASAP7, and a per-token budget for weights in HBM, in SRAM and in logic
+            A research experiment with a 1.75-bit language model on an open 7 nm kit, with the full technical note
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default async function OpengraphImage() {
             color: MIST,
           }}
         >
-          {`TEN LANES AFTER ROUTING · R2 AT ${D.r2Ps} PS · OPEN PREDICTIVE KIT, NO SILICON`}
+          {`${D.lanesR1} LANES IN ${D.laneAreaMm2} MM² · ${D.eD1} AND ${D.eD2} MJ PER TOKEN · OPEN PREDICTIVE KIT, NO SILICON`}
         </div>
       </div>
     ),
