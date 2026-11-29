@@ -179,93 +179,6 @@
   }
 }
 
-/* Nav: a floating pill on the night surface over every band */
-
-.nav {
-  position: fixed;
-  top: var(--space-sm);
-  left: 0;
-  right: 0;
-  z-index: var(--z-sticky-nav);
-  padding-inline: var(--gutter);
-  pointer-events: none;
-}
-.nav__pill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  max-width: calc(var(--container) - 2 * var(--gutter));
-  min-height: 64px;
-  margin-inline: auto;
-  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  pointer-events: auto;
-}
-.nav__home {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  border-radius: var(--radius-input);
-}
-.nav__home:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 4px;
-}
-.nav__home img {
-  width: auto;
-  height: 32px;
-}
-.nav__links {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.nav__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-decoration: none;
-  transition: color var(--dur-short) var(--ease-out);
-}
-.nav__link:hover {
-  color: var(--color-ink);
-}
-.nav__link:active {
-  color: var(--color-teal);
-}
-.nav__link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-@media (max-width: 40rem) {
-  .nav__action,
-  .nav__hide-sm,
-  .nav__long {
-    display: none;
-  }
-  .nav__links {
-    gap: var(--space-md);
-  }
-  .nav__pill {
-    padding-left: var(--space-md);
-    padding-right: var(--space-md);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav__link {
-    transition: none;
-  }
-}
-
 /* Hero: Banner on the night band. The head takes eight columns at a larger display size; the line and the actions sit on the last four, on the head's baseline. */
 
 .hero {
@@ -1109,6 +1022,10 @@ textarea.field__input {
   letter-spacing: 0.06em;
   color: var(--color-ink);
   text-decoration: none;
+}
+.home-jump a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .home-jump a:hover {
   text-decoration: underline;

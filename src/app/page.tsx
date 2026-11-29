@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
+import { SiteNav } from "@/components/SiteNav";
 import { InferenceField } from "@/components/home/InferenceField";
 import { StoryBody, StoryIntro } from "@/components/home/Story";
 import { POSTS } from "./blog/posts";
@@ -95,7 +96,7 @@ const SOCIAL: Row = {
   kind: "external",
 };
 
-/* "/blog" -> "blog": the id each index section carries, for the jump links in the header. */
+/* "/blog" -> "blog": the id each index section carries, so links such as /#research land on it. */
 const anchor = (path: string) => path.slice(1);
 
 function Arrow({ external }: { external: boolean }) {
@@ -148,18 +149,7 @@ export default function Page() {
           <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
         </div>
         <p className="home-head__meta">Aercrist, Inc. · Delaware</p>
-        {/* Jump links to the index at the foot of the page, so it can be found from the top without moving the story. */}
-        <nav className="home-jump" aria-label="On this page">
-          <ul>
-            {[...SECTIONS.map((s) => s.path), "/contact"].map((path) => (
-              <li key={path}>
-                <a href={`#${anchor(path)}`}>
-                  {path}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SiteNav />
       </header>
 
       <StoryIntro />
