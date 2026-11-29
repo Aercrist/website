@@ -10,7 +10,7 @@ import { DesignSpace } from "./DesignSpace";
 const MAILTO = "mailto:partners@aercrist.com?subject=Tell%20us%20what%20you%20run";
 
 const DSV41 = "/blog/deepseek-v41-flash-decode-silicon";
-const INKLING = "/blog/nvfp4-dot-product-lane-asap7";
+const INKLING = "/blog/inkling-2-small-inner-loop-silicon";
 
 export function StoryIntro() {
   return (

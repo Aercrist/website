@@ -22,7 +22,9 @@ const nextConfig: NextConfig = {
     return [
       ...STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false })),
       // The first Inkling 2 Small post (15 Nov 2026), replaced by the technical note on 26 Nov 2026.
-      { source: "/blog/inkling-2-small-on-purpose-built-silicon", destination: "/blog/nvfp4-dot-product-lane-asap7", permanent: true },
+      { source: "/blog/inkling-2-small-on-purpose-built-silicon", destination: "/blog/inkling-2-small-inner-loop-silicon", permanent: true },
+      // The technical note's first URL (26 Nov 2026), renamed for sharing on 28 Nov 2026.
+      { source: "/blog/nvfp4-dot-product-lane-asap7", destination: "/blog/inkling-2-small-inner-loop-silicon", permanent: true },
     ];
   },
   // The AI inference market map is a self-contained page in public/market.

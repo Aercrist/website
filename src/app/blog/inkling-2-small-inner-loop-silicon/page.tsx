@@ -11,7 +11,7 @@ import "../note.css";
    row per number with its source. The flip-flop map comes from ./placement.ts
    (scripts/layout_figure.py reads the routed DEF). */
 
-const URL = "https://aercrist.com/blog/nvfp4-dot-product-lane-asap7";
+const URL = "https://aercrist.com/blog/inkling-2-small-inner-loop-silicon";
 const PUBLISHED = "2026-11-26";
 const STUDY = "https://github.com/Aercrist/inkling2-core-study";
 const MODEL = "https://huggingface.co/thinkingmachines/Inkling-2-Small";
