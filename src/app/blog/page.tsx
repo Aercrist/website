@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
 import { POSTS } from "./posts";
 
 /* The blog index: every post, newest first, in the same rows as the home page. */
@@ -24,6 +25,7 @@ export default function BlogIndex() {
             <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
           </Link>
         </p>
+        <SiteNav current="Blog" />
         <h1 className="home-head__line">Blog</h1>
         <p className="home-head__meta">Open hardware studies and notes on silicon for AI inference.</p>
       </header>
