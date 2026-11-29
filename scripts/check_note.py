@@ -59,10 +59,10 @@ VISION_LITERALS = {
 PER_SLUG = {
     "nvfp4-dot-product-lane-asap7": (NAMES, LITERALS),
     "ternary-bonsai-lane-asap7": (BONSAI_NAMES, BONSAI_LITERALS),
-    "ternary-bonsai-on-a-chip": (BONSAI_NAMES, VISION_LITERALS),
+    "designing-hardware-for-ternary-bonsai": (BONSAI_NAMES, VISION_LITERALS),
 }
 # A page that shows another page's numbers reads that page's data.ts.
-DATA_OF = {"ternary-bonsai-on-a-chip": "ternary-bonsai-lane-asap7"}
+DATA_OF = {"designing-hardware-for-ternary-bonsai": "ternary-bonsai-lane-asap7"}
 
 SKIP = {"script", "style", "noscript", "template", "head"}
 BLOCK = {"p", "li", "h1", "h2", "h3", "figcaption", "caption", "tr", "text", "title", "time", "ul", "table", "figure", "svg", "div"}

@@ -6,7 +6,7 @@ import { ImageResponse } from "next/og";
 
 import { D } from "../ternary-bonsai-lane-asap7/data";
 
-export const alt = "PrismML’s Ternary Bonsai is a chip waiting to happen";
+export const alt = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -65,10 +65,10 @@ export default async function OpengraphImage() {
               lineHeight: 1.06,
             }}
           >
-            PrismML’s Ternary Bonsai is a chip waiting to happen
+            We designed hardware around PrismML’s Ternary Bonsai to see what it changes
           </div>
           <div style={{ display: "flex", marginTop: 18, maxWidth: 1040, fontSize: 28, fontWeight: 300, lineHeight: 1.2, opacity: 0.75 }}>
-            A language model with no multipliers, and its weights in SRAM next to the logic
+            A research experiment with a 1.75-bit language model, on an open 7 nm kit
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default async function OpengraphImage() {
             color: MIST,
           }}
         >
-          {`${D.lanesR1} LANES, ${D.laneAreaMm2} MM² OF LOGIC · ${D.eD2} MJ PER TOKEN IN SRAM · A DESIGN STUDY`}
+          {`${D.lanesR1} LANES IN ${D.laneAreaMm2} MM² · ${D.eD1} AND ${D.eD2} MJ PER TOKEN · A DESIGN STUDY`}
         </div>
       </div>
     ),
