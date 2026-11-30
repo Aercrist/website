@@ -303,8 +303,8 @@ export default function Page() {
           <figcaption>
             <b>The study as a presentation.</b> Play it here or on{" "}
             <a href={PRESENTATION}>its own page ↗</a>, and step through it with a
-            click or the arrow keys. F fills the screen, N shows the speaker
-            notes and O shows every slide.
+            click or the arrow keys; a right-click goes back. F fills the
+            screen, N shows the speaker notes and O shows every slide.
           </figcaption>
         </figure>
       </div>

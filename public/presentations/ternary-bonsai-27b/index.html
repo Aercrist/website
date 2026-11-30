@@ -1113,7 +1113,7 @@ function el(cls,html){const d=document.createElement('div');d.className=cls;if(h
 function toast(msg){let t=UI.querySelector('.toast');if(!t){t=el('toast');UI.append(t);}t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{t.style.opacity=0;},2200);}
 function updateNotes(){if(!notesEl)return;const{sc,beat}=info();notesEl.querySelector('p').textContent=sc.def.beats[beat].notes||'';notesEl.querySelector('.meta').textContent=`${String(deck.i+1).padStart(2,'0')} ${sc.def.title}\nstep ${beat+1} of ${sc.s.n}`;}
 function toggleNotes(){if(notesEl){notesEl.remove();notesEl=null;return;}notesEl=el('notes','<p></p><div class="meta" style="white-space:pre"></div>');UI.append(notesEl);updateNotes();}
-function toggleHelp(){if(helpEl){helpEl.remove();helpEl=null;return;}helpEl=el('help',[['Next','→, space or click'],['Back','←'],['Swipe','left or right on touch'],['First, last','Home, End'],['Full screen','F'],['Play by itself','A'],['Sound on or off','M'],['Speaker notes','N'],['All slides','O'],['Black screen','.'],['Close','Esc']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join(''));UI.append(helpEl);}
+function toggleHelp(){if(helpEl){helpEl.remove();helpEl=null;return;}helpEl=el('help',[['Next','→, space or click'],['Back','← or right-click'],['Swipe','left or right on touch'],['First, last','Home, End'],['Full screen','F'],['Play by itself','A'],['Sound on or off','M'],['Speaker notes','N'],['All slides','O'],['Black screen','.'],['Close','Esc']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join(''));UI.append(helpEl);}
 function toggleOver(){if(over){over.remove();over=null;canvas.focus();return;}over=el('over');over.style.setProperty('--ar',(innerWidth/innerHeight).toFixed(3));
   scenes.forEach((sc,j)=>{const b=document.createElement('button');b.setAttribute('aria-current',j===deck.i);const th=document.createElement('div');th.className='th';if(sc.thumb)th.style.backgroundImage=`url(${sc.thumb})`;
     const sp=document.createElement('span');const n=document.createElement('b');n.textContent=String(j+1).padStart(2,'0')+'  ';sp.append(n,document.createTextNode(sc.def.title));b.append(th,sp);
@@ -1150,9 +1150,13 @@ function onKey(e){
   else if(k==='Escape'){if(over)toggleOver();if(helpEl)toggleHelp();}
 }
 addEventListener('keydown',onKey);
-let down=null;
-canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};AU.unlock();idle();});
-canvas.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(helpEl){toggleHelp();return;}
+let down=null,lastPointer='mouse';
+canvas.addEventListener('pointerdown',e=>{lastPointer=e.pointerType||'mouse';AU.unlock();idle();
+  if(e.button!==0||e.ctrlKey){down=null;return;}down={x:e.clientX,y:e.clientY,t:performance.now()};});
+/* Right-click (or Ctrl-click on a Mac) goes back a step. A long press on touch also fires this event, so it does nothing there. */
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(lastPointer==='touch'||over)return;if(helpEl){toggleHelp();return;}back();});
+canvas.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,held=performance.now()-down.t;down=null;
+  if(e.pointerType==='touch'&&held>600)return;if(helpEl){toggleHelp();return;}
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?advance():back();}else if(Math.hypot(dx,dy)<12){e.clientX<innerWidth*.2?back():advance();}});
 addEventListener('pointermove',e=>{M.tx=e.clientX/innerWidth*2-1;M.ty=e.clientY/innerHeight*2-1;idle();});
 let idleT=0;function idle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2200);}
