@@ -52,9 +52,11 @@ body.idle{cursor:none}
 .links a{color:var(--ink);text-decoration:none;border:1px solid #2a5a80;background:rgba(3,12,26,.85);padding:10px 14px;font-size:14px;min-height:22px;overflow-wrap:anywhere}
 .links a:hover,.links a:focus-visible{border-color:var(--cy);color:var(--cy);outline:none}
 .links a span{color:var(--dim);margin-right:8px}
-.fsb{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:13px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--cy);background:rgba(3,10,22,.88);border:1px solid #2a5a80;padding:9px 12px;cursor:pointer}
+.ctl{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;transition:opacity .4s}
+body.idle .ctl{opacity:0;pointer-events:none}
+.fsb{font:13px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--cy);background:rgba(3,10,22,.88);border:1px solid #2a5a80;padding:9px 12px;cursor:pointer}
 .fsb:hover,.fsb:focus-visible{border-color:var(--cy);outline:none}
-body.idle .fsb{opacity:0;transition:opacity .4s}
+.fsb[aria-pressed=true]{color:var(--ink);border-color:var(--cy)}
 .fail{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;color:var(--ink)}
 </style>
 </head>
@@ -62,6 +64,7 @@ body.idle .fsb{opacity:0;transition:opacity .4s}
 <canvas id="stage" tabindex="0" aria-label="Presentation: We designed hardware around PrismML's Ternary Bonsai to see what it changes. Use arrow keys or click to advance."></canvas>
 <div id="ui"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="/presentations/ternary-bonsai-27b/music.js"></script>
 <script>
 {
 'use strict';
@@ -1051,13 +1054,18 @@ function hudUpdate(){
   const tt=clock;const f=Math.floor(tt*30)%30,sx=Math.floor(tt)%60,mn=Math.floor(tt/60)%60,hr=Math.floor(tt/3600);
   const tc=(deck.auto?'AUTO  ':'')+[hr,mn,sx,f].map(v=>String(v).padStart(2,'0')).join(':');
   if(tc!==lastTc&&WIDE){lastTc=tc;hud.br.set(tc);hudPos();}
-  hud.br.show(WIDE?1:0);hud.bl.show(WIDE&&!EMBED?1:0);
+  hud.br.show(WIDE?1:0);hud.bl.show(0);
   for(const s of hud.spr)if(s.dirty||s.epoch!==EPOCH)s.paint();
 }
 
 /* ---------------- audio ---------------- */
 const AU={c:null,on:!EMBED,g:null,
-  unlock(){try{if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.c=new A();this.g=this.c.createGain();this.g.gain.value=.55;this.g.connect(this.c.destination);}if(this.c.state==='suspended')this.c.resume();}catch(e){}},
+  music:null,
+  unlock(){try{if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.c=new A();this.g=this.c.createGain();this.g.gain.value=.3;this.g.connect(this.c.destination);
+      if(window.BonsaiMusic){const m=BonsaiMusic.create(this.c,{destination:this.c.destination,progress:deckProgress()});
+        m.ready.then(()=>{this.music=m;window.bonsaiMusic=m;m.setProgress(deckProgress(),true);m.setEnabled(this.on);m.setActive(pageActive());m.start();}).catch(e=>console.warn('music',e));}}
+    if(this.c.state==='suspended'&&pageActive())this.c.resume();}catch(e){}},
+  setOn(on){this.on=on;if(this.music)this.music.setEnabled(on);soundBtn.setAttribute('aria-pressed',on);soundBtn.textContent=on?'Sound on':'Sound off';},
   tone(f,d,g=.04,type='square',f2){if(!this.on||!this.c)return;try{const t=this.c.currentTime,o=this.c.createOscillator(),v=this.c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(this.g);o.start(t);o.stop(t+d+.03);}catch(e){}},
   noise(d,g=.05,f=1800){if(!this.on||!this.c)return;try{const t=this.c.currentTime,n=Math.floor(this.c.sampleRate*d),b=this.c.createBuffer(1,n,this.c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
     const s=this.c.createBufferSource();s.buffer=b;const bp=this.c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.8;const v=this.c.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp);bp.connect(v);v.connect(this.g);s.start(t);}catch(e){}},
@@ -1088,7 +1096,10 @@ function back(){const{sc,beat}=info();if(tr){tr=null;}
   else if(deck.i>0){const p=scenes[deck.i-1];go(deck.i-1,p.s.n-1,-1,true);}
 }
 function jump(i,beat=0){go(i,beat,i<deck.i?-1:1,true);}
+/* The music's progress: the position of the current step among all the deck's steps, 0 to 1. */
+function deckProgress(){if(!scenes.length)return 0;let tot=0,idx=0;scenes.forEach((s,j)=>{if(j<deck.i)idx+=s.s.n;tot+=s.s.n;});idx+=scenes[deck.i].s.beat;return tot>1?idx/(tot-1):0;}
 function changed(){
+  if(AU.music)AU.music.setProgress(deckProgress());
   const{sc,beat}=info();const h='#'+sc.def.id+(beat?'-'+(beat+1):'');
   try{if(location.hash!==h)history.replaceState(null,'',h);}catch(e){}
   updateNotes();updateLinks();
@@ -1117,9 +1128,13 @@ function placeLinks(){if(!links)return;const sc=scenes[deck.i];const k=innerHeig
 
 /* ---------------- input ---------------- */
 function toggleFs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here'));}catch(err){toast('Full screen is not available here');}}
-if(EMBED){canvas.style.touchAction='pan-y';const fb=document.createElement('button');fb.type='button';fb.className='fsb';fb.textContent='Full screen';
-  fb.addEventListener('click',e=>{e.stopPropagation();AU.unlock();toggleFs();});UI.append(fb);
-  document.addEventListener('fullscreenchange',()=>{fb.textContent=document.fullscreenElement?'Exit full screen':'Full screen';});}
+if(EMBED)canvas.style.touchAction='pan-y';
+const ctl=el('ctl');const soundBtn=document.createElement('button');soundBtn.type='button';soundBtn.className='fsb';
+soundBtn.addEventListener('click',e=>{e.stopPropagation();AU.unlock();AU.setOn(!AU.on);});
+const fsBtn=document.createElement('button');fsBtn.type='button';fsBtn.className='fsb';fsBtn.textContent='Full screen';
+fsBtn.addEventListener('click',e=>{e.stopPropagation();AU.unlock();toggleFs();});
+ctl.append(soundBtn,fsBtn);UI.append(ctl);AU.setOn(AU.on);
+document.addEventListener('fullscreenchange',()=>{fsBtn.textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
 function onKey(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;AU.unlock();
   if(over&&k!=='Escape'&&k!=='o'&&k!=='O')return;
@@ -1128,7 +1143,7 @@ function onKey(e){
   else if(k==='Home')jump(0);else if(k==='End')jump(scenes.length-1);
   else if(k==='f'||k==='F')toggleFs();
   else if(k==='a'||k==='A'){deck.auto=!deck.auto;deck.holdT=0;toast(deck.auto?'Playing by itself':'Manual');}
-  else if(k==='m'||k==='M'){AU.on=!AU.on;toast(AU.on?'Sound on':'Sound off');}
+  else if(k==='m'||k==='M'){AU.setOn(!AU.on);toast(AU.on?'Sound on':'Sound off');}
   else if(k==='n'||k==='N')toggleNotes();else if(k==='o'||k==='O')toggleOver();
   else if(k==='?'||k==='h'||k==='H')toggleHelp();
   else if(k==='.'||k==='b'||k==='B'){deck.black=!deck.black;if(!deck.black)AU.power();}
@@ -1136,7 +1151,7 @@ function onKey(e){
 }
 addEventListener('keydown',onKey);
 let down=null;
-canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};AU.unlock();});
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};AU.unlock();idle();});
 canvas.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(helpEl){toggleHelp();return;}
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?advance():back();}else if(Math.hypot(dx,dy)<12){e.clientX<innerWidth*.2?back():advance();}});
 addEventListener('pointermove',e=>{M.tx=e.clientX/innerWidth*2-1;M.ty=e.clientY/innerHeight*2-1;idle();});
@@ -1164,7 +1179,11 @@ function renderScene(sc,target){
   renderer.render(sc.s3,sc.cam);renderer.clearDepth();renderer.render(sc.ui,uiCam);
 }
 let last=performance.now(),running=false,onScreen=true;
-try{new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting;}).observe(canvas);}catch(e){}
+function pageActive(){return onScreen&&!document.hidden;}
+let susT=0;function activity(){const a=pageActive();if(AU.music)AU.music.setActive(a);if(!AU.c)return;clearTimeout(susT);
+  if(a){if(AU.c.state==='suspended')AU.c.resume().catch(()=>{});}else susT=setTimeout(()=>{if(!pageActive()&&AU.c.state==='running')AU.c.suspend().catch(()=>{});},1500);}
+try{new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting;activity();}).observe(canvas);}catch(e){}
+document.addEventListener('visibilitychange',activity);
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!onScreen||document.hidden)return;
   clock+=dt;G.uT.value=clock;M.x+=(M.tx-M.x)*.05;M.y+=(M.ty-M.y)*.05;if(RM){M.x=0;M.y=0;}
@@ -1199,7 +1218,7 @@ async function start(){
   const h=fromHash();deck.i=h?h.i:0;const s0=scenes[deck.i];if(h&&h.beat>0)s0.reset(h.beat,true);else{s0.reset(0,false);s0.entry=.9;}
   changed();load.style.transition='opacity .4s';load.style.opacity=0;setTimeout(()=>load.remove(),450);
   running=true;last=performance.now();powT=0;
-  toast(COARSE?'Tap or swipe to move through the study':EMBED?'Click or → to advance   F for full screen':'→ or click to advance   ? for keys');canvas.focus();
+  toast(COARSE?'Tap or swipe to move through the study':EMBED?'Click or → to advance   F for full screen':'→ or click to advance   M for sound   ? for keys');canvas.focus();
 }
 requestAnimationFrame(frame);
 start().catch(e=>{console.error(e);const f=el('fail');f.textContent='Something went wrong while loading the presentation.';UI.append(f);});
