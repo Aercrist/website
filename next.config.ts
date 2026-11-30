@@ -29,11 +29,13 @@ const nextConfig: NextConfig = {
       { source: "/blog/ternary-bonsai-lane-asap7", destination: "/blog/ternary-bonsai-27b-silicon", permanent: true },
     ];
   },
-  // The AI inference market map is a self-contained page in public/market.
+  // The AI inference market map and the Ternary Bonsai presentation are self-contained pages in public.
   async rewrites() {
     return [
       { source: "/market", destination: "/market/index.html" },
       { source: "/market/", destination: "/market/index.html" },
+      { source: "/blog/ternary-bonsai-27b-silicon/presentation", destination: "/presentations/ternary-bonsai-27b/index.html" },
+      { source: "/blog/ternary-bonsai-27b-silicon/presentation/", destination: "/presentations/ternary-bonsai-27b/index.html" },
     ];
   },
   async headers() {

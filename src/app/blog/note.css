@@ -310,6 +310,58 @@
   stroke-width: 2;
 }
 
+/* The study as a presentation: a still of its title slide until the reader plays it (deck.tsx). */
+.note .note__deckfig {
+  scroll-margin-top: var(--space-xl);
+}
+.note__deck {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.note__deck iframe,
+.note .note__deck-play {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  text-decoration: none;
+}
+.note__deck-play img {
+  object-fit: cover;
+}
+.note .note__deck-cta {
+  position: absolute;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+}
+.note .note__deck-play:hover .note__deck-cta {
+  background: var(--color-teal);
+}
+/* On a phone the still is small: the button keeps to the empty top corner, clear of the slide's text. */
+@media (max-width: 40rem) {
+  .note .note__deck-cta {
+    top: var(--space-sm);
+    right: var(--space-sm);
+    bottom: auto;
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    font-size: var(--text-sm);
+  }
+}
+/* On the dark still the ring is the bright green, as on the night band; it is drawn above the picture. */
+.note .note__deck-play:focus-visible {
+  outline: none;
+}
+.note .note__deck-play:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px var(--color-accent);
+  pointer-events: none;
+}
+
 /* Quiet in-page navigation under the AI line. */
 .note .note__jump {
   margin: 0 0 var(--space-xl);
@@ -517,7 +569,8 @@
   .note .note__partline {
     break-after: avoid;
   }
-  .note .note__jump {
+  .note .note__jump,
+  .note .note__deck-cta {
     display: none;
   }
   /* The two panels of a figure stay side by side on paper. */
