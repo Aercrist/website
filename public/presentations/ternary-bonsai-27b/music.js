@@ -221,7 +221,7 @@
           const url = URL.createObjectURL(new Blob([CRUSH_SRC], { type: 'application/javascript' }));
           await ctx.audioWorklet.addModule(url);
           worklet = true;
-        } catch (e) { worklet = false; }
+        } catch { worklet = false; }
       }
       build(worklet);
       st.applied = -1;
