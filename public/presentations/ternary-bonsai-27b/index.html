@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ternary Bonsai on silicon: the presentation | Aercrist</title>
+<meta name="description" content="The Ternary Bonsai 2.5 27B hardware study as a presentation: the ternary lane, its routed layout, where the energy of a token goes, tiled SRAM, weights frozen into logic, and the predictions we froze first.">
+<meta name="theme-color" content="#02040a">
+<link rel="canonical" href="https://aercrist.com/blog/ternary-bonsai-27b-silicon/presentation">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aercrist">
+<meta property="og:title" content="Ternary Bonsai on silicon: the presentation | Aercrist">
+<meta property="og:description" content="The Ternary Bonsai 2.5 27B hardware study as a presentation: the ternary lane, its routed layout, where the energy of a token goes, tiled SRAM, weights frozen into logic, and the predictions we froze first.">
+<meta property="og:url" content="https://aercrist.com/blog/ternary-bonsai-27b-silicon/presentation">
+<meta property="og:image" content="https://aercrist.com/presentations/ternary-bonsai-27b/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aercrist.com/presentations/ternary-bonsai-27b/card.jpg">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- The Ternary Bonsai study as a presentation: one self-contained page. three.js r128 comes from cdnjs, pinned by its hash. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300&text=%E4%B8%89%E5%80%A4%E7%9B%86%E6%A0%BD.exe&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#02040a;--panel:rgba(3,9,20,.95);--ink:#e4f5ff;--dim:#7d98b6;--cy:#7cd9ff;--gr:#5dff8f}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;background:var(--bg)}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+#ui>.toast{pointer-events:none}
+body.idle{cursor:none}
+.notes{position:absolute;left:0;right:0;bottom:0;padding:18px max(24px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));background:var(--panel);border-top:1px solid #1d3550;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:start}
+.notes p{margin:0;max-width:78ch;font-size:16px;line-height:1.6;white-space:pre-line;color:#cfe6f7}
+.notes .meta{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:13px}
+.over{position:absolute;inset:0;background:rgba(2,5,12,.97);overflow:auto;padding:40px max(32px,env(safe-area-inset-right,0px)) 40px max(32px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:22px;align-content:start}
+.over button{all:unset;cursor:pointer;display:grid;gap:8px;min-width:0}
+.over .th{aspect-ratio:var(--ar,16/9);background:#071020 center/cover;outline:1px solid #1b3350;outline-offset:3px}
+.over button:hover .th,.over button:focus-visible .th,.over button[aria-current=true] .th{outline:2px solid var(--cy)}
+.over span{color:var(--dim);font-size:13px}
+.over b{color:var(--cy);font-weight:400}
+.help{position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid #1d3550;padding:18px 22px;display:grid;grid-template-columns:auto auto;gap:6px 22px;max-width:calc(100vw - 48px);font-size:14px}
+.help b{font-weight:400;color:var(--ink)}.help span{color:var(--dim)}
+.toast{position:absolute;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border:1px solid #1d3550;padding:8px 16px;font-size:13px;color:var(--cy);transition:opacity .4s;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.load{position:absolute;inset:0;background:var(--bg);color:var(--cy);display:grid;place-content:center;gap:16px;font-size:14px;letter-spacing:.04em}
+.load p{margin:0;text-align:center}
+.load div{width:min(320px,70vw);height:6px;border:1px solid #1d3550;background:#040b16}
+.load i{display:block;height:100%;width:0;background:var(--cy);box-shadow:0 0 12px var(--cy)}
+.links{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:10px 14px;transition:opacity .6s}
+.links a{color:var(--ink);text-decoration:none;border:1px solid #2a5a80;background:rgba(3,12,26,.85);padding:10px 14px;font-size:14px;min-height:22px;overflow-wrap:anywhere}
+.links a:hover,.links a:focus-visible{border-color:var(--cy);color:var(--cy);outline:none}
+.links a span{color:var(--dim);margin-right:8px}
+.fsb{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:13px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--cy);background:rgba(3,10,22,.88);border:1px solid #2a5a80;padding:9px 12px;cursor:pointer}
+.fsb:hover,.fsb:focus-visible{border-color:var(--cy);outline:none}
+body.idle .fsb{opacity:0;transition:opacity .4s}
+.fail{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Presentation: We designed hardware around PrismML's Ternary Bonsai to see what it changes. Use arrow keys or click to advance."></canvas>
+<div id="ui"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+{
+'use strict';
+const ROUTED='/images/notes/ternary-lane-r2-routed.webp';let ROUTED_IMG=null;
+const T=window.THREE;
+const C={bg:'#02040a',ink:'#e4f5ff',body:'#a9c6df',dim:'#6b89a8',cy:'#7cd9ff',gr:'#5dff8f',mg:'#ff3d8b',am:'#ffb35c',or:'#ff6a1f',vi:'#a493ff',zero:'#253553',lime:'#c8ff3a',arith:'#4aa8ff',wts:'#ff7a2f',kv:'#19d3a8',wire:'#ffd34a',leak:'#ff5fae'};
+const RICH={c:C.cy,g:C.gr,m:C.mg,a:C.am,o:C.or,d:C.dim,w:C.ink,v:C.vi,l:C.leak,k:C.kv,b:C.arith,y:C.wire};
+const F={disp:'"Chakra Petch","Segoe UI",system-ui,sans-serif',mono:'"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace',jp:'"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EMBED=new URLSearchParams(location.search).has('embed');
+const NOTE_URL='https://aercrist.com/blog/ternary-bonsai-27b-silicon',REPO_URL='https://github.com/Aercrist/bonsai27-core-study';
+const ON_SITE=/(^|\.)aercrist\.com$/.test(location.hostname);
+const COARSE=matchMedia('(pointer: coarse)').matches;
+let VW=1920,VH=1080,WIDE=true,SC=1,EPOCH=0,DPR=1;
+const G={uPx:{value:1},uT:{value:0}};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const E={lin:t=>t,io3:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,o3:t=>1-Math.pow(1-t,3),o5:t=>1-Math.pow(1-t,5),i2:t=>t*t};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const vx=x=>x-VW/2, vy=y=>VH/2-y;
+const MC=document.createElement('canvas').getContext('2d');
+const PLANE=new T.PlaneGeometry(1,1);
+const flick=(t,k)=>{const a=Math.sin(t*1.7+k*3.1)*Math.sin(t*2.9+k);return a>.93?(a-.93)*12:0;};
+
+/* ---------------- rich text layout ---------------- */
+function rich(text,maxW,font){
+  MC.font=font;const sp=MC.measureText(' ').width;const lines=[];let col=null;
+  for(const para of String(text).split('\n')){
+    let line=[],lw=0,first=true;const words=para.split(' ');
+    for(let wi=0;wi<words.length;wi++){const word=words[wi];
+      const segs=[];let cur='';
+      for(let i=0;i<word.length;i++){const ch=word[i];
+        if(ch==='{'){if(cur){segs.push({t:cur,c:col});cur='';}if(word[i+2]==='|'&&RICH[word[i+1]]){col=RICH[word[i+1]];i+=2;}else col='acc';}
+        else if(ch==='}'){if(cur){segs.push({t:cur,c:col});cur='';}col=null;}
+        else cur+=ch;}
+      if(cur)segs.push({t:cur,c:col});
+      let ww=0;for(const g of segs){g.w=MC.measureText(g.t).width;ww+=g.w;}
+      if(line.length&&lw+sp+ww>maxW&&ww>0){lines.push({segs:line,w:lw});line=[];lw=0;first=false;}
+      if(wi>0&&(line.length||first)){line.push({t:' ',c:null,w:sp});lw+=sp;}
+      for(const g of segs){line.push(g);lw+=g.w;}
+    }
+    lines.push({segs:line,w:lw});
+  }
+  return lines;
+}
+function drawRich(c,lines,x,y,LH,color,acc){
+  lines.forEach((L,i)=>{let xx=x;for(const g of L.segs){if(g.t!==' '){c.fillStyle=g.c==='acc'?acc:(g.c||color);c.fillText(g.t,xx,y+i*LH);}xx+=g.w;}});
+}
+function countUp(s,t){
+  if(t>=1)return s;const m=/^([^0-9]*)([0-9][0-9,]*\.?[0-9]*)(.*)$/.exec(s);if(!m)return s;
+  const raw=m[2].replace(/,/g,'');const dec=(raw.split('.')[1]||'').length;const v=parseFloat(raw)*t;
+  let out=m[2].includes(',')?v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v.toFixed(dec);
+  return m[1]+out+m[3];
+}
+
+/* ---------------- sprites: canvas-drawn planes with reveal shaders ---------------- */
+const MODES={block:0,type:1,scan:2,wipe:3,fade:4};
+const SPR_V=`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const SPR_F=`uniform sampler2D map;uniform float uOp,uRev,uT,uGl,uTot,uLH,uPad,uCell,uLines;uniform int uMode;uniform vec2 uSize;uniform float uCum[24];uniform float uX0[24];varying vec2 vU;
+float h(vec2 v){return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec2 uv=vU;float tq=floor(uT*24.);float band=floor(uv.y*14.);
+ uv.x+=uGl*step(.62,h(vec2(band,tq)))*(h(vec2(tq,band))-.5)*.14;
+ vec4 c=texture2D(map,uv);
+ if(uGl>.01){c.r=texture2D(map,uv+vec2(uGl*.012,0.)).r;c.b=texture2D(map,uv-vec2(uGl*.012,0.)).b;}
+ float a=1.,edge=0.;vec2 px=vec2(uv.x,1.-uv.y)*uSize;
+ if(uMode==1){
+  float ln=clamp(floor((px.y-uPad)/uLH),0.,uLines-1.);float cum=0.,x0=0.;
+  for(int i=0;i<24;i++){if(float(i)==ln){cum=uCum[i];x0=uX0[i];}}
+  float ord=cum+max(px.x-x0,0.);ord=floor(ord/uCell)*uCell;float r=uRev*(uTot+uCell);
+  a=step(ord+uCell*.5,r);
+  float cur=step(r-uCell,ord+uCell*.5)*step(ord+uCell*.5,r+uCell)*step(.001,uRev)*(1.-step(.999,uRev));
+  float inl=step(uPad+ln*uLH+uLH*.14,px.y)*step(px.y,uPad+(ln+1.)*uLH-uLH*.14);
+  edge=cur*inl;
+  gl_FragColor=vec4(c.rgb*a+vec3(.75,.95,1.)*edge*.85,c.a*a+edge*.85)*uOp;return;
+ }
+ if(uMode==2){float y=1.-uv.y;float r=uRev*1.08;a=step(y,r);edge=smoothstep(.035,0.,abs(y-r))*(1.-step(.999,uRev));}
+ else if(uMode==3){float r=uRev*1.08;a=step(uv.x,r);edge=smoothstep(.025,0.,abs(uv.x-r))*(1.-step(.999,uRev));}
+ else if(uMode==0){vec2 cell=floor(px/vec2(uLH*.55,uLH*.34));a=step(h(cell)*.9+.05,uRev*1.05);if(uRev<.999)a*=step(.1,h(cell+tq));}
+ else{a=uRev;}
+ gl_FragColor=vec4(c.rgb*a+vec3(.7,.92,1.)*edge*(c.a+.15),c.a*a+edge*.15)*uOp;
+}`;
+class Spr{
+  constructor(w,h,draw,o={}){
+    this.w=w;this.h=h;this.draw=draw;this.o=o;this.x=0;this.y=0;this.dirty=true;this.epoch=-1;this.ps=1;
+    this.cv=document.createElement('canvas');this.cx=this.cv.getContext('2d');
+    this.tex=new T.CanvasTexture(this.cv);this.tex.premultiplyAlpha=true;this.tex.minFilter=T.LinearFilter;this.tex.generateMipmaps=false;
+    this.u={map:{value:this.tex},uOp:{value:1},uRev:{value:1},uT:G.uT,uGl:{value:0},uTot:{value:1},uLH:{value:30},uPad:{value:0},uCell:{value:10},uLines:{value:1},uMode:{value:MODES[o.mode||'fade']},uSize:{value:new T.Vector2(1,1)},uCum:{value:new Array(24).fill(0)},uX0:{value:new Array(24).fill(0)}};
+    this.mat=new T.ShaderMaterial({uniforms:this.u,vertexShader:SPR_V,fragmentShader:SPR_F,transparent:true,depthTest:false,depthWrite:false,premultipliedAlpha:true});
+    this.mesh=new T.Mesh(PLANE,this.mat);this.mesh.frustumCulled=false;this.mesh.renderOrder=o.order||10;
+  }
+  size(w,h){if(w!==this.w||h!==this.h){this.w=w;this.h=h;}this.dirty=true;return this;}
+  paint(){
+    const s=SC*(this.o.res||1);const W=Math.max(2,Math.ceil(this.w*s)),H=Math.max(2,Math.ceil(this.h*s));
+    if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H;this.tex.dispose();}
+    const c=this.cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.setTransform(s,0,0,s,0,0);
+    this.ps=s;this.draw&&this.draw(c,this.w,this.h,this);this.tex.needsUpdate=true;this.u.uSize.value.set(W,H);
+    this.dirty=false;this.epoch=EPOCH;this.mesh.scale.set(this.w,this.h,1);this.place();this.onPaint&&this.onPaint(s);
+  }
+  at(x,y){this.x=x;this.y=y;this.place();return this;}
+  place(){this.mesh.scale.set(this.w,this.h,1);this.mesh.position.set(this.x+this.w/2-VW/2,VH/2-this.y-this.h/2,0);}
+  show(op,rev=1,gl=0){this.u.uOp.value=op;this.u.uRev.value=rev;this.u.uGl.value=gl;this.mesh.visible=op>.003&&rev>.001;return this;}
+}
+class Txt extends Spr{
+  constructor(text,o={}){
+    super(10,10,null,o);this.text=text;
+    this.o=Object.assign({font:'mono',size:26,weight:400,color:C.ink,acc:C.cy,lh:1.3,align:'left',maxW:900,mode:'type'},o);
+    this.u.uMode.value=MODES[this.o.mode];this.draw=c=>this.drawT(c);this.wrap(this.o.maxW);
+  }
+  font(){const o=this.o;return `${o.weight} ${o.size}px ${F[o.font]}`;}
+  set(t){if(t!==this.text){this.text=t;this.wrap(this.o.maxW);}return this;}
+  wrap(maxW){
+    const o=this.o;o.maxW=maxW;const f=this.font();this.lines=rich(this.text,maxW,f);
+    this.pad=Math.ceil(o.size*.32);this.LH=o.size*o.lh;this.tw=Math.max(1,...this.lines.map(l=>l.w));
+    MC.font=f;this.cell=o.font==='mono'?MC.measureText('0').width:o.size*.52;
+    this.size(Math.ceil((o.fixed?maxW:this.tw)+this.pad*2),Math.ceil(this.lines.length*this.LH+this.pad*2));return this;
+  }
+  get th(){return this.lines.length*this.LH;}
+  pos(x,y){return this.at(x-this.pad,y-this.pad);}
+  lx(L){const inner=this.w-2*this.pad;return this.pad+(this.o.align==='center'?(inner-L.w)/2:this.o.align==='right'?inner-L.w:0);}
+  drawT(c){
+    const o=this.o;c.font=this.font();c.textBaseline='middle';
+    this.lines.forEach((L,i)=>{let x=this.lx(L);const y=this.pad+i*this.LH+this.LH/2+o.size*.04;
+      for(const g of L.segs){if(g.t!==' '){c.fillStyle=g.c==='acc'?o.acc:(g.c||o.color);c.fillText(g.t,x,y);}x+=g.w;}});
+  }
+  onPaint(s){
+    let cum=0;const u=this.u;this.lines.forEach((L,i)=>{if(i<24){u.uCum.value[i]=cum*s;u.uX0.value[i]=this.lx(L)*s;}cum+=L.w;});
+    u.uTot.value=Math.max(1,cum*s);u.uLH.value=this.LH*s;u.uPad.value=this.pad*s;u.uCell.value=this.cell*s;u.uLines.value=Math.min(24,this.lines.length);
+  }
+}
+function wrapPlain(text,maxW,font){return rich(text,maxW,font).map(L=>L.segs.map(g=>g.t).join(''));}
+class Stats extends Spr{
+  constructor(items,o={}){super(10,10,null,{mode:'fade'});this.items=items;this.o=Object.assign({num:92,lab:19,minCell:250,color:C.body,acc:C.cy,gap:30},o);this.prog=1;this.draw=(c,w)=>this.drawS(c,w);this.bh=10;}
+  wrap(maxW){
+    const o=this.o,n=this.items.length;const nf=`600 ${o.num}px ${F.disp}`,uf=`500 ${Math.round(o.num*.34)}px ${F.disp}`,lf=`400 ${o.lab}px ${F.mono}`;
+    this.nw=this.items.map(it=>{MC.font=nf;let w=MC.measureText(it.n).width;if(it.u){MC.font=uf;w+=o.num*.1+MC.measureText(it.u).width;}return w;});
+    const need=Math.max(190,...this.nw)+14;let cols=1;for(let c=n;c>=1;c--){if((maxW-(c-1)*o.gap)/c>=need){cols=c;break;}}
+    if(n%cols)cols=1;this.row=cols===1&&n>1;this.cols=cols;this.cw=(maxW-(cols-1)*o.gap)/cols;
+    if(this.row){this.nwMax=Math.max(...this.nw);const lw=Math.max(120,maxW-this.nwMax-30);this.labs=this.items.map(it=>wrapPlain(it.l,lw,lf));
+      this.rowH=this.labs.map(L=>Math.max(o.num*.98,L.length*o.lab*1.42)+14);this.rgap=o.gap*.45;this.bh=this.rowH.reduce((a,b)=>a+b,0)+(n-1)*this.rgap;}
+    else{this.labs=this.items.map(it=>wrapPlain(it.l,this.cw,lf));const rows=Math.ceil(n/cols);this.rowH=[];
+      for(let r=0;r<rows;r++){let m=0;for(let c=0;c<cols;c++){const i=r*cols+c;if(i<n)m=Math.max(m,this.labs[i].length);}this.rowH.push(o.num*1.02+12+m*o.lab*1.42);}
+      this.bh=this.rowH.reduce((a,b)=>a+b,0)+(rows-1)*o.gap;}
+    this.size(Math.ceil(maxW),Math.ceil(this.bh+4));return this;
+  }
+  setProg(p){if(Math.abs(p-this.prog)>.004||(p>=1&&this.prog<1)||(p<=0&&this.prog>0)){this.prog=p;this.dirty=true;}}
+  pos(x,y){return this.at(x,y);}
+  drawS(c,w){
+    const o=this.o;let y=0;
+    if(this.row){this.items.forEach((it,i)=>{const pi=clamp(this.prog*1.4-i*.13);const rh=this.rowH[i];
+      c.globalAlpha=clamp(pi*3);c.strokeStyle='rgba(124,217,255,.35)';c.lineWidth=1;c.beginPath();c.moveTo(0,y+.5);c.lineTo(w*E.o3(clamp(pi*2)),y+.5);c.stroke();
+      c.textBaseline='alphabetic';c.font=`600 ${o.num}px ${F.disp}`;c.fillStyle=it.c||o.acc;const by=y+8+o.num*.84;c.fillText(countUp(it.n,E.o3(pi)),0,by);
+      if(it.u){MC.font=`600 ${o.num}px ${F.disp}`;const nw=MC.measureText(it.n).width;c.font=`500 ${Math.round(o.num*.34)}px ${F.disp}`;c.fillText(it.u,nw+o.num*.1,by);}
+      const L=this.labs[i],bh=L.length*o.lab*1.42;let ly=y+8+Math.max(0,(o.num*.98-bh)/2);c.font=`400 ${o.lab}px ${F.mono}`;c.fillStyle=o.color;c.textBaseline='middle';
+      L.forEach((t,j)=>c.fillText(t,this.nwMax+30,ly+o.lab*.71+j*o.lab*1.42));y+=rh+this.rgap;});c.globalAlpha=1;return;}
+    this.rowH.forEach((rh,r)=>{for(let col=0;col<this.cols;col++){const i=r*this.cols+col;if(i>=this.items.length)break;const it=this.items[i];
+      const x=col*(this.cw+o.gap);const pi=clamp(this.prog*1.4-i*.13);
+      c.globalAlpha=clamp(pi*3);c.strokeStyle='rgba(124,217,255,.35)';c.lineWidth=1;c.beginPath();c.moveTo(x,y+.5);c.lineTo(x+this.cw*E.o3(clamp(pi*2)),y+.5);c.stroke();
+      c.textBaseline='alphabetic';c.font=`600 ${o.num}px ${F.disp}`;c.fillStyle=it.c||o.acc;
+      const fin=it.n;c.fillText(countUp(fin,E.o3(pi)),x,y+o.num*.95);const nw=c.measureText(fin).width;
+      if(it.u){c.font=`500 ${Math.round(o.num*.34)}px ${F.disp}`;c.fillText(it.u,x+nw+o.num*.1,y+o.num*.95);}
+      c.font=`400 ${o.lab}px ${F.mono}`;c.fillStyle=o.color;this.labs[i].forEach((L,j)=>c.fillText(L,x,y+o.num*1.02+12+o.lab*(1.05+j*1.42)));
+    }y+=rh+o.gap;});
+    c.globalAlpha=1;
+  }
+}
+class Panel extends Spr{
+  constructor(o){super(10,10,null,{mode:'scan'});this.o=Object.assign({label:'',text:'',color:C.cy,size:23,icon:null,iconS:86,acc:C.cy},o);this.draw=(c,w,h)=>this.drawP(c,w,h);}
+  wrap(w){
+    const o=this.o;this.pad=24;this.hh=Math.round(o.size*1.65);const iw=o.icon?o.iconS+22:0;this.bigS=o.size*2.3;
+    if(o.big){MC.font=`600 ${this.bigS}px ${F.disp}`;const avail=w-this.pad*2-(o.icon?o.iconS+24:0);const bw=MC.measureText(o.big).width;if(bw>avail)this.bigS*=avail/bw;this.tx=this.pad;this.iconTop=false;const tw=w-this.pad*2;this.lines=rich(o.text,tw,`400 ${o.size}px ${F.mono}`);this.LH=o.size*1.45;
+      this.topH=Math.max(o.icon?o.iconS:0,this.bigS*1.1);const body=this.topH+18+this.lines.length*this.LH;this.size(Math.ceil(w),Math.ceil(this.hh+this.pad*2+body));return this;}
+    const narrowIcon=o.icon&&w<o.iconS*4.2;this.iconTop=narrowIcon;
+    this.tx=this.pad+(narrowIcon?0:iw);const tw=w-this.tx-this.pad;
+    this.lines=rich(o.text,tw,`400 ${o.size}px ${F.mono}`);this.LH=o.size*1.45;
+    const th=this.lines.length*this.LH;const body=narrowIcon?o.iconS+18+th:Math.max(o.icon?o.iconS:0,th);
+    this.size(Math.ceil(w),Math.ceil(this.hh+this.pad*2+body));return this;
+  }
+  pos(x,y){return this.at(x,y);}
+  drawP(c,w,h){
+    const o=this.o,k=16;
+    c.beginPath();c.moveTo(1,1);c.lineTo(w-k,1);c.lineTo(w-1,k);c.lineTo(w-1,h-1);c.lineTo(1,h-1);c.closePath();
+    c.fillStyle='rgba(3,10,22,.82)';c.fill();c.strokeStyle=o.color;c.globalAlpha=.85;c.lineWidth=1.5;c.stroke();c.globalAlpha=1;
+    c.fillStyle=o.color;c.beginPath();c.moveTo(1,1);c.lineTo(w-k,1);c.lineTo(w-k+this.hh-1,this.hh);c.lineTo(1,this.hh);c.closePath();c.fill();
+    c.fillStyle='#020812';c.font=`700 ${Math.round(o.size*.78)}px ${F.mono}`;c.textBaseline='middle';c.fillText(o.label,this.pad*.8,this.hh/2+1);
+    c.fillStyle=o.color;c.globalAlpha=.16;for(let yy=this.hh+10;yy<h-6;yy+=10)for(let xx=8;xx<w-8;xx+=10)c.fillRect(xx,yy,1.4,1.4);c.globalAlpha=1;
+    c.fillStyle=o.color;c.fillRect(w-46,h-5,40,2);c.fillRect(6,h-5,10,2);
+    const iy=this.hh+this.pad;if(o.icon)o.icon(c,this.pad,iy,o.iconS,o.color);
+    if(o.big){c.font=`600 ${this.bigS}px ${F.disp}`;c.fillStyle=o.color;c.textBaseline='middle';c.fillText(o.big,this.pad+(o.icon?o.iconS+24:0),iy+this.topH/2);
+      c.font=`400 ${o.size}px ${F.mono}`;drawRich(c,this.lines,this.pad,iy+this.topH+18+this.LH/2,this.LH,C.ink,o.acc);return;}
+    c.font=`400 ${o.size}px ${F.mono}`;c.textBaseline='middle';
+    drawRich(c,this.lines,this.tx,(this.iconTop?iy+o.iconS+18:iy)+this.LH/2,this.LH,C.ink,o.acc);
+  }
+}
+/* icons drawn on canvas */
+const ICON={
+  noMul(c,x,y,s,col){c.strokeStyle=col;c.lineWidth=s*.07;c.beginPath();c.arc(x+s/2,y+s/2,s*.42,0,7);c.stroke();c.lineWidth=s*.09;const a=s*.22;c.beginPath();c.moveTo(x+s/2-a,y+s/2-a);c.lineTo(x+s/2+a,y+s/2+a);c.moveTo(x+s/2+a,y+s/2-a);c.lineTo(x+s/2-a,y+s/2+a);c.stroke();c.strokeStyle=C.mg;c.lineWidth=s*.07;c.beginPath();c.moveTo(x+s*.2,y+s*.8);c.lineTo(x+s*.8,y+s*.2);c.stroke();},
+  bolt(c,x,y,s,col){c.fillStyle=col;c.beginPath();const p=[[.58,.04],[.2,.56],[.46,.56],[.36,.96],[.8,.4],[.53,.4],[.66,.04]];p.forEach(([a,b],i)=>i?c.lineTo(x+a*s,y+b*s):c.moveTo(x+a*s,y+b*s));c.closePath();c.fill();},
+  flake(c,x,y,s,col){c.strokeStyle=col;c.lineWidth=s*.06;c.lineCap='round';const cx=x+s/2,cy=y+s/2,r=s*.44;for(let i=0;i<6;i++){const a=i*Math.PI/3,ex=cx+Math.cos(a)*r,ey=cy+Math.sin(a)*r;c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);const mx=cx+Math.cos(a)*r*.6,my=cy+Math.sin(a)*r*.6;for(const d of[-1,1]){c.moveTo(mx,my);c.lineTo(mx+Math.cos(a+d*.8)*r*.28,my+Math.sin(a+d*.8)*r*.28);}c.stroke();}},
+  grid(c,x,y,s,col){seed=5;const n=8,g=s/n;for(let i=0;i<n;i++)for(let j=0;j<4;j++){const v=rnd();c.fillStyle=v<.33?C.zero:v<.66?C.gr:C.mg;c.fillRect(x+i*g+1,y+s*.18+j*g*1.6+1,g-2,g*1.6-2);}},
+  user(c,x,y,s,col){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=s*.06;c.beginPath();c.arc(x+s*.36,y+s*.3,s*.16,0,7);c.fill();c.beginPath();c.arc(x+s*.36,y+s*.86,s*.3,Math.PI,0);c.fill();c.beginPath();c.arc(x+s*.76,y+s*.62,s*.2,0,7);c.stroke();c.beginPath();c.moveTo(x+s*.76,y+s*.62);c.lineTo(x+s*.76,y+s*.5);c.moveTo(x+s*.76,y+s*.62);c.lineTo(x+s*.85,y+s*.66);c.stroke();},
+  chip(c,x,y,s,col){c.strokeStyle=col;c.lineWidth=2;const m=s*.2;for(let i=0;i<3;i++)for(let j=0;j<3;j++){c.globalAlpha=i===1&&j===1?1:.55;c.fillStyle=i===1&&j===1?col:C.gr;c.fillRect(x+m*.4+i*s*.3,y+m*.4+j*s*.3,s*.26,s*.26);}c.globalAlpha=1;c.strokeRect(x+2,y+2,s-4,s-4);},
+  pack(c,x,y,s,col){c.strokeStyle=col;c.lineWidth=2;c.strokeRect(x+2,y+s*.3,s-4,s*.4);const cols=[C.gr,C.zero,C.mg,C.gr,C.mg];for(let i=0;i<5;i++){c.fillStyle=cols[i];c.beginPath();c.arc(x+s*(.14+i*.18),y+s*.5,s*.065,0,7);c.fill();}c.fillStyle=col;c.font=`700 ${s*.16}px ${F.mono}`;c.textBaseline='alphabetic';c.fillText('1 byte',x+2,y+s*.22);},
+  trefoil(c,x,y,s,col){const cx=x+s/2,cy=y+s/2,r=s*.46;c.fillStyle=col;for(let i=0;i<3;i++){const a0=-Math.PI/2+i*2*Math.PI/3-Math.PI/6,a1=a0+Math.PI/3;c.beginPath();c.arc(cx,cy,r,a0,a1);c.arc(cx,cy,r*.3,a1,a0,true);c.closePath();c.fill();}c.beginPath();c.arc(cx,cy,r*.18,0,7);c.fill();}
+};
+
+/* ---------------- 3D materials and factories ---------------- */
+const HV=`varying vec2 vU;varying vec3 vC;uniform vec3 uC;
+void main(){vU=uv;vC=uC;
+#ifdef USE_INSTANCING_COLOR
+vC=instanceColor;
+#endif
+vec4 p=vec4(position,1.);
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;
+#endif
+gl_Position=projectionMatrix*modelViewMatrix*p;}`;
+const HF=`varying vec2 vU;varying vec3 vC;uniform float uO,uE,uS,uF,uB;
+void main(){vec2 e=min(vU,1.-vU);float ed=1.-smoothstep(0.,uF,min(e.x,e.y));float sc=.6+.4*sin(gl_FragCoord.y*1.7);
+vec3 c=vC*(uB+uS*sc)+vC*ed*uE;gl_FragColor=vec4(c,uO*(.6+.4*ed));}`;
+function holo(color,o={}){
+  return new T.ShaderMaterial({uniforms:{uC:{value:new T.Color(color)},uO:{value:o.op??1},uE:{value:o.edge??1},uS:{value:o.scan??.3},uF:{value:o.fw??.08},uB:{value:o.base??.35}},vertexShader:HV,fragmentShader:HF,transparent:true,blending:o.add===false?T.NormalBlending:T.AdditiveBlending,depthWrite:false,depthTest:o.depth??true,side:T.DoubleSide});
+}
+function lineMat(c,o=1){return new T.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false});}
+function segs(arr,c,o=1,cols){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));let m;if(cols){g.setAttribute('color',new T.Float32BufferAttribute(cols,3));m=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false});}else m=lineMat(c,o);return new T.LineSegments(g,m);}
+const PV=`attribute vec3 aC;attribute float aS;varying vec3 vC;varying float vS;uniform float uSz,uPx;
+void main(){vC=aC;vS=aS;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=max(1.,uSz*uPx*aS);gl_Position=projectionMatrix*mv;}`;
+const PF=`varying vec3 vC;varying float vS;uniform float uO;void main(){if(vS<=.001)discard;float r=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,r);gl_FragColor=vec4(vC*(1.+1.5*smoothstep(.18,0.,r)),a*a*uO);}`;
+function points(n,size){
+  const g=new T.BufferGeometry();const pos=new Float32Array(n*3),col=new Float32Array(n*3),sz=new Float32Array(n).fill(1);
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('aC',new T.BufferAttribute(col,3));g.setAttribute('aS',new T.BufferAttribute(sz,1));
+  const m=new T.ShaderMaterial({uniforms:{uSz:{value:size},uPx:G.uPx,uO:{value:1}},vertexShader:PV,fragmentShader:PF,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+  const p=new T.Points(g,m);p.frustumCulled=false;p.pos=pos;p.col=col;p.sz=sz;
+  p.flush=()=>{g.attributes.position.needsUpdate=true;g.attributes.aC.needsUpdate=true;g.attributes.aS.needsUpdate=true;};return p;
+}
+function ctex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new T.CanvasTexture(cv);t.anisotropy=4;return t;}
+let _circuit,_cells;
+function circuitTex(){return _circuit||(_circuit=ctex(256,256,(c,w,h)=>{c.fillStyle='#062412';c.fillRect(0,0,w,h);seed=21;
+  for(let i=0;i<70;i++){let x=Math.floor(rnd()*16)*16+8,y=Math.floor(rnd()*16)*16+8;c.strokeStyle=rnd()<.18?'#8dffb4':'#2bb553';c.lineWidth=rnd()<.3?3:1.6;c.beginPath();c.moveTo(x,y);for(let k=0;k<3;k++){if(rnd()<.5)x+=(rnd()<.5?-1:1)*16*(1+Math.floor(rnd()*4));else y+=(rnd()<.5?-1:1)*16*(1+Math.floor(rnd()*4));c.lineTo(x,y);}c.stroke();c.fillStyle='#46d46e';c.beginPath();c.arc(x,y,3,0,7);c.fill();}
+  c.strokeStyle='#2fbf5a';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);}));}
+function cellsTex(){return _cells||(_cells=ctex(256,256,(c,w,h)=>{c.fillStyle='#050a14';c.fillRect(0,0,w,h);seed=31;
+  for(let r=0;r<16;r++){const y=r*16;c.fillStyle='#163a5c';c.fillRect(0,y,w,1.5);let x=0;while(x<w){const cw=4+Math.floor(rnd()*14);const v=rnd();c.fillStyle=v<.5?'#1c4f7d':v<.75?'#3a2a6e':v<.9?'#2b6e5a':'#7a2350';c.fillRect(x+1,y+3,cw-1,11);x+=cw;}}
+  c.strokeStyle='#7cd9ff';c.lineWidth=3;c.strokeRect(1.5,1.5,w-3,h-3);}));}
+function makeDie(){
+  const g=new T.Group(),S=2;
+  const plate=new T.Mesh(new T.BoxGeometry(S,.05,S),holo(C.cy,{op:.5,edge:.8,base:.06,scan:.08,fw:.02}));g.add(plate);
+  g.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(S,.05,S)),lineMat(C.cy,.9)));
+  const P=[],K=[];const pink=new T.Color('#ff2f6e'),grn=new T.Color('#3dff6a'),cy=new T.Color(C.cy),yl=new T.Color('#d6ff4a');seed=11;
+  const push=(a,b,c,d,e,f,col)=>{P.push(a,b,c,d,e,f);K.push(col.r,col.g,col.b,col.r,col.g,col.b);};
+  for(let i=0;i<120;i++){const z=-.86+i*.0145;push(-.86,.03,z,.86,.03,z,pink.clone().multiplyScalar(.25+rnd()*.35));}
+  for(let i=0;i<260;i++){const a=(rnd()-.5)*1.7,b0=(rnd()-.5)*1.7,b1=Math.min(.86,b0+.08+rnd()*.5);if(rnd()<.55)push(a,.034,b0,a,.034,b1,grn.clone().multiplyScalar(.5+rnd()*.5));else push(b0,.034,a,b1,.034,a,yl.clone().multiplyScalar(.35+rnd()*.4));}
+  for(let i=0;i<9;i++){const z=-.82+i*.205;for(let d=0;d<3;d++)push(-.88,.04,z+d*.006,.88,.04,z+d*.006,cy);}
+  const lines=segs(P,null,.8,K);g.add(lines);
+  const pinG=new T.BoxGeometry(.03,.025,.06);const pins=new T.InstancedMesh(pinG,new T.MeshBasicMaterial({color:'#c8ff3a'}),4*34);const m=new T.Object3D();let n=0;
+  for(let s=0;s<4;s++)for(let i=0;i<34;i++){const t=-.82+i*.05;m.position.set(s===0?-1.03:s===1?1.03:t,.0,s<2?t:(s===2?-1.03:1.03));m.rotation.y=s<2?Math.PI/2:0;m.updateMatrix();pins.setMatrixAt(n++,m.matrix);}
+  g.add(pins);
+  const ring=new T.Group();const RP=[];for(let i=0;i<96;i++){const a=i/96*Math.PI*2,r=1.75,r2=i%8?1.8:1.92;RP.push(Math.cos(a)*r,0,Math.sin(a)*r,Math.cos(a)*r2,0,Math.sin(a)*r2);}
+  for(let i=0;i<128;i++){const a=i/128*Math.PI*2,b=(i+1)/128*Math.PI*2;RP.push(Math.cos(a)*1.62,0,Math.sin(a)*1.62,Math.cos(b)*1.62,0,Math.sin(b)*1.62);}
+  const rl=segs(RP,C.cy,.45);ring.add(rl);g.add(ring);ring.position.y=-.25;
+  const glow=new T.Mesh(new T.PlaneGeometry(1.2,1.2),new T.MeshBasicMaterial({map:ctex(128,128,(c)=>{const gr=c.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(124,217,255,.9)');gr.addColorStop(1,'rgba(124,217,255,0)');c.fillStyle=gr;c.fillRect(0,0,128,128);}),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+  glow.rotation.x=-Math.PI/2;glow.position.y=.06;g.add(glow);
+  return{g,update(t,pow){lines.material.opacity=.15+.8*pow;plate.material.uniforms.uO.value=.2+.4*pow;rl.material.opacity=.15+.45*pow;ring.rotation.y=-t*.15;glow.material.opacity=(.25+.35*pow)*(.85+.15*Math.sin(t*3));glow.scale.setScalar(1+.15*Math.sin(t*1.3));}};
+}
+function makeRain(n,box){
+  const atlas=ctex(384,128,(c)=>{c.font=`700 92px ${F.mono}`;c.textAlign='center';c.textBaseline='middle';[['+1',C.gr],['0','#6d86b0'],['−1',C.mg]].forEach(([t,col],i)=>{c.fillStyle=col;c.fillText(t,64+i*128,68);});});
+  const g=new T.BufferGeometry();const pos=new Float32Array(n*3),gi=new Float32Array(n),sp=new Float32Array(n);seed=17;
+  for(let i=0;i<n;i++){pos[i*3]=(rnd()-.5)*box[0];pos[i*3+1]=(rnd()-.5)*box[1];pos[i*3+2]=(rnd()-.5)*box[2];gi[i]=Math.floor(rnd()*3);sp[i]=.3+rnd()*.9;}
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('aG',new T.BufferAttribute(gi,1));g.setAttribute('aSp',new T.BufferAttribute(sp,1));
+  const m=new T.ShaderMaterial({uniforms:{uT:G.uT,uPx:G.uPx,uO:{value:1},uH:{value:box[1]},uSz:{value:22},map:{value:atlas}},
+    vertexShader:`attribute float aG,aSp;uniform float uT,uPx,uH,uSz;varying float vG,vA;void main(){vG=aG;vec3 p=position;p.y=mod(p.y-uT*aSp+uH*.5,uH)-uH*.5;vA=smoothstep(uH*.5,uH*.3,abs(p.y));vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=uSz*uPx*(8./-mv.z);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D map;uniform float uO;varying float vG,vA;void main(){vec2 uv=vec2((gl_PointCoord.x+vG)/3.,1.-gl_PointCoord.y);vec4 c=texture2D(map,uv);gl_FragColor=vec4(c.rgb,c.a*uO*vA*.8);}`,
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+  const p=new T.Points(g,m);p.frustumCulled=false;return p;
+}
+function makeRing(r=1){
+  const P=[];for(let k=0;k<3;k++){const rr=r*(.7+k*.18);const N=k===1?72:160;for(let i=0;i<N;i++){const a=i/N*Math.PI*2,b=(i+(k===1?.5:1))/N*Math.PI*2;P.push(Math.cos(a)*rr,Math.sin(a)*rr,0,Math.cos(b)*rr,Math.sin(b)*rr,0);}}
+  for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r1=r*1.09,r2=r*(i%4?1.12:1.18);P.push(Math.cos(a)*r1,Math.sin(a)*r1,0,Math.cos(a)*r2,Math.sin(a)*r2,0);}
+  return segs(P,C.cy,.35);
+}
+/* oblique bars for 2D charts: a front face plus a top and side face for depth */
+const OBV=`attribute vec2 aO;attribute float aF;uniform vec2 uP,uS;uniform float uD;varying float vF;varying vec2 vU;
+void main(){vF=aF;vU=position.xy;vec2 p=uP+position.xy*uS+aO*uD;gl_Position=projectionMatrix*viewMatrix*vec4(p,0.,1.);}`;
+const OBF=`uniform vec3 uC;uniform float uO;varying float vF;varying vec2 vU;
+void main(){float sc=.72+.28*sin(gl_FragCoord.y*1.6);vec3 c;if(vF>.9){float ed=step(.92,vU.y)+step(vU.x,.004);c=uC*(.55+.35*sc)+uC*ed*.6;}else c=uC*vF;gl_FragColor=vec4(c,uO);}`;
+const OBG=(()=>{const g=new T.BufferGeometry();const P=[0,0,0,1,0,0,1,1,0,0,1,0, 0,1,0,1,1,0,1,1,0,0,1,0, 1,0,0,1,0,0,1,1,0,1,1,0];
+  const O=[0,0,0,0,0,0,0,0, 0,0,0,0,.8,.6,.8,.6, 0,0,.8,.6,.8,.6,0,0];const Fv=[1,1,1,1,.62,.62,.62,.62,.38,.38,.38,.38];
+  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('aO',new T.Float32BufferAttribute(O,2));g.setAttribute('aF',new T.Float32BufferAttribute(Fv,1));
+  g.setIndex([0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11]);return g;})();
+function obl(color,depth=14){const u={uP:{value:new T.Vector2()},uS:{value:new T.Vector2(1,1)},uD:{value:depth},uC:{value:new T.Color(color)},uO:{value:1}};
+  const m=new T.Mesh(OBG,new T.ShaderMaterial({uniforms:u,vertexShader:OBV,fragmentShader:OBF,transparent:true,depthTest:false,depthWrite:false}));m.frustumCulled=false;m.renderOrder=5;
+  m.set=(x,y,w,h)=>{u.uP.value.set(vx(x),vy(y+h));u.uS.value.set(Math.max(.0001,w),Math.max(.0001,h));m.visible=w>.3&&h>.3;};return m;}
+/* thick 2D polyline in UI space */
+function strip(color,op=1){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(600),3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color,transparent:true,opacity:op,depthTest:false,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.renderOrder=6;
+  m.set=(pts,w)=>{const a=g.attributes.position.array;let n=0;for(let i=0;i<pts.length-1&&n<590;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1;const nx=-dy/l*w/2,ny=dx/l*w/2;
+    const q=[[x1+nx,y1+ny],[x1-nx,y1-ny],[x2-nx,y2-ny],[x1+nx,y1+ny],[x2-nx,y2-ny],[x2+nx,y2+ny]];for(const[px,py]of q){a[n++]=vx(px);a[n++]=vy(py);a[n++]=0;}}
+    g.setDrawRange(0,n/3);g.attributes.position.needsUpdate=true;};return m;}
+/* leader lines in UI space */
+function leaders(n,color,op=.8){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*6),3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color,transparent:true,opacity:op,depthTest:false}));l.frustumCulled=false;l.renderOrder=8;
+  l.set=(i,x1,y1,x2,y2)=>{const a=g.attributes.position.array;a.set([vx(x1),vy(y1),0,vx(x2),vy(y2),0],i*6);g.attributes.position.needsUpdate=true;};return l;}
+function dotSpr(color,r=9){return new Spr(r*4,r*4,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'#fff');g.addColorStop(.22,color);g.addColorStop(.5,color+'55');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(0,0,w,w);},{mode:'fade',order:12});}
+
+/* ---------------- scene runtime ---------------- */
+const PRESET={
+  h:()=>({font:'disp',weight:600,size:WIDE?60:56,lh:1.07,mode:'block',color:C.ink,acc:C.cy}),
+  p:()=>({font:'mono',size:WIDE?24:31,lh:1.5,mode:'type',color:C.body,acc:C.cy}),
+  note:()=>({font:'mono',size:WIDE?18:25,lh:1.5,mode:'type',color:C.dim,acc:C.cy}),
+  term:()=>({font:'mono',size:WIDE?21:26,lh:1.62,mode:'type',color:'#8fb9d9',acc:C.gr}),
+  big:()=>({font:'disp',weight:600,size:WIDE?150:120,lh:1,mode:'block',color:C.cy,acc:C.ink})
+};
+const GAP={h:28,p:22,note:16,term:18,big:12,stats:34};
+class Item{
+  constructor(sc,o){Object.assign(this,{b:0,d:0},o);
+    if(this.k==='stats')this.spr=sc.add(new Stats(this.items,this.o||{}));
+    else if(this.k!=='gap')this.spr=sc.add(new Txt(this.t,Object.assign(PRESET[this.k](),this.o||{})));
+    if(this.dur==null)this.dur=this.k==='h'?.75:this.k==='stats'?1.5:this.k==='big'?.6:clamp((this.t||'').length/(this.k==='term'?60:80),.5,2.6);}
+  apply(){if(!this.spr)return;this.off=!WIDE&&this.n==='';if(this.k==='stats'){this.spr.o.num=WIDE?(this.o&&this.o.num||88):(this.o&&this.o.nnum||84);this.spr.o.lab=WIDE?19:25;this.spr.o.minCell=WIDE?230:300;return;}
+    Object.assign(this.spr.o,{size:(this.o&&(WIDE?this.o.size:this.o.nsize))||PRESET[this.k]().size});this.spr.text=(!WIDE&&this.n)?this.n:this.t;}
+  wrap(w){this.spr.wrap(this.maxw?Math.min(w,this.maxw):w);}
+  get hgt(){return this.k==='stats'?this.spr.bh:this.spr.th;}
+}
+class Sc{
+  constructor(def,idx){
+    this.def=def;this.i=idx;this.s3=new T.Scene();this.ui=new T.Scene();this.cam=new T.PerspectiveCamera(30,16/9,.1,800);this.cam.position.set(0,0,10);
+    this.root=new T.Group();this.s3.add(this.root);this.sprites=[];this.items=[];this.region={x:VW/2,y:100,w:VW/2,h:VH-200};this.zoom=1;this.entry=0;
+    const n=def.beats.length;
+    const s=this.s={t:0,dt:0,beat:0,n,p:new Array(n).fill(0),since:new Array(n).fill(0)};
+    s.at=i=>s.p[i]*def.beats[i].dur;s.k=(i,a,b,e=E.io3)=>e(clamp((s.p[i]*def.beats[i].dur-a)/Math.max(1e-4,b-a)));
+    (def.text||[]).forEach(o=>this.items.push(new Item(this,o)));
+    def.build&&def.build(this);
+    for(const it of this.items)if(it.spr){const bt=def.beats[it.b];bt.dur=Math.max(bt.dur,it.d+it.dur+.15);}
+  }
+  add(spr){this.ui.add(spr.mesh);this.sprites.push(spr);return spr;}
+  txt(t,o){return this.add(new Txt(t,o));}
+  mx(){return WIDE?Math.max(110,VW*.06):56;}
+  top(){return WIDE?150:128;}
+  stack(items,x,y,w){
+    let slot=null,sy=0,sh=0;
+    const fin=()=>{if(slot!==null){y=sy+sh;slot=null;}};
+    for(const it of items){
+      if(it.slot!==slot)fin();
+      if(it.k==='gap'){y+=WIDE?it.gap:(it.ngap??it.gap);continue;}
+      if(it.off){it.wrap(w);it.spr.pos(-9999,-9999);continue;}
+      it.wrap(w);
+      if(it.slot!=null){if(slot===null){slot=it.slot;sy=y;sh=0;}it.spr.pos(x,sy);sh=Math.max(sh,it.hgt+GAP[it.k]);}
+      else{it.spr.pos(x,y);y+=it.hgt+GAP[it.k];}
+    }
+    fin();return y;
+  }
+  layout(){
+    const d=this.def;for(const it of this.items)it.apply();
+    const m=this.mx(),y0=this.top();const w=WIDE?Math.min(VW*(d.tw||.36),d.twMax||820):VW-2*m;this.colW=w;
+    const yb=this.stack(this.items,m,y0,w);this.textBottom=yb;
+    this.region=WIDE?{x:m+w+70,y:110,w:VW-(m+w+70)-m*.6,h:VH-220}:{x:m*.5,y:yb+20,w:VW-m,h:Math.max(300,VH-(yb+20)-120)};
+    d.layout&&d.layout(this);
+  }
+  reset(beat,complete){const s=this.s;s.t=0;s.beat=beat;for(let j=0;j<s.n;j++){s.p[j]=complete&&j<=beat?1:0;s.since[j]=complete&&j<=beat?30:0;}}
+  step(dt){
+    const s=this.s,b=this.def.beats;s.dt=dt;s.t+=dt;
+    if(s.t>this.entry)for(let j=0;j<s.n;j++){if(j<=s.beat){s.since[j]+=dt;if(s.since[j]>=(b[j].delay||0))s.p[j]=Math.min(1,s.p[j]+dt/b[j].dur*(j<s.beat?3:1));}else{s.since[j]=0;s.p[j]=Math.max(0,s.p[j]-dt/b[j].dur*2.4);}}
+    for(const it of this.items){if(!it.spr)continue;if(it.off){it.spr.show(0);continue;}const v=s.k(it.b,it.d,it.d+it.dur,E.lin);const op=it.u!=null?1-s.k(it.u,0,.4):1;
+      if(it.k==='stats'){it.spr.setProg(v);it.spr.show(op*clamp(v*6));}else it.spr.show(op,v,(it.k==='h'||it.k==='big')?(1-v)*.55:0);}
+    this.def.update&&this.def.update(this,s);
+  }
+  paint(){for(const p of this.sprites)if(p.dirty||p.epoch!==EPOCH)p.paint();}
+  fitCam(){
+    const c=this.cam;c.aspect=VW/VH;c.updateProjectionMatrix();const r=this.region;const cx=r.x+r.w/2,cy=r.y+r.h/2;
+    c.projectionMatrix.elements[8]=-((cx/VW)*2-1);c.projectionMatrix.elements[9]=-(1-(cy/VH)*2);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    const wpp=2*c.position.z*Math.tan(c.fov*Math.PI/360)/VH;const f=this.def.fit||{w:2,h:2};this.root.scale.setScalar(Math.min(r.w/f.w,r.h/f.h)*wpp*this.zoom);
+  }
+  proj(obj,x,y,z){const v=new T.Vector3(x,y,z);obj.updateWorldMatrix(true,false);v.applyMatrix4(obj.matrixWorld).project(this.cam);return{x:(v.x+1)/2*VW,y:(1-v.y)/2*VH};}
+}
+
+/* ---------------- speaker notes ---------------- */
+const N={
+boot0:'This is a design study, not a chip. We took PrismML’s Ternary Bonsai 2.5 27B apart and laid its inner loop out as hardware on ASAP7, an open predictive 7 nm kit, then measured area, clock and energy from routed layouts and gate-level power runs.',
+boot1:'We design chips around models. When PrismML shipped a 27B model whose weights are −1, 0 or +1, our first question was what it does to the hardware.\nAI coding agents wrote the RTL, the checks and the text, directed by Ben Blaine. Every number has its source in the study’s fact sheet.',
+tern0:'Ternary Bonsai 2.5 27B has 26.9 billion parameters. All but 26.2 million are −1, 0 or +1, with one FP16 scale per group of 128 weights.\nEach row in this field is a real-shaped group: 128 weights, 42 of them zero.',
+tern1:'Packed at 1.75 bits each, a decoded token reads 5.70 GB of weights, little enough to sit in a laptop’s memory. A token needs 25.6 billion weight-times-activation terms, and none of them needs a multiplier.',
+tern2:'Most of what dedicated silicon usually wins comes from the multipliers and from moving weights. A ternary model has already removed the first and shrunk the second. We didn’t know whether a purpose-built design still buys much at that point, or where the gains would come from.',
+q0:'First question: what does the arithmetic cost once the multiplier is gone?\nShort answer, coming up: almost nothing. 0.481 mm² for the whole model at 1,000 tokens per second.',
+q1:'Second: where does the energy of a token go?\nShort answer: memory. 181 of 212 mJ per token is reading weights from HBM.',
+q2:'Third: does it pay to freeze the whole model into logic?\nShort answer: not in its plain form. 81 dies, and 49 W of idle leakage.',
+q3:'Fourth: what in the model’s format helps a chip, and what gets in the way?\nShort answer: a fixed count of zeros helps; unpacking inside the lane costs clock and area.',
+lane0:'Each of the 25.6 billion weight terms in a token is an add, a subtract or nothing. We wrote that as a lane: 128 int8 activations meet the 128 weights of one group every clock, and four trees of narrow adders form four 14-bit sums of 32 terms. The FP16 scales are applied outside the lane.',
+lane1:'Placed and routed on ASAP7, the reloadable lane closes at 920 ps in 1,209 µm², with 9,005 cells. The RTL holds each term with its sign bit inverted, so the adders see only unsigned numbers and synthesis builds each sum as one carry-save tree. No reset, no enable.',
+lane2:'Our NumPy reference for the lane matched PrismML’s compiled C kernel on 2,621,440 decoded weights and 81,920 sums.',
+lay0:'This is the reloadable lane R2 after routing at 920 ps, with every routing layer drawn. The die is 47.1 µm on a side.',
+lay1:'The wide horizontal bands are part of the power grid. The triangles around the edge are the 1,339 pins: 1,024 activation bits and 256 weight-code bits come in on every clock, which is why the edge is full.',
+speck0:'At 1,000 tokens per second for a single user, a design point we chose, the ternary work of the whole model fits in 318 lanes.',
+speck1:'That is 0.481 mm² of logic. Every piece of logic we counted, multipliers and all, totals 1.08 mm², next to an 858 mm² reticle field. We had expected the arithmetic to be small. We hadn’t expected it to almost vanish from the budget.',
+en0:'With the arithmetic that small, a token’s energy goes almost entirely to memory. Streaming the weights from HBM, a token costs 212 mJ, 181 of it reading weights. The arithmetic is the blue sliver at the left: 3.90 mJ.',
+en1:'With the weights in SRAM on the dies, next to the lanes, it costs 19 mJ, about 11 times less. That leaves out SRAM leakage, which we didn’t count. It needs 9 reticle-sized dies and only works tiled.',
+en2:'Frozen into logic, the weight reads nearly vanish, but the fixed lanes leak while idle: 49 of D3’s 54 mJ per token.',
+bat0:'Serving several users at once changes the picture, because they share each read of the weights.',
+bat1:'At batch 8 the HBM design drops to 53.2 mJ per token and at batch 32 to 36.2; the SRAM design drops to 7.8 and 6.6. Batching narrows the gap, but never closes it, since the KV cache and the state are still read once per token.',
+til0:'D2 is tiled. Each of its 318 tiles is 4.3 mm on a side at the WSE-3 density, and each lane sits at the centre of the 17.6 MB that holds its share of the weights. A weight bit travels 2.2 mm on average: reading the weights takes 10 mJ per token, carrying them to the lanes 2.9 mJ.',
+til1:'With every lane in one place, the weights would travel 25.8 mm on average and D2 would need 51 mJ per token instead of 19. That’s why it is tiled. At the WSE-3 density D2 needs 7,000 mm², 9 reticle-sized dies. SRAM leakage isn’t in the budget and could narrow D2’s lead.',
+fr0:'We expected hard-wiring to be the strong option. A lane wired to one group drops the zero inputs and their registers, and its adder tree shrinks from 1,056 full adders to 624. It came out at 0.46 of a reloadable lane, close to the 0.5 we predicted.',
+fr1:'The density was the surprise. Stored as logic, the weights packed at 0.229 million per mm², about 150 times less densely than our prediction, because every group keeps its own adder tree and registers.',
+fr2:'With 199,987,200 groups, freezing the model in this plain form needs 81 dies, and the idle lanes leak 49 W whatever the token rate. Structures that share logic across rows would do better, and we haven’t tried them. For this model, keeping the weights in memory is the more natural design, and it keeps the chip able to load the next checkpoint.',
+fo0:'No group of 128 weights in the file holds more than 42 zeros, and 97% hold exactly 42. That looks like a cap in the quantizer, 128/3 rounded down, though PrismML’s documents don’t mention one.',
+fo1:'A fixed zero count makes almost every group the same work: 86 adds or subtracts out of 128. That suits hardware well. The signs themselves look like fair coins.',
+fo2:'Unpacking the PTQ1_0 bytes inside the lane stretched its clock from 920 to 1,590 ps and added 317 µm². The runtime’s dot product does 5 scale multiplies per group, so we costed 780 multipliers for them. None of these is a flaw: they are where a format decision made for software turns into a hardware cost or a hardware gift.',
+pr0:'Before any layout we froze 43 predictions, on 24 November 2026. Of the 12 that these blocks and this budget can test, 9 fell inside their ranges. The ranges were wide, so the count says little on its own.',
+pr1:'P29, the density of weights as logic, missed by about 150 times, because its basis was a published density for weights stored as logic, not our own lane. P30, the area of D2 over D3, follows from that miss. P25, the Hadamard share, came in below its range, and it rests on the N = 1,024 estimate.',
+ch0:'Each lane was simulated in Verilator and Icarus with no mismatch against a NumPy reference of the runtime’s integer arithmetic: 213,600 vectors for R2, 209,504 for R1 and 24,005 for each fixed lane. After routing, each netlist was simulated again at gate level, and the flow’s formal equivalence check passed for all 16 routed designs.\nAI agents wrote the RTL, its references and its checkers from one specification, so the match with PrismML’s kernel is the only check with a different author.',
+ma0:'The clearest case is single-user, low-latency serving, where batch 1 is the case that counts and every token pays for its own weight reads. There the gap between 212 and 19 mJ per token is the whole story. The same holds wherever energy per token is the constraint, at the edge or in a power-capped rack.',
+ma1:'Some applications want one fixed model at very high speed or very low power. For those, 0.481 mm² of arithmetic with its weights in local SRAM is a reasonable starting point, and because the weights stay in memory the chip keeps up with new checkpoints.',
+ma2:'For people who design model formats: bits per weight turn directly into silicon area, so 1.75 bits against 2.125 for plain two-bit codes is a real saving once SRAM is most of the chip. A fixed zero count makes every group the same work. And unpacking at the SRAM port is paid once, not in every lane.',
+un0:'What we still don’t know: whether integer arithmetic keeps the model’s output; what the Hadamard unit costs at 1,024; how much a tile of lanes sharing activations saves; how this compares with an outside baseline; and how large the SRAM leakage is.',
+end0:'The technical note has every number, how it was measured and what was left out, and the RTL and scripts are in the study’s repository. If you’re asking similar questions, we’d enjoy comparing notes.'
+};
+
+/* ---------------- scenes ---------------- */
+const DEFS=[];
+const TITLE='We designed hardware around PrismML’s Ternary Bonsai to see what it changes';
+const BL=(a,b)=>a.padEnd(50)+b;
+const BOOT_W=['AERCRIST LANE SYS 2.5   ASAP7 predictive 7 nm   RVT  TT  0.70 V','> open ternary-bonsai-2.5-27b  PTQ1_0',BL('  26,869,760,000 weights in {-1, 0, +1}','{g|ok}'),BL('  209,920,000 groups of 128, one FP16 scale','{g|ok}'),BL('> synth lane R2   yosys   9,005 cells','{g|ok}'),BL('> route lane R2   openroad   920 ps','{g|closed}'),BL('> power  model activations   55.2 fJ/weight','{g|ok}'),BL('> budget  three design points','{g|ready}')].join('\n');
+const BOOT_N=`AERCRIST LANE SYS 2.5
+ASAP7 predictive 7 nm
+> open ternary-bonsai-2.5-27b
+  26,869,760,000 weights  {g|ok}
+  209,920,000 groups      {g|ok}
+> synth lane R2  9,005 cells  {g|ok}
+> route lane R2  920 ps   {g|closed}
+> budget  3 design points {g|ready}`;
+
+DEFS.push({id:'boot',title:'Boot',enterWith:'power',fit:{w:3.6,h:3.6},
+beats:[{dur:3.6,hold:1,notes:N.boot0},{dur:2.6,hold:7,notes:N.boot1}],
+build(sc){
+  sc.die=makeDie();sc.root.add(sc.die.g);sc.rain=makeRain(260,[16,9,8]);sc.s3.add(sc.rain);sc.rain.position.z=-3;
+  sc.term=sc.txt(BOOT_W,{font:'mono',size:21,lh:1.62,color:'#8fb9d9',acc:C.gr,mode:'type'});
+  sc.title=sc.txt(TITLE,{font:'disp',weight:600,size:84,lh:1.02,mode:'block',color:C.ink});
+  sc.jp=sc.txt('三値盆栽.exe',{font:'jp',weight:300,size:46,mode:'block',color:C.cy});
+  sc.sub=sc.txt('A research experiment with a 1.75-bit language model on an open 7 nm kit.',{font:'mono',size:24,lh:1.45,color:C.body});
+  sc.by=sc.txt('Aercrist, 29 November 2026',{font:'mono',size:19,color:C.dim});
+},
+layout(sc){
+  const m=sc.mx();Object.assign(sc.term.o,{size:WIDE?20:25});sc.term.text=WIDE?BOOT_W:BOOT_N;sc.term.wrap(WIDE?900:VW-2*m);sc.term.pos(m,WIDE?150:126);
+  const tw=WIDE?Math.min(1120,VW*.56):VW-2*m;sc.title.o.size=WIDE?82:66;sc.title.wrap(tw);sc.jp.o.size=WIDE?44:46;sc.jp.wrap(tw);
+  sc.sub.o.size=WIDE?24:30;sc.sub.wrap(WIDE?Math.min(900,tw):tw);sc.by.o.size=WIDE?19:25;sc.by.wrap(tw);
+  let y=VH-(WIDE?140:140)-sc.by.th;sc.by.pos(m,y);y-=16+sc.sub.th;sc.sub.pos(m,y);y-=24+sc.jp.th;sc.jp.pos(m,y);y-=8+sc.title.th;sc.title.pos(m,y);
+  sc.titleTop=y;
+  sc.region=WIDE?{x:VW*.56,y:80,w:VW*.4,h:VH*.6}:{x:0,y:100,w:VW,h:Math.max(160,y-130)};
+},
+update(sc,s){
+  const a=s.k(0,0,3.3,E.lin);const b1=s.k(1,0,.6);
+  sc.term.show(1-.82*b1,a);
+  const b=s.k(1,.15,1.0,E.lin);sc.title.show(1,b,(1-b)*.7);
+  sc.jp.show(1,s.k(1,.55,1.2,E.lin),.6*(1-s.k(1,.55,1.6))+flick(s.t,1)*.8);
+  sc.sub.show(1,s.k(1,.9,2.0,E.lin));sc.by.show(1,s.k(1,1.5,2.3,E.lin));
+  const pow=.25+.75*s.k(1,0,1.6);sc.die.update(s.t,pow);
+  sc.root.rotation.set(.62+M.y*.06,s.t*.12+M.x*.15,0);sc.rain.material.uniforms.uO.value=.35+.4*b1;sc.zoom=lerp(.82,1,E.o3(b1));
+}});
+
+DEFS.push({id:'ternary',title:'Every weight is −1, 0 or +1',enterWith:'glitch',fit:{w:74,h:52},tw:.37,
+beats:[{dur:1.6,hold:3,notes:N.tern0},{dur:1.6,hold:4,notes:N.tern1},{dur:1.6,hold:5,notes:N.tern2}],
+text:[
+  {k:'h',t:'26.9 billion weights, and every one is {m|−1}, {d|0} or {g|+1}'},
+  {k:'p',t:'PrismML’s Ternary Bonsai 2.5 27B packs them at 1.75 bits each, with one FP16 scale per group of 128.',d:.5},
+  {k:'stats',b:1,items:[{n:'1.75',u:'bits',l:'per weight, as stored'},{n:'5.70',u:'GB',l:'of weights read per token'},{n:'25.6',u:'B',l:'weight terms per token, no multiplies'}]},
+  {k:'note',b:2,t:'Dedicated silicon usually wins on multipliers and on moving weights. Ternary removed the first and shrank the second. {w|So what is left for a chip?}'}
+],
+build(sc){
+  const NX=64,NZ=44,n=NX*NZ;const im=new T.InstancedMesh(new T.BoxGeometry(.74,.74,.74),holo(C.ink,{edge:1.1,base:.45,fw:.12}),n);
+  im.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.vals=new Int8Array(n);seed=3;const col=new T.Color();
+  for(let g=0;g<NZ/2;g++){const row=[];for(let i=0;i<128;i++)row.push(i<42?0:(rnd()<.5?1:-1));for(let i=127;i>0;i--){const j=Math.floor(rnd()*(i+1));[row[i],row[j]]=[row[j],row[i]];}
+    row.forEach((v,i)=>{const k=g*128+i;sc.vals[k]=v;col.set(v>0?C.gr:v<0?C.mg:C.zero);im.setColorAt(k,col);});}
+  sc.im=im;sc.NX=NX;sc.NZ=NZ;sc.root.add(im);sc.dm=new T.Object3D();sc.flow=0;
+},
+update(sc,s){
+  const t=s.t,on=s.k(0,0,1.4),f=s.k(2,0,1.2);sc.flow+=s.dt*(.5+2.6*f);
+  const{NX,NZ,im,dm,vals}=sc;
+  for(let z=0;z<NZ;z++){const zz=((z+sc.flow)%NZ)-NZ/2;const edgeF=clamp((NZ/2-Math.abs(zz))/2.5);
+    for(let i=0;i<NX;i++){const k=z*NX+i,v=vals[k];const x=i-NX/2+.5;const rise=clamp(on*2.2-((Math.abs(x)+Math.abs(zz))/50)*1.2);
+      const y=Math.sin(x*.16+t*1.1)*Math.cos(zz*.22+t*.6)*1.5*(1-.5*f)+(v===0?-.5:0);
+      dm.position.set(x,y-(1-rise)*6,zz);const sz=(v===0?.42:1)*rise*edgeF;dm.scale.set(sz,sz,sz);dm.updateMatrix();im.setMatrixAt(k,dm.matrix);}}
+  im.instanceMatrix.needsUpdate=true;sc.root.rotation.set(.78+M.y*.05,-.5+M.x*.12,0);
+}});
+
+const QS=[
+  {label:'ARITHMETIC',text:'What does the arithmetic cost once the multiplier is gone?',icon:ICON.noMul,color:C.cy},
+  {label:'ENERGY',text:'Where does the energy of a token go?',icon:ICON.bolt,color:C.am},
+  {label:'FREEZE',text:'Does it pay to freeze the whole model into logic?',icon:ICON.flake,color:C.vi},
+  {label:'FORMAT',text:'What in the model’s format helps a chip, and what gets in the way?',icon:ICON.grid,color:C.gr}
+];
+DEFS.push({id:'questions',title:'What we asked',enterWith:'scan',fit:{w:2.6,h:2.6},
+beats:[{dur:1.3,hold:2.5,notes:N.q0},{dur:.9,hold:2.5,notes:N.q1},{dur:.9,hold:2.5,notes:N.q2},{dur:.9,hold:3,notes:N.q3}],
+text:[{k:'h',t:'Four questions, each answered in area, clock and energy'}],
+build(sc){sc.panels=QS.map(q=>sc.add(new Panel(Object.assign({size:24,iconS:84,acc:q.color},q))));sc.ring=makeRing(1);sc.root.add(sc.ring);sc.ring2=makeRing(.62);sc.root.add(sc.ring2);},
+layout(sc){
+  const m=sc.mx();const it=sc.items[0];it.maxw=WIDE?1300:null;it.wrap(WIDE?1300:VW-2*m);it.spr.pos(m,sc.top());
+  let y=sc.top()+it.hgt+(WIDE?54:40);const cols=WIDE?2:1,gap=WIDE?34:26;const pw=(VW-2*m-(cols-1)*gap)/cols;
+  sc.panels.forEach(p=>{p.o.size=WIDE?27:30;p.o.iconS=WIDE?96:96;p.wrap(pw);});
+  {let tot=0;for(let r=0;r<Math.ceil(4/cols);r++){let rh=0;for(let c=0;c<cols;c++)rh=Math.max(rh,sc.panels[r*cols+c].h);tot+=rh+gap;}tot-=gap;y=Math.max(y,y+(VH-130-y-tot)*.4);}
+  for(let r=0;r<Math.ceil(4/cols);r++){let rh=0;for(let c=0;c<cols;c++){const p=sc.panels[r*cols+c];p.pos(m+c*(pw+gap),y);rh=Math.max(rh,p.h);}
+    for(let c=0;c<cols;c++){const p=sc.panels[r*cols+c];if(p.h<rh){p.size(p.w,rh);}}y+=rh+gap;}
+  sc.region={x:0,y:0,w:VW,h:VH};
+},
+update(sc,s){sc.panels.forEach((p,i)=>{const v=s.k(i,i?0:.35,(i?0:.35)+.8,E.lin);p.show(1,v,0);});sc.ring.rotation.z=s.t*.05;sc.ring2.rotation.z=-s.t*.08;sc.ring.material.opacity=.18;sc.ring2.material.opacity=.14;sc.root.rotation.set(M.y*.1,M.x*.1,0);}});
+
+DEFS.push({id:'lane',title:'The arithmetic became tiny',enterWith:'glitch',fit:{w:166,h:62},tw:.33,
+beats:[{dur:2.6,hold:4,notes:N.lane0},{dur:1.6,hold:4,notes:N.lane1},{dur:1.2,hold:4,notes:N.lane2}],
+text:[
+  {k:'h',t:'The arithmetic became tiny'},
+  {k:'p',t:'Each weight term is {g|+x}, {d|nothing} or {m|−x}. Our lane takes 128 weights against 128 int8 activations per clock and sums them in four trees of narrow adders.',d:.4},
+  {k:'stats',b:1,items:[{n:'920',u:'ps',l:'clock, reloadable lane R2'},{n:'1,209',u:'µm²',l:'cell area'},{n:'9,005',l:'cells, no multiplier'}],o:{num:72,nnum:76}},
+  {k:'note',b:2,t:'{g|PASS}  our reference matched PrismML’s compiled kernel on 81,920 sums'}
+],
+build(sc){
+  const g=new T.Group();sc.root.add(g);g.position.y=12;sc.g=g;seed=9;const dm=new T.Object3D();sc.dm=dm;
+  const lx=i=>(i-63.5)+(Math.floor(i/32)-1.5)*7;const LY=L=>-L*4.6;
+  const w=[];for(let i=0;i<128;i++)w.push(i%3===0?0:(rnd()<.5?1:-1));sc.w=w;
+  const act=new T.InstancedMesh(new T.BoxGeometry(.62,1,.62),holo(C.arith,{edge:.8,base:.5}),128);const leaf=new T.InstancedMesh(new T.BoxGeometry(.85,.85,.85),holo(C.ink,{edge:1,base:.6}),128);
+  const col=new T.Color();sc.ah=[];for(let i=0;i<128;i++){sc.ah.push(.6+rnd()*6.4);col.set(w[i]>0?C.gr:w[i]<0?C.mg:C.zero);leaf.setColorAt(i,col);act.setColorAt(i,col.set(C.arith));}
+  for(let i=0;i<128;i++){dm.position.set(lx(i),0,0);const z=w[i]?1:.55;dm.scale.set(z,z,z);dm.updateMatrix();leaf.setMatrixAt(i,dm.matrix);}dm.scale.set(1,1,1);
+  g.add(act,leaf);sc.act=act;sc.leaf=leaf;sc.lx=lx;
+  const E1=[],paths=[];const adders=[];
+  for(let c=0;c<4;c++){let lvl=[];for(let i=0;i<32;i++)lvl.push({x:lx(c*32+i),y:0,leaf:c*32+i});
+    for(let L=1;L<=5;L++){const nx=[];for(let j=0;j<lvl.length;j+=2){const a=lvl[j],b=lvl[j+1];const p={x:(a.x+b.x)/2,y:LY(L)};a.par=p;b.par=p;const my=(a.y+p.y)/2;
+      for(const ch of[a,b])E1.push(ch.x,ch.y-.5,0,ch.x,my,0,ch.x,my,0,p.x,my,0,p.x,my,0,p.x,p.y+.4,0);adders.push({x:p.x,y:p.y,L});nx.push(p);}lvl=nx;}
+    const root=lvl[0];E1.push(root.x,root.y,0,root.x,LY(5)-4.5,0);}
+  const tree=segs(E1,C.gr,.55);g.add(tree);sc.tree=tree;
+  const ad=new T.InstancedMesh(new T.BoxGeometry(1,1,1),holo(C.gr,{edge:1.2,base:.5}),adders.length);
+  adders.forEach((a,i)=>{dm.position.set(a.x,a.y,0);const s=.7+a.L*.3;dm.scale.set(s*1.4,s*.8,s);dm.updateMatrix();ad.setMatrixAt(i,dm.matrix);});g.add(ad);sc.ad=ad;
+  const regT=new T.Mesh(new T.BoxGeometry(150,1.2,1.2),holo(C.cy,{edge:1.4,base:.25}));regT.position.y=9.6;g.add(regT);
+  const regB=new T.Mesh(new T.BoxGeometry(150,2,1.2),holo(C.cy,{edge:1.4,base:.3}));regB.position.y=LY(5)-5.5;g.add(regB);sc.regs=[regT,regB];
+  const out=segs([0,LY(5)-6.5,0,0,LY(5)-11,0],C.cy,.9);g.add(out);sc.out=out;
+  for(let i=0;i<128;i++){if(!w[i])continue;const pts=[];const x=lx(i);pts.push([x,9.2],[x,0]);let cur={x,y:0};
+    for(let l=1;l<=5;l++){const grp=Math.floor((i%32)/Math.pow(2,l));const base=Math.floor(i/32)*32+grp*Math.pow(2,l);const px=(lx(base)+lx(base+Math.pow(2,l)-1))/2;const py=LY(l);const my=(cur.y+py)/2;pts.push([cur.x,my],[px,my],[px,py]);cur={x:px,y:py};}
+    pts.push([cur.x,LY(5)-5.5]);let len=0;const seg=[];for(let k=0;k<pts.length-1;k++){const d=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);seg.push(d);len+=d;}paths.push({pts,seg,len,o:rnd(),c:new T.Color(w[i]>0?C.gr:C.mg)});}
+  sc.paths=paths;sc.pp=points(paths.length*2,9);g.add(sc.pp);
+},
+update(sc,s){
+  const a=s.k(0,0,1.2),b=s.k(0,.6,2.2),t=s.t;const{act,dm,ah,lx}=sc;
+  for(let i=0;i<128;i++){const h=ah[i]*(.75+.25*Math.sin(t*2+i*.7))*clamp(a*1.8-i/128*.8);dm.position.set(lx(i),1.2+h/2,0);dm.scale.set(1,Math.max(.01,h),1);dm.updateMatrix();act.setMatrixAt(i,dm.matrix);}
+  act.instanceMatrix.needsUpdate=true;sc.leaf.material.uniforms.uO.value=a;sc.tree.material.opacity=.6*b;sc.ad.material.uniforms.uO.value=b;sc.regs.forEach(r=>r.material.uniforms.uO.value=a);sc.out.material.opacity=b;
+  const pp=sc.pp;let n=0;const ok=s.k(2,0,.4);
+  sc.paths.forEach(P=>{for(let r=0;r<2;r++){let u=((t*.32+P.o+r*.5)%1)*P.len;let k=0;while(k<P.seg.length-1&&u>P.seg[k]){u-=P.seg[k];k++;}const f=clamp(u/P.seg[k]);const A=P.pts[k],B=P.pts[k+1];
+    pp.pos[n*3]=lerp(A[0],B[0],f);pp.pos[n*3+1]=lerp(A[1],B[1],f);pp.pos[n*3+2]=.5;const near=k/(P.seg.length);const cc=P.c.clone().lerp(new T.Color(ok>0?C.gr:C.ink),near*.8);pp.col[n*3]=cc.r;pp.col[n*3+1]=cc.g;pp.col[n*3+2]=cc.b;pp.sz[n]=b;n++;}});
+  pp.flush();sc.root.rotation.set(.18+M.y*.05,-.32+M.x*.12+Math.sin(t*.2)*.04,0);
+}});
+
+DEFS.push({id:'layout',title:'Lane R2, routed',enterWith:'dissolve',fit:{w:2.5,h:2.5},tw:.33,
+beats:[{dur:2.4,hold:4,notes:N.lay0},{dur:1.6,hold:6,notes:N.lay1}],
+text:[
+  {k:'h',t:'Lane R2 after routing: {c|47.1 µm} on a side'},
+  {k:'p',t:'Reloadable lane R2 on ASAP7 at 920 ps, every routing layer drawn. OpenROAD-flow-scripts, RVT cells, typical corner, 50% utilization.',d:.5},
+  {k:'note',b:1,t:'1,024 activation bits and 256 weight-code bits arrive on every clock, which is why the edge is full of pins.'}
+],
+build(sc){
+  const tex=new T.Texture(ROUTED_IMG);tex.needsUpdate=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=8;
+  sc.imgU={map:{value:tex},uR:{value:0},uT:G.uT,uO:{value:1}};
+  const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:sc.imgU,vertexShader:SPR_V,
+    fragmentShader:`uniform sampler2D map;uniform float uR,uT,uO;varying vec2 vU;void main(){float y=1.-vU.y;float r=uR*1.06;vec4 c=texture2D(map,vU);float on=step(y,r);float e=smoothstep(.03,0.,abs(y-r))*(1.-step(.999,uR));vec3 col=c.rgb*.92*on+vec3(.6,.9,1.)*e*1.4;gl_FragColor=vec4(col*uO,1.);}`,side:T.DoubleSide}));
+  sc.plane=plane;sc.root.add(plane);
+  const fr=[];const k=1.06;fr.push(-k,-k,0,k,-k,0,k,-k,0,k,k,0,k,k,0,-k,k,0,-k,k,0,-k,-k,0);const dy=-1.16;fr.push(-1,dy,0,1,dy,0,-1,dy-.05,0,-1,dy+.05,0,1,dy-.05,0,1,dy+.05,0);
+  sc.frame=segs(fr,C.cy,.8);sc.root.add(sc.frame);
+  sc.tags=[['power grid straps',.5,.398,60,-64],['1,339 pins line the edge',.035,.62,56,56],['weight and activation pins',.47,.03,60,-80]].map(([t,u,v,dx,dy])=>({t,u,v,dx,dy,spr:sc.txt(t,{font:'mono',size:18,color:C.ink,mode:'type'}),dot:sc.add(dotSpr(C.cy,8))}));
+  sc.dim=sc.txt('47.1 µm',{font:'mono',size:20,color:C.cy,mode:'fade'});
+  sc.lead=leaders(3,C.cy,.85);sc.ui.add(sc.lead);
+  sc.tagBg=sc.tags.map(()=>{const b=new Spr(10,10,(c,w,h)=>{c.fillStyle='rgba(2,8,18,.88)';c.fillRect(0,0,w,h);c.strokeStyle=C.cy;c.lineWidth=1.5;c.strokeRect(.75,.75,w-1.5,h-1.5);},{mode:'wipe',order:9});return sc.add(b);});
+},
+layout(sc){sc.tags.forEach((g,i)=>{g.spr.o.size=WIDE?18:24;g.spr.wrap(400);sc.tagBg[i].size(g.spr.tw+28,g.spr.th+16);});sc.dim.o.size=WIDE?20:26;sc.dim.wrap(300);
+  if(WIDE)sc.region={x:sc.region.x+20,y:120,w:sc.region.w-40,h:VH-250};},
+update(sc,s){
+  const r=s.k(0,.1,2.2,E.io3);sc.imgU.uR.value=r;sc.frame.material.opacity=.8*s.k(0,0,.6);
+  sc.root.rotation.set(-.22+M.y*.05+Math.sin(s.t*.25)*.03,.32+M.x*.1+Math.sin(s.t*.2)*.05,0);sc.zoom=lerp(1.06,1,E.o3(s.k(0,0,2.4)));
+  const d=sc.proj(sc.root,0,-1.16,0);sc.dim.pos(d.x-sc.dim.tw/2,d.y+10);sc.dim.show(s.k(0,1.6,2.2),1);
+  sc.tags.forEach((g,i)=>{const p=sc.proj(sc.root,g.u*2-1,1-g.v*2,0);const v=s.k(1,i*.35,i*.35+.9,E.lin);
+    const bw=sc.tagBg[i].w;const tx=Math.min(VW-bw-20,p.x+g.dx*(WIDE?1:.8)),ty=p.y+g.dy*(WIDE?1:.8)-(g.dy<0?sc.tagBg[i].h/2:0);
+    sc.tagBg[i].at(tx,ty).show(v>0?1:0,clamp(v*3));g.spr.pos(tx+14,ty+8);g.spr.show(1,clamp(v*1.4-.3));g.dot.at(p.x-g.dot.w/2,p.y-g.dot.h/2).show(clamp(v*4));
+    sc.lead.set(i,p.x,p.y,tx,ty+sc.tagBg[i].h/2);});
+  sc.lead.material.opacity=.85*s.k(1,0,.5);
+}});
+
+DEFS.push({id:'speck',title:'The whole model in 0.481 mm²',enterWith:'roll',fit:{w:40,h:40},tw:.34,
+beats:[{dur:2.2,hold:3.5,notes:N.speck0},{dur:2.8,hold:6,notes:N.speck1}],
+text:[
+  {k:'h',t:'The whole model’s ternary work fits in {c|0.481 mm²}'},
+  {k:'p',t:'At 1,000 tokens per second for one user, all 64 blocks need 318 lanes.',d:.4,slot:'a',u:1},
+  {k:'p',b:1,t:'Every piece of logic we counted, multipliers and all, comes to {c|1.08 mm²}. A reticle field is 858 mm².',slot:'a'},
+  {k:'stats',items:[{n:'318',l:'lanes at 629 MHz'},{n:'0.481',u:'mm²',l:'of ternary logic'}],d:.8,o:{num:84}},
+  {k:'note',b:1,t:'Once the multiplier goes, there is little left for the logic to do.',d:1.4}
+],
+build(sc){
+  const n=318;const im=new T.InstancedMesh(new T.BoxGeometry(.84,.84,.3),holo(C.cy,{edge:1.3,base:.4,fw:.1}),n);sc.im=im;sc.root.add(im);seed=41;
+  sc.home=[];sc.from=[];for(let i=0;i<n;i++){const x=i%18,y=Math.floor(i/18);sc.home.push([x-8.5,8.5-y,0]);sc.from.push([(rnd()-.5)*60,(rnd()-.5)*40,-20-rnd()*40]);}
+  const col=new T.Color();for(let i=0;i<n;i++)im.setColorAt(i,col.set(i%7===0?C.ink:C.cy));
+  const R=[];const w=13,h=16.5;R.push(-w,-h,0,w,-h,0,w,-h,0,w,h,0,w,h,0,-w,h,0,-w,h,0,-w,-h,0);
+  const G2=[];for(let x=-w+2;x<w;x+=2)G2.push(x,-h,0,x,h,0);for(let y=-h+1.5;y<h;y+=2)G2.push(-w,y,0,w,y,0);
+  sc.ret=segs(R,C.am,.9);sc.grid=segs(G2,C.am,.12);sc.root.add(sc.ret,sc.grid);
+  const ring=new T.Mesh(new T.RingGeometry(.95,1.05,64),new T.MeshBasicMaterial({color:C.cy,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));sc.ring=ring;sc.root.add(ring);
+  sc.lab1=sc.txt('1.08 mm², all the logic',{font:'mono',size:20,color:C.cy,mode:'type'});sc.lab2=sc.txt('reticle field 26 × 33 mm',{font:'mono',size:20,color:C.am,mode:'type'});
+  sc.lead=leaders(1,C.cy,.8);sc.ui.add(sc.lead);sc.dm=new T.Object3D();
+},
+layout(sc){[sc.lab1,sc.lab2].forEach(l=>{l.o.size=WIDE?20:25;l.wrap(500);});},
+update(sc,s){
+  const a=s.k(0,0,1.8),z=s.k(1,0,2.2,E.io3);const{im,dm}=sc;
+  for(let i=0;i<318;i++){const f=E.o5(clamp(a*1.6-(i/318)*.6));const h=sc.home[i],fr=sc.from[i];dm.position.set(lerp(fr[0],h[0],f),lerp(fr[1],h[1],f),lerp(fr[2],h[2],f));dm.rotation.set((1-f)*2,(1-f)*3,0);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);}
+  im.instanceMatrix.needsUpdate=true;
+  const bs=lerp(1,1.039/18,z);im.scale.setScalar(bs);sc.zoom=lerp(1.75,1,z);
+  sc.ret.material.opacity=.9*s.k(1,.8,1.8);sc.grid.material.opacity=.13*s.k(1,1,2);
+  const rp=(s.t*.6)%1;sc.ring.scale.setScalar((1.2+rp*3)*lerp(10,1,z));sc.ring.material.opacity=(1-rp)*.8*s.k(1,1.2,2);
+  sc.root.rotation.set(-.12+M.y*.06,.2+M.x*.12+Math.sin(s.t*.3)*.05,0);
+  const p=sc.proj(sc.root,.6,.6,0),q=sc.proj(sc.root,-13,-16.5,0);const v=s.k(1,1.6,2.6,E.lin);
+  const lx=Math.min(p.x+70,VW-sc.lab1.tw-40);sc.lab1.pos(lx,p.y-80).show(1,v);sc.lead.set(0,p.x+6,p.y-6,lx-6,p.y-60);sc.lead.material.opacity=.8*clamp(v*3);
+  sc.lab2.pos(q.x,q.y+12).show(1,s.k(1,1.2,2.2,E.lin));
+}});
+
+const ENERGY=[
+  {name:'D1, weights in HBM',tot:'212 mJ',segs:[[3.90,'arith'],[181,'wts'],[26.6,'kv']]},
+  {name:'D2, weights in SRAM',tot:'19 mJ',segs:[[3.90,'arith'],[10,'wts'],[1.5,'kv'],[3.7,'wire']]},
+  {name:'D3, weights as logic',tot:'54 mJ',segs:[[2.87,'arith'],[.18,'wts'],[1.5,'kv'],[.18,'wire'],[49,'leak']]}
+];
+const LEG=[['arith','arithmetic: lanes, multipliers, MACs, Hadamard'],['wts','memory: weights'],['kv','memory: KV cache and DeltaNet state'],['wire','on-chip wires'],['leak','fixed lanes leaking while idle']];
+DEFS.push({id:'energy',title:'Where a token’s energy goes',enterWith:'scan',tw:.32,
+beats:[{dur:2.2,hold:4,notes:N.en0},{dur:2,hold:4,notes:N.en1},{dur:2,hold:5,notes:N.en2}],
+text:[
+  {k:'h',t:'A token’s energy is almost all {o|memory}'},
+  {k:'p',t:'Weights streamed from HBM: {w|212 mJ} per token, {o|181} of it reading weights. The arithmetic is the blue sliver.',d:.3,slot:'a',u:1},
+  {k:'p',b:1,t:'Weights in SRAM on the dies, next to the lanes: {w|19 mJ}, about {c|11 times less}. It needs 9 reticle-sized dies, tiled.',slot:'a',u:2},
+  {k:'p',b:2,t:'Weights frozen into logic: the reads nearly vanish, but idle lanes leak {l|49} of D3’s 54 mJ.',slot:'a'},
+  {k:'note',b:1,t:'Batch 1, 1,000 tok/s, 8,192 tokens of context. SRAM leakage isn’t counted.',d:.8}
+],
+build(sc){
+  sc.bars=ENERGY.map(r=>({r,segs:r.segs.map(([v,k])=>{const m=obl(C[k],14);sc.ui.add(m);return{v,k,m};}),name:sc.txt(r.name,{font:'mono',size:19,color:C.body,mode:'type'}),tot:sc.txt(r.tot,{font:'disp',weight:600,size:40,color:C.ink,mode:'block'}),
+    inner:r.segs.map(([v])=>v>=20?sc.txt(String(v),{font:'mono',weight:700,size:17,color:'#04101c',mode:'fade'}):null)}));
+  sc.axis=sc.add(new Spr(10,10,(c,w,h)=>{c.strokeStyle='rgba(124,217,255,.18)';c.fillStyle=C.dim;c.font=`400 ${WIDE?16:22}px ${F.mono}`;c.textAlign='center';c.textBaseline='top';
+    const fs=WIDE?16:22;for(let v=0;v<=200;v+=50){const x=v/sc.vmax*sc.cw;c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,h-fs*3.2);c.stroke();c.fillText(String(v),Math.max(10,x),h-fs*2.8);}
+    c.textAlign='left';c.fillText('mJ per token, one user, 1,000 tok/s',0,h-fs*1.3);},{mode:'wipe',order:2}));
+  sc.leg=sc.add(new Spr(10,10,(c,w)=>{const fs=WIDE?16:22;c.font=`400 ${fs}px ${F.mono}`;c.textBaseline='middle';let x=0,y=fs*.7;for(const[k,l]of LEG){const tw=c.measureText(l).width+fs*2.4;if(x+tw>w){x=0;y+=fs*1.9;}c.fillStyle=C[k];c.fillRect(x,y-fs*.4,fs*.8,fs*.8);c.fillStyle=C.body;c.fillText(l,x+fs*1.2,y);x+=tw;}sc.legH=y+fs*.8;},{mode:'fade'}));
+  sc.vmax=220;
+},
+layout(sc){
+  const r=sc.region;const cw=Math.max(240,r.w-(WIDE?150:130));sc.cw=cw;sc.cx=r.x+(WIDE?10:20);const ax0=(WIDE?16:22)*3.4;
+  const fs=WIDE?16:22;sc.leg.size(Math.min(r.w,1000),10);MC.font=`400 ${fs}px ${F.mono}`;let x=0,lines=1;for(const[,l]of LEG){const tw=MC.measureText(l).width+fs*2.4;if(x+tw>Math.min(r.w,1000)){x=0;lines++;}x+=tw;}const lh=lines*fs*1.9+fs*.3;sc.leg.size(Math.min(r.w,1000),lh);
+  const ax=ax0;const rowH=clamp((r.h-ax-30-lh)/3,92,WIDE?172:160),barH=Math.min(WIDE?56:54,rowH*.34);const total=3*rowH+ax+30+lh;let y=r.y+Math.max(0,(r.h-total)/2);sc.y0=y;
+  sc.bars.forEach((b,i)=>{b.y=y+i*rowH;b.name.o.size=WIDE?19:24;b.name.wrap(cw);b.name.pos(sc.cx,b.y);b.by=b.y+b.name.th+(WIDE?10:6);b.bh=barH;b.tot.o.size=WIDE?40:42;b.tot.wrap(300);b.inner.forEach(t=>t&&(t.o.size=WIDE?17:22,t.wrap(100)));});
+  sc.axis.size(cw+20,3*rowH-10+ax);sc.axis.at(sc.cx,y-10);sc.leg.at(sc.cx,y+3*rowH-10+ax+14);
+},
+update(sc,s){
+  sc.axis.show(1,s.k(0,0,1,E.o3));sc.leg.show(s.k(0,.8,1.6));
+  sc.bars.forEach((b,i)=>{const g=s.k(i,.15,1.6,E.o3);const tot=b.segs.reduce((a,x)=>a+x.v,0);let acc=0;
+    b.name.show(1,s.k(i,0,.6,E.lin));
+    b.segs.forEach((sg,j)=>{const x0=acc/sc.vmax*sc.cw;const w=sg.v/sc.vmax*sc.cw;const vis=clamp(g*tot/sc.vmax*sc.cw-x0,0,w);sg.m.set(sc.cx+x0,b.by,vis,b.bh);sg.m.renderOrder=5+j;
+      const tt=b.inner[j];if(tt){tt.pos(sc.cx+x0+w/2-tt.tw/2,b.by+b.bh/2-tt.th/2).show(clamp((vis/w-.9)*10));}acc+=sg.v;});
+    const end=g*tot/sc.vmax*sc.cw;b.tot.pos(sc.cx+end+26,b.by+b.bh/2-b.tot.th/2).show(1,s.k(i,1.2,1.8,E.lin));});
+  if(sc.vmaxPulse){}
+}});
+
+DEFS.push({id:'batch',title:'Batching',enterWith:'glitch',tw:.33,
+beats:[{dur:1.6,hold:3,notes:N.bat0},{dur:2.4,hold:6,notes:N.bat1}],
+text:[
+  {k:'h',t:'Batching narrows the gap. It never closes it.'},
+  {k:'p',t:'Users served together share each read of the weights. The KV cache and the state are still read once per token, so the gap stays.',d:.3},
+  {k:'stats',b:1,items:[{n:'11×',l:'batch 1'},{n:'6.8×',l:'batch 8'},{n:'5.5×',l:'batch 32'}],o:{num:68,nnum:72},d:.8}
+],
+build(sc){
+  sc.ser=[{c:C.wts,name:'weights in HBM',v:[212,53.2,36.2]},{c:C.cy,name:'weights in SRAM',v:[19,7.8,6.6]}];
+  sc.ser.forEach(S=>{S.line=strip(S.c,.95);sc.ui.add(S.line);S.dots=S.v.map(()=>sc.add(dotSpr(S.c,10)));S.labs=S.v.map(v=>sc.txt(String(v),{font:'disp',weight:600,size:34,color:S.c,mode:'block'}));S.nm=sc.txt(S.name,{font:'mono',size:18,color:S.c,mode:'type'});});
+  sc.axis=sc.add(new Spr(10,10,(c,w,h)=>{const fs=WIDE?16:22;c.font=`400 ${fs}px ${F.mono}`;c.fillStyle=C.dim;c.strokeStyle='rgba(124,217,255,.16)';c.textBaseline='middle';
+    for(let v=0;v<=200;v+=50){const y=sc.Y(v)-sc.ay;c.beginPath();c.moveTo(fs*3.2,y+.5);c.lineTo(w,y+.5);c.stroke();c.fillText(String(v),0,y);}
+    c.textAlign='center';c.textBaseline='top';['batch 1','batch 8','batch 32'].forEach((l,i)=>c.fillText(l,sc.X(i)-sc.ax,h-fs*1.4));
+    c.textAlign='right';c.textBaseline='top';c.fillText('mJ per token',w,2);},{mode:'wipe',order:2}));
+},
+layout(sc){
+  const r=sc.region;const fs=WIDE?16:22;sc.ax=r.x;sc.ay=r.y+30;const pl=fs*4.5,pr=WIDE?150:130,pt=40,pb=fs*2.4+10;
+  const ch=Math.min(r.h-30,WIDE?720:700);sc.ay=r.y+Math.max(0,(r.h-ch)/2);
+  sc.X=i=>sc.ax+pl+(r.w-pl-pr)*[0,.5,1][i];sc.Y=v=>sc.ay+pt+(ch-pt-pb)*(1-v/220);
+  sc.axis.size(r.w,ch);sc.axis.at(sc.ax,sc.ay);
+  sc.ser.forEach(S=>{S.labs.forEach(l=>{l.o.size=WIDE?34:36;l.wrap(200);});S.nm.o.size=WIDE?18:23;S.nm.wrap(400);});
+},
+update(sc,s){
+  sc.axis.show(1,s.k(0,0,.9,E.o3));const a=s.k(0,.3,1.2),b=s.k(1,0,2,E.io3);
+  sc.ser.forEach((S,si)=>{const P=S.v.map((v,i)=>[sc.X(i),sc.Y(v)]);const pts=[P[0]];const u=b*2;
+    for(let i=1;i<3;i++){const f=clamp(u-(i-1));if(f<=0)break;pts.push([lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f)]);}
+    if(pts.length>1)S.line.set(pts,5);S.line.visible=pts.length>1;
+    S.dots.forEach((d,i)=>{const vis=i===0?a:clamp(u-(i-1)-.85)*7;d.at(P[i][0]-d.w/2,P[i][1]-d.h/2).show(clamp(vis));});
+    S.labs.forEach((l,i)=>{const vis=i===0?s.k(0,.6,1.2,E.lin):clamp((u-(i-1)-.85)*7);let x,y;
+      if(si===0){if(i===2){x=P[i][0]+20;y=P[i][1]-l.th/2;}else if(i===1){x=P[i][0]+16;y=P[i][1]-l.th-12;}else{x=P[i][0]-l.tw/2;y=P[i][1]-l.th-16;}}
+      else{x=P[i][0]+(i===0?-l.tw/2:12);y=P[i][1]-l.th-14;}
+      l.pos(x,y).show(1,vis);});
+    const l0=S.labs[0];if(si===0)S.nm.pos(P[0][0]+l0.tw/2+18,P[0][1]-l0.th/2-16-S.nm.th/2);else S.nm.pos(P[0][0]-l0.tw/2,P[0][1]-l0.th-22-S.nm.th);S.nm.show(1,s.k(0,.8,1.4,E.lin));});
+}});
+
+DEFS.push({id:'tiles',title:'Tiled SRAM',enterWith:'dissolve',fit:{w:21,h:15},tw:.33,
+beats:[{dur:2.2,hold:4,notes:N.til0},{dur:2.6,hold:6,notes:N.til1}],
+text:[
+  {k:'h',t:'Tiled, each lane sits inside its own {g|17.6 MB} of SRAM'},
+  {k:'p',t:'D2 has 318 tiles, 4.3 mm on a side. A weight bit travels {g|2.2 mm} on average, so carrying weights costs 2.9 mJ per token.',d:.4,slot:'a',u:1},
+  {k:'p',b:1,t:'Put every lane in one place and bits travel {o|25.8 mm}: a token costs {o|51 mJ} instead of 19. That is why it is tiled.',slot:'a'},
+  {k:'note',b:1,t:'7,000 mm² at the WSE-3 density: 9 reticle-sized dies. SRAM leakage isn’t in the budget.',d:1.2}
+],
+build(sc){
+  const n=318;sc.n=n;const tiles=new T.InstancedMesh(new T.PlaneGeometry(.94,.94),new T.MeshBasicMaterial({map:circuitTex(),transparent:true,opacity:1,depthWrite:false}),n);
+  const cores=new T.InstancedMesh(new T.BoxGeometry(.2,.2,.2),holo(C.cy,{edge:1,base:.55}),n);sc.tiles=tiles;sc.cores=cores;sc.root.add(tiles,cores);
+  sc.ctr=[];sc.clu=[];const dm=new T.Object3D();sc.dm=dm;
+  for(let i=0;i<n;i++){const x=i%18-8.5,z=Math.floor(i/18)-8.4;sc.ctr.push([x,z]);sc.clu.push([(i%18-8.5)*.13,(Math.floor(i/18)-8.4)*.13]);
+    dm.position.set(x,0,z);dm.rotation.set(-Math.PI/2,0,0);dm.updateMatrix();tiles.setMatrixAt(i,dm.matrix);}
+  const L=new Float32Array(n*6);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(L,3));sc.lines=new T.LineSegments(lg,lineMat(C.or,.0));sc.root.add(sc.lines);
+  sc.pp=points(n*3,6);sc.root.add(sc.pp);seed=51;sc.po=[];for(let i=0;i<n*3;i++)sc.po.push([(rnd()-.5)*.85,(rnd()-.5)*.85,rnd()]);
+},
+update(sc,s){
+  const a=s.k(0,0,1.6),b=s.k(1,0,2.2,E.io3),t=s.t;const{dm,n}=sc;
+  sc.tiles.material.opacity=a*(1-.4*b);sc.cores.material.uniforms.uO.value=1-.45*b;
+  const L=sc.lines.geometry.attributes.position.array;
+  for(let i=0;i<n;i++){const[x,z]=sc.ctr[i],[cx,cz]=sc.clu[i];const px=lerp(x,cx,b),pz=lerp(z,cz,b);dm.position.set(px,.12,pz);dm.rotation.set(0,t+i,0);const sz=clamp(a*1.5-i/n*.5)*lerp(1,.42,b);dm.scale.setScalar(sz);dm.updateMatrix();sc.cores.setMatrixAt(i,dm.matrix);
+    L.set([x,.02,z,px,.12,pz],i*6);}
+  sc.cores.instanceMatrix.needsUpdate=true;sc.lines.geometry.attributes.position.needsUpdate=true;sc.lines.material.opacity=.4*b;
+  const pp=sc.pp,gc=new T.Color(C.gr),oc=new T.Color(C.or);
+  for(let j=0;j<n*3;j++){const i=Math.floor(j/3);const[x,z]=sc.ctr[i],[cx,cz]=sc.clu[i];const o=sc.po[j];const sp=lerp(1.2,.35,b);const u=(t*sp+o[2])%1;
+    const sx=x+o[0],sz=z+o[1];const tx=lerp(x,cx,b),tz=lerp(z,cz,b);pp.pos[j*3]=lerp(sx,tx,u);pp.pos[j*3+1]=.15;pp.pos[j*3+2]=lerp(sz,tz,u);
+    const c=gc.clone().lerp(oc,b);pp.col[j*3]=c.r;pp.col[j*3+1]=c.g;pp.col[j*3+2]=c.b;pp.sz[j]=a*(1-u*.5);}
+  pp.flush();sc.root.rotation.set(.95+M.y*.05,Math.sin(t*.15)*.12+M.x*.15,0);
+}});
+
+DEFS.push({id:'freeze',title:'Freezing the model',enterWith:'glitch',fit:{w:6.4,h:5.4},tw:.34,
+beats:[{dur:2,hold:4,notes:N.fr0},{dur:2.4,hold:4.5,notes:N.fr1},{dur:2.2,hold:6,notes:N.fr2}],
+text:[
+  {k:'h',t:'Freezing the model into logic surprised us'},
+  {k:'p',t:'Wired to one group, a lane drops its zero inputs. The adder tree shrinks from 1,056 full adders to 624: {g|0.46} of a reloadable lane. We predicted 0.5.',d:.3,slot:'a',u:1},
+  {k:'p',b:1,t:'The density was the surprise: {o|0.229 million weights per mm²}, about {o|150 times} sparser than we predicted. Every group keeps its own adder tree and registers.',slot:'a',u:2},
+  {k:'p',b:2,t:'199,987,200 groups need {o|81 dies}, and the idle lanes leak {o|49 W} whatever the token rate. Keeping weights in memory is the natural design here.',slot:'a'}
+],
+build(sc){
+  const A=new T.Group(),B=new T.Group(),Cg=new T.Group();sc.root.add(A,B,Cg);sc.A=A;sc.B=B;sc.Cg=Cg;
+  const sq=(side,color,x)=>{const m=new T.Mesh(new T.PlaneGeometry(side,side),new T.MeshBasicMaterial({map:cellsTex(),color,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.position.x=x;return m;};
+  sc.r2=sq(2.4,'#ffffff',-1.5);sc.f=sq(2.4*Math.sqrt(.462),'#9dffbe',1.45);sc.f.position.y=-(2.4-2.4*Math.sqrt(.462))/2;sc.r2.position.y=0;A.add(sc.r2,sc.f);
+  const ps=2.4*Math.sqrt(.5);const pg=new T.BufferGeometry().setFromPoints([new T.Vector3(-ps/2,-ps/2,0),new T.Vector3(ps/2,-ps/2,0),new T.Vector3(ps/2,ps/2,0),new T.Vector3(-ps/2,ps/2,0),new T.Vector3(-ps/2,-ps/2,0)]);
+  sc.pred=new T.Line(pg,new T.LineDashedMaterial({color:C.am,dashSize:.08,gapSize:.06,transparent:true}));sc.pred.computeLineDistances();sc.pred.position.set(1.45,-(2.4-ps)/2,.01);A.add(sc.pred);
+  const cells=new T.InstancedMesh(new T.PlaneGeometry(.26,.26),holo(C.ink,{edge:1.2,base:.3,fw:.15}),150);const col=new T.Color();const dm=new T.Object3D();
+  for(let i=0;i<150;i++){dm.position.set((i%15-7)*.32,(4.5-Math.floor(i/15))*.32,0);dm.updateMatrix();cells.setMatrixAt(i,dm.matrix);cells.setColorAt(i,col.set(C.am));}B.add(cells);sc.cells=cells;
+  const fr=[];const hw=7.5*.32,hh=5*.32;fr.push(-hw,-hh,0,hw,-hh,0,hw,-hh,0,hw,hh,0,hw,hh,0,-hw,hh,0,-hw,hh,0,-hw,-hh,0);sc.bfr=segs(fr,C.am,.6);B.add(sc.bfr);
+  const dies=new T.InstancedMesh(new T.PlaneGeometry(.46,.46),holo(C.or,{edge:1.4,base:.28,fw:.08}),81);for(let i=0;i<81;i++){const x=i%9,y=Math.floor(i/9);dm.position.set((x-4)*.52,(4-y)*.52,0);dm.updateMatrix();dies.setMatrixAt(i,dm.matrix);dies.setColorAt(i,col.set(x<3&&y<3?C.cy:C.or));}
+  Cg.add(dies);sc.dies=dies;
+  sc.labs=[['reloadable lane R2, 1,209 µm²',C.ink],['fixed lane, 559 µm² average',C.gr],['predicted 0.5',C.am],['1 mm² as predicted: 35 million weights',C.am],['as laid out: 0.229 million',C.ink],['D3: 81 dies',C.or],['D2: 9 dies',C.cy]].map(([t,c])=>sc.txt(t,{font:'mono',size:18,color:c,mode:'type'}));
+  sc.warn=sc.add(new Panel({label:'LEAKAGE',text:'Idle lanes leak {w|49 W}, whatever the token rate. 91% of D3’s energy at 1,000 tok/s.',color:C.or,size:20,icon:ICON.trefoil,iconS:64,acc:C.ink}));
+},
+layout(sc){sc.labs.forEach(l=>{l.o.size=WIDE?18:23;l.wrap(WIDE?380:340);});sc.warn.o.size=WIDE?21:24;sc.warn.wrap(WIDE?sc.colW:Math.min(sc.region.w-20,640));if(!WIDE){sc.region.h-=sc.warn.h+56;}},
+update(sc,s){
+  const a=s.k(0,0,1.2),b=s.k(1,0,1.4),c=s.k(2,0,1.4);const oA=a*(1-b),oB=b*(1-c),oC=c;
+  sc.A.visible=oA>.01;sc.B.visible=oB>.01;sc.Cg.visible=oC>.01;
+  sc.r2.material.opacity=oA;sc.f.material.opacity=oA*s.k(0,.4,1.2);sc.pred.material.opacity=oA*s.k(0,1,1.6);sc.A.scale.setScalar(lerp(.9,1,E.o3(a)));
+  const lit=s.k(1,.2,.9),fade=s.k(1,1.1,2.2);const col=new T.Color();for(let i=0;i<150;i++){const on=i===67?1:1-fade;col.set(i===67?C.ink:C.am).multiplyScalar(clamp(lit*1.6-i/150*.6)*on*(i===67?1.6:1)+.04);sc.cells.setColorAt(i,col);}
+  sc.cells.instanceColor.needsUpdate=true;sc.cells.material.uniforms.uO.value=oB;sc.bfr.material.opacity=.6*oB;
+  sc.dies.material.uniforms.uO.value=oC*(.8+.2*Math.sin(s.t*4));sc.Cg.scale.setScalar(lerp(.85,1,E.o3(c)));
+  sc.root.rotation.set(-.08+M.y*.06,.18+M.x*.12+Math.sin(s.t*.3)*.05,0);
+  const P=(o,x,y)=>sc.proj(sc.root,x,y,0);const L=sc.labs;
+  let p=P(0,-1.5-1.2,-1.32);L[0].pos(p.x,p.y+8).show(oA,s.k(0,.5,1.4,E.lin));
+  p=P(0,1.45-.816,-1.32);L[1].pos(p.x,p.y+8).show(oA,s.k(0,.9,1.7,E.lin));
+  p=P(0,1.45-ps2(),.5);L[2].pos(p.x,p.y-34).show(oA,s.k(0,1.3,1.9,E.lin));
+  p=P(0,-hw2(),1.75);L[3].pos(p.x,p.y-36).show(oB,s.k(1,.3,1.2,E.lin));
+  p=P(0,-hw2(),-1.75);L[4].pos(p.x,p.y+10).show(oB,s.k(1,1.3,2.2,E.lin));
+  p=P(0,-2.32,-2.4);L[5].pos(p.x,p.y+10).show(oC,s.k(2,.5,1.3,E.lin));
+  p=P(0,-2.32,2.45);L[6].pos(p.x,p.y-36).show(oC,s.k(2,.8,1.6,E.lin));
+  if(WIDE)sc.warn.pos(sc.mx(),sc.textBottom+16);else sc.warn.pos(sc.region.x+10,sc.region.y+sc.region.h+46);sc.warn.show(oC>0?1:0,s.k(2,1,2,E.lin));
+}});
+function ps2(){return 2.4*Math.sqrt(.5)/2;}function hw2(){return 7.5*.32;}
+
+DEFS.push({id:'format',title:'What the format told us',enterWith:'scan',tw:.34,
+beats:[{dur:2,hold:4,notes:N.fo0},{dur:1.6,hold:4,notes:N.fo1},{dur:2.2,hold:6,notes:N.fo2}],
+text:[
+  {k:'h',t:'The format left fingerprints on the hardware'},
+  {k:'p',t:'No group of 128 weights holds more than 42 zeros, and {c|97%} hold exactly 42. It looks like a cap in the quantizer: 128/3, rounded down.',d:.3,slot:'a',u:1},
+  {k:'p',b:1,t:'So almost every group is the same work: {g|86 adds or subtracts} out of 128. Hardware likes that.',slot:'a',u:2},
+  {k:'p',b:2,t:'Unpacking PTQ1_0 bytes inside the lane stretched its clock from 920 to {o|1,590 ps} and added {o|317 µm²}. Five scale multiplies per group meant {w|780 multipliers}.',slot:'a'}
+],
+build(sc){
+  seed=61;const row=[];for(let i=0;i<128;i++)row.push(i<42?0:(rnd()<.5?1:-1));for(let i=127;i>0;i--){const j=Math.floor(rnd()*(i+1));[row[i],row[j]]=[row[j],row[i]];}sc.row=row;
+  const g=new T.InstancedMesh(PLANE,holo(C.ink,{edge:1.3,base:.5,fw:.14,depth:false}),128);g.frustumCulled=false;g.renderOrder=4;const col=new T.Color();row.forEach((v,i)=>g.setColorAt(i,col.set(v>0?C.gr:v<0?C.mg:C.zero)));sc.grid=g;sc.ui.add(g);
+  sc.glab=sc.txt('one group of 128 weights: {d|42 zeros}, {g|86 non-zero}',{font:'mono',size:18,color:C.body,mode:'type'});
+  sc.hist=[['<40','0.85%',.85],['40–41','1.93%',1.93],['42','97.22%',97.22],['>42','0%',0]].map(([l,p,v])=>({v,bar:(()=>{const m=obl(v>50?C.cy:C.dim,12);sc.ui.add(m);return m;})(),l:sc.txt(l,{font:'mono',size:17,color:C.dim,mode:'fade',align:'center'}),p:sc.txt(p,{font:'disp',weight:600,size:28,color:v>50?C.cy:C.body,mode:'block',align:'center'})}));
+  sc.hlab=sc.txt('share of the 209,920,000 groups, by zeros held',{font:'mono',size:17,color:C.dim,mode:'type'});
+  sc.clk=[['R2  two-bit codes',920,C.cy],['R1  PTQ1_0 bytes, unpacked in the lane',1590,C.or]].map(([l,v,c])=>({v,bar:(()=>{const m=obl(c,12);sc.ui.add(m);return m;})(),l:sc.txt(l,{font:'mono',size:17,color:C.body,mode:'type'}),n:sc.txt(v.toLocaleString('en-US')+' ps',{font:'disp',weight:600,size:30,color:c,mode:'block'})}));
+  sc.dm=new T.Object3D();
+},
+layout(sc){
+  const r=sc.region;sc.glab.o.size=WIDE?18:23;const cs=Math.floor(Math.min(r.w*.92/16,(r.h-60)*.42/8));sc.cs=cs;sc.gx=r.x+(r.w-cs*16)/2;
+  sc.glab.wrap(cs*16);sc.gy=r.y+(WIDE?40:sc.glab.th+24);sc.glab.pos(sc.gx,sc.gy-sc.glab.th-12);
+  const by=sc.gy+cs*8+(WIDE?70:60);sc.hy=by;sc.hh=r.y+r.h-by-60;const bw=Math.min(110,cs*16/6);sc.bw=bw;const span=cs*16;
+  sc.hist.forEach((h,i)=>{h.x=sc.gx+span*(i+.5)/4-bw/2;h.l.o.size=WIDE?17:22;h.l.wrap(160);h.p.o.size=WIDE?28:30;h.p.wrap(200);});
+  sc.hlab.o.size=WIDE?17:22;sc.hlab.wrap(span);
+  sc.clk.forEach((c,i)=>{c.l.o.size=WIDE?17:22;c.l.wrap(span);c.n.o.size=WIDE?30:32;c.n.wrap(240);});
+},
+update(sc,s){
+  const a=s.k(0,0,1.4),b=s.k(1,0,1),c=s.k(2,0,1.2);const{grid,dm,cs}=sc;const col=new T.Color();
+  for(let i=0;i<128;i++){const x=i%16,y=Math.floor(i/16);const f=clamp(a*1.8-i/128*.8);const v=sc.row[i];const pulse=v!==0?1+.25*b*Math.sin(s.t*5+i):1-.6*b;
+    dm.position.set(vx(sc.gx+x*cs+cs/2),vy(sc.gy+y*cs+cs/2),0);const z=cs*.84*f*(v===0?1:pulse>1?1:1);dm.scale.set(z,z,1);dm.updateMatrix();grid.setMatrixAt(i,dm.matrix);
+    col.set(v>0?C.gr:v<0?C.mg:C.zero).multiplyScalar(v===0?1-.5*b:pulse);grid.setColorAt(i,col);}
+  grid.instanceMatrix.needsUpdate=true;grid.instanceColor.needsUpdate=true;grid.material.uniforms.uO.value=1;
+  sc.glab.show(1,s.k(0,.6,1.6,E.lin));
+  const ho=1-c;sc.hist.forEach((h,i)=>{const hh=sc.hh-70;const g=s.k(0,.8+i*.12,1.8+i*.12,E.o3);const bh=Math.max(h.v>0?3:0,h.v/100*hh)*g;
+    h.bar.set(h.x,sc.hy+60+hh-bh,sc.bw,bh);h.bar.material.uniforms.uO.value=ho;h.l.pos(h.x+sc.bw/2-h.l.tw/2,sc.hy+60+hh+10).show(ho*g);h.p.pos(h.x+sc.bw/2-h.p.tw/2,sc.hy+60+hh-bh-h.p.th-8).show(ho,g);});
+  sc.hlab.pos(sc.gx,sc.hy).show(ho,s.k(0,1,2,E.lin));
+  const span=sc.cs*16;const sp=clamp((sc.region.y+sc.region.h-sc.hy-30)/2,74,WIDE?110:120);sc.clk.forEach((k,i)=>{const y=sc.hy+10+i*sp;const g=s.k(2,.3+i*.4,1.4+i*.4,E.o3);const w=k.v/1700*(span-170)*g;k.l.pos(sc.gx,y).show(c,s.k(2,.2+i*.3,.9+i*.3,E.lin));
+    k.bar.set(sc.gx,y+k.l.th+10,w,34);k.bar.material.uniforms.uO.value=c;k.n.pos(sc.gx+w+24,y+k.l.th+10+17-k.n.th/2).show(c,g);});
+}});
+
+const PRED=[
+  ['P22','Arithmetic energy outside the lanes, share',.6,.35,.85,.57,'0.6 (0.35–0.85)','0.57'],
+  ['P23','Context where attention equals ternary energy',5000,2000,13000,9400,'5,000 (2,000–13,000)','9,400'],
+  ['P24','DeltaNet state share of arithmetic energy',.08,.03,.2,.035,'0.08 (0.03–0.2)','0.035'],
+  ['P25','Hadamard share of arithmetic energy',.01,.003,.05,.0015,'0.01 (0.003–0.05)','0.0015, estimated'],
+  ['P28','Fixed lane area ÷ reloadable lane area',.5,.3,.8,.46,'0.5 (0.3–0.8)','0.46'],
+  ['P29','Weights as logic, million per mm²',35,15,70,.229,'35 (15–70)','0.229'],
+  ['P30','Area of D2 ÷ area of D3',3,1.5,6,.1,'3 (1.5–6)','0.10'],
+  ['P31','Dies in D2',6,3,10,9,'6 (3–10)','9'],
+  ['P32','Reloadable lane, fJ per weight',20,8,60,55,'20 (8–60)','55'],
+  ['P33','Fixed lane, fJ per weight',10,4,30,25,'10 (4–30)','25'],
+  ['P34','Reloadable lane, smallest clock, ps',1100,700,1800,920,'1,100 (700–1,800)','920'],
+  ['P35','16 × 16 multiply ÷ one ternary weight',25,10,60,13,'25 (10–60)','13']
+];
+DEFS.push({id:'predictions',title:'Pre-registered predictions',enterWith:'glitch',tw:.3,
+beats:[{dur:2.6,hold:5,notes:N.pr0},{dur:1.8,hold:6,notes:N.pr1}],
+text:[
+  {k:'h',t:'We froze 43 predictions before any layout. {g|9 of the 12} we could test landed.',n:'{g|9 of 12} testable predictions landed in range'},
+  {k:'p',t:'The ranges were wide, so the count says little on its own.',d:.4,slot:'a',u:1,n:''},
+  {k:'p',b:1,t:'{m|P29} missed by about 150 times: its basis was a published density for weights stored as logic, not our own lane. P30 rests on it. P25 rests on an estimate.',slot:'a',n:''}
+],
+build(sc){
+  const LO=-2.5,HI=1.1;sc.X=v=>(Math.log10(v)-LO)/(HI-LO);
+  sc.rows=PRED.map(r=>{const miss=r[5]<r[3]||r[5]>r[4];const spr=sc.add(new Spr(10,10,(c,w,h)=>{
+      const nar=!WIDE,fs=nar?sc.nfs:17;const lw=nar?w:w*.47;const ax0=nar?fs*3.4:lw+20,axw=w-ax0-(nar?fs*5.5:8);const y1=nar?h*.28:h*.36,y2=h*.74;
+      c.textBaseline='middle';c.font=`700 ${fs}px ${F.mono}`;c.fillStyle=miss?C.mg:C.cy;c.fillText(r[0],0,y1);
+      c.font=`400 ${fs}px ${F.mono}`;c.fillStyle=C.ink;const ql=wrapPlain(r[1],lw-fs*3.6,`400 ${fs}px ${F.mono}`);c.fillText(ql[0]+(ql.length>1?'\u2026':''),fs*3.4,y1);
+      if(nar){c.fillStyle=miss?C.mg:C.gr;c.textAlign='right';c.fillText(r[7].replace(', estimated','*'),w,y2);c.textAlign='left';}
+      else{c.fillStyle=C.dim;c.fillText(r[6]+'  \u2192  ',fs*3.4,y2);const pw=c.measureText(r[6]+'  \u2192  ').width;c.fillStyle=miss?C.mg:C.gr;c.fillText(r[7],fs*3.4+pw,y2);}
+      const ay=nar?y2:h*.55;const X=v=>ax0+sc.X(v/r[2])*axw;
+      c.strokeStyle='rgba(124,217,255,.14)';c.beginPath();c.moveTo(ax0,ay+.5);c.lineTo(ax0+axw,ay+.5);c.stroke();
+      c.fillStyle='rgba(124,217,255,.28)';const x1=X(r[3]),x2=X(r[4]);c.fillRect(x1,ay-7,x2-x1,14);c.fillStyle=C.ink;c.fillRect(X(r[2])-1,ay-11,2,22);
+      const ox=X(r[5]);c.fillStyle=miss?C.mg:C.gr;c.shadowColor=c.fillStyle;c.shadowBlur=10;c.beginPath();c.arc(ox,ay,7,0,7);c.fill();c.shadowBlur=0;
+    },{mode:'wipe'}));return{r,miss,spr};});
+  sc.head=sc.add(new Spr(10,10,(c,w,h)=>{const nar=!WIDE;const fs=nar?sc.nfs:16;const ax0=nar?fs*3.4:w*.47+20,axw=w-ax0-(nar?fs*5.5:8);c.font=`400 ${fs}px ${F.mono}`;c.fillStyle=C.dim;c.textBaseline='middle';c.textAlign='center';
+    [[.01,'÷100'],[.1,'÷10'],[1,'predicted'],[10,'×10']].forEach(([v,l])=>{const x=ax0+sc.X(v)*axw;c.fillText(l,Math.min(w-30,Math.max(30,x)),h*.35);c.fillRect(x-.5,h*.62,1,h*.3);});
+    c.textAlign='left';if(!nar)c.fillText('obtained against predicted range',0,h*.35);},{mode:'fade'}));
+},
+layout(sc){
+  const r=sc.region;const nar=!WIDE;const rh=nar?Math.min(100,(r.h-60)/12):Math.min(64,(r.h-60)/12);const w=Math.min(r.w,1150);sc.nfs=clamp(rh/3.2,14,26);
+  sc.head.size(w,50);sc.head.at(r.x,r.y);sc.rows.forEach((R,i)=>{R.spr.size(w,rh-4);R.spr.at(r.x,r.y+56+i*rh);});
+},
+update(sc,s){
+  sc.head.show(s.k(0,0,.6));const f=s.k(1,0,.8);
+  sc.rows.forEach((R,i)=>{const v=s.k(0,.2+i*.12,.9+i*.12,E.o3);R.spr.show(R.miss?1:1-.68*f,v);});
+}});
+
+const TL=(a,b)=>a.padEnd(54)+b;
+const CHECK_W=['$ make test',TL('verilator   lane R2   213,600 vectors   0 mismatches','{g|PASS}'),TL('icarus      lane R1   209,504 vectors   0 mismatches','{g|PASS}'),TL('icarus      F0\u2013F7     24,005 vectors each','{g|PASS}'),'reference   vs PrismML\u2019s C kernel',TL('            2,621,440 weights, 81,920 sums','{g|PASS}'),TL('gate level, routed netlists, no delays','{g|PASS}'),TL('formal equivalence, 16 routed designs','{g|PASS}')].join('\n');
+const CHECK_N=`$ make test
+R2  213,600 vectors  {g|PASS}
+R1  209,504 vectors  {g|PASS}
+F0–F7  24,005 each  {g|PASS}
+vs PrismML kernel
+  81,920 sums       {g|PASS}
+gate level, routed  {g|PASS}
+formal, 16 designs  {g|PASS}`;
+DEFS.push({id:'checks',title:'Checks',enterWith:'roll',fit:{w:3.6,h:3.6},tw:.52,twMax:1000,
+beats:[{dur:4,hold:7,notes:N.ch0}],
+text:[
+  {k:'h',t:'Every lane matched the reference, before and after routing'},
+  {k:'term',t:CHECK_W,n:CHECK_N,d:.5,o:{color:'#8fb9d9',acc:C.gr}},
+  {k:'stats',items:[{n:'615,144',l:'lane vectors in RTL simulation, 0 mismatches',c:C.gr},{n:'16',l:'routed designs through formal equivalence',c:C.gr}],d:2.6,o:{num:64,nnum:72}},
+  {k:'note',t:'Agents wrote the RTL, references and checkers from one spec; the match with PrismML’s kernel is the only check by a different author.',d:3.2}
+],
+build(sc){sc.die=makeDie();sc.root.add(sc.die.g);},
+update(sc,s){sc.die.update(s.t,.6+.4*s.k(0,2.6,3.6));sc.root.rotation.set(.55+M.y*.06,s.t*.18+M.x*.15,0);}});
+
+const MAT=[
+  {label:'SINGLE USER',big:'212 \u2192 19 mJ',icon:ICON.user,color:C.cy,text:'Batch 1, low latency: every token pays for its own weight reads. {w|212 against 19 mJ} per token is the whole story. Same at the edge or in a power-capped rack.'},
+  {label:'FIXED MODEL',big:'0.481 mm\u00b2',icon:ICON.chip,color:C.gr,text:'Very high speed or very low power: {w|0.481 mm²} of arithmetic with its weights in local SRAM, and it still loads the next checkpoint.'},
+  {label:'FORMAT DESIGN',big:'1.75 bits',icon:ICON.pack,color:C.am,text:'Bits turn into area: {w|1.75 bits against 2.125} for two-bit codes. A fixed zero count makes every group the same work. Unpack once, at the SRAM port.'}
+];
+DEFS.push({id:'matters',title:'Where it could matter',enterWith:'scan',fit:{w:2.6,h:2.6},
+beats:[{dur:1.3,hold:4,notes:N.ma0},{dur:1,hold:4,notes:N.ma1},{dur:1,hold:5,notes:N.ma2}],
+text:[{k:'h',t:'Where this could matter'}],
+build(sc){sc.panels=MAT.map(q=>sc.add(new Panel(Object.assign({size:22,iconS:76},q,{acc:q.color}))));sc.ring=makeRing(1);sc.root.add(sc.ring);},
+layout(sc){
+  const m=sc.mx();const it=sc.items[0];it.wrap(VW-2*m);it.spr.pos(m,sc.top());let y=sc.top()+it.hgt+(WIDE?60:40);
+  const three=WIDE||VW>=960;const cols=three?3:1,gap=WIDE?30:24;const pw=(VW-2*m-(cols-1)*gap)/cols;sc.panels.forEach(p=>{p.o.size=WIDE?24:three?22:25;p.o.iconS=WIDE?80:three?60:72;p.wrap(pw);});
+  if(three){const mh=Math.max(...sc.panels.map(p=>p.h));y=Math.max(y,y+(VH-130-y-mh)*.4);sc.panels.forEach((p,i)=>{p.size(p.w,mh);p.pos(m+i*(pw+gap),y);});}
+  else{const tot=sc.panels.reduce((a,p)=>a+p.h+gap,0)-gap;y=Math.max(y,y+(VH-120-y-tot)*.4);sc.panels.forEach(p=>{p.pos(m,y);y+=p.h+gap;});}
+  sc.region={x:0,y:0,w:VW,h:VH};
+},
+update(sc,s){sc.panels.forEach((p,i)=>p.show(1,s.k(i,i?0:.3,(i?0:.3)+.85,E.lin)));sc.ring.rotation.z=s.t*.04;sc.ring.material.opacity=.14;sc.root.rotation.set(M.y*.1,M.x*.1,0);}});
+
+const UNK=['whether integer arithmetic keeps the model’s output, since the runtime works in floating point','what the Hadamard unit costs at 1,024, the size the model uses','how much a tile of lanes sharing its activations saves','how all of this compares with an outside baseline','how large the SRAM leakage is, which could narrow the SRAM design’s lead'];
+DEFS.push({id:'unknown',title:'What we still don’t know',enterWith:'glitch',fit:{w:2.8,h:2.8},tw:.5,twMax:960,
+beats:[{dur:5,hold:7,notes:N.un0}],
+text:[{k:'h',t:'What we still don’t know'}].concat(UNK.map((t,i)=>({k:'p',t:'{m|?} '+t,d:.6+i*.85,o:{color:C.ink}}))),
+build(sc){
+  const n=2600;const p=points(n,7);seed=71;sc.base=[];for(let i=0;i<n;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,r=Math.sqrt(1-u*u);sc.base.push([r*Math.cos(a),u,r*Math.sin(a)]);const c=new T.Color(rnd()<.12?C.mg:C.cy);p.col.set([c.r,c.g,c.b],i*3);}
+  sc.p=p;sc.root.add(p);
+},
+update(sc,s){const p=sc.p,t=s.t;for(let i=0;i<sc.base.length;i++){const b=sc.base[i];const n=1+.18*Math.sin(b[0]*5+t*1.3)*Math.cos(b[1]*4-t)+.08*Math.sin(b[2]*9+t*2.2);const g=(Math.sin(t*7+i)>.995)?1.25:1;p.pos[i*3]=b[0]*n*g;p.pos[i*3+1]=b[1]*n;p.pos[i*3+2]=b[2]*n*g;p.sz[i]=.6+.4*Math.sin(i+t);}
+  p.flush();p.material.uniforms.uO.value=.9;sc.root.rotation.set(.3+M.y*.08,t*.12+M.x*.15,0);}});
+
+DEFS.push({id:'end',title:'Comparing notes',enterWith:'power',fit:{w:3.6,h:3.6},tw:.44,twMax:900,
+beats:[{dur:3.2,hold:12,notes:N.end0}],
+text:[
+  {k:'h',t:'If you’re asking similar questions, we’d enjoy comparing notes'},
+  {k:'p',t:'The technical note has every number, how it was measured and what was left out. The RTL, references and scripts are in the study’s repository.',d:.6},
+  {k:'note',t:'AI coding agents wrote the RTL, the checks and the text, directed by Ben Blaine. Every number is listed with its source in the study’s fact sheet.',d:1.6}
+],
+build(sc){sc.die=makeDie();sc.root.add(sc.die.g);sc.rain=makeRain(200,[16,9,8]);sc.s3.add(sc.rain);sc.rain.position.z=-3;},
+update(sc,s){sc.die.update(s.t,.4+.6*s.k(0,0,2));sc.root.rotation.set(.6+M.y*.06,-s.t*.1+M.x*.15,0);sc.rain.material.uniforms.uO.value=.35;}});
+
+/* ---------------- renderer, post and transitions ---------------- */
+const canvas=document.getElementById('stage');const UI=document.getElementById('ui');
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});if(!renderer.getContext())throw 0;}
+catch(e){const f=document.createElement('div');f.className='fail';f.textContent='This presentation needs WebGL. Open it in a current Chrome, Edge, Safari or Firefox.';UI.append(f);throw e;}
+renderer.autoClear=false;
+const RT=()=>new T.WebGLRenderTarget(4,4,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat});
+const rtA=RT(),rtB=RT(),rtF=RT(),rtQ1=RT(),rtQ2=RT(),rtTh=RT();
+const QV=`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+const quadScene=new T.Scene(),quadCam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;quadScene.add(quad);
+const HASH=`float h(vec2 v){return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}`;
+const transMat=new T.ShaderMaterial({uniforms:{tA:{value:null},tB:{value:null},p:{value:0},uT:G.uT,uM:{value:0}},vertexShader:QV,depthTest:false,depthWrite:false,
+fragmentShader:`uniform sampler2D tA,tB;uniform float p,uT;uniform int uM;varying vec2 vU;${HASH}
+#define B2(a) fract(dot(floor(a),vec2(.5,floor(a).y*.75)))
+#define B4(a) (B2(.5*(a))*.25+B2(a))
+#define B8(a) (B4(.5*(a))*.25+B2(a))
+void main(){vec2 uv=vU;float pp=clamp(p,0.,1.);vec3 o;float S=sin(pp*3.14159);
+ if(uM==0){float tq=floor(uT*20.);float band=floor(uv.y*36.);float j=(h(vec2(band,tq))-.5)*.12*S*step(.5,h(vec2(band*1.7,tq)));vec2 u2=vec2(fract(uv.x+j),uv.y);
+  vec2 cell=floor(uv*vec2(20.,12.));float sel=step(h(cell)*.9+.05,pp+(h(vec2(band,tq))-.5)*.2*S);float s=.016*S;
+  vec3 a=vec3(texture2D(tB,u2+vec2(s,0)).r,texture2D(tB,u2).g,texture2D(tB,u2-vec2(s,0)).b);vec3 b=vec3(texture2D(tA,u2+vec2(s,0)).r,texture2D(tA,u2).g,texture2D(tA,u2-vec2(s,0)).b);
+  o=mix(a,b,sel)*(1.+S*.3);}
+ else if(uM==1){float y=1.-uv.y;float e=pp*1.12-.06;float d=y-e;vec2 u2=uv;u2.x+=.012*sin(y*140.+uT*30.)*smoothstep(.07,0.,abs(d));
+  o=mix(texture2D(tA,u2).rgb,texture2D(tB,u2).rgb,step(0.,d));o+=vec3(.5,.85,1.)*smoothstep(.012,0.,abs(d))+vec3(.15,.45,.8)*smoothstep(.1,0.,abs(d))*.35*step(d,0.);}
+ else if(uM==2){float th=B8(gl_FragCoord.xy/3.);o=mix(texture2D(tB,uv).rgb,texture2D(tA,uv).rgb,step(th,pp*1.02));}
+ else if(uM==3){if(pp<.5){float q=pp*2.;float sy=max(1.-q*q*1.03,.003);float sx=q<.75?1.:max(1.-(q-.75)*4.,.01);vec2 u2=(uv-.5)/vec2(sx,sy)+.5;float ib=step(0.,u2.x)*step(u2.x,1.)*step(0.,u2.y)*step(u2.y,1.);o=texture2D(tB,clamp(u2,0.,1.)).rgb*(1.+q*2.5)*ib+vec3(.6,.85,1.)*ib*q*q*.6;}
+  else{float q=(pp-.5)*2.;float sy=max(q*q,.003);float sx=min(1.,.04+q*5.);vec2 u2=(uv-.5)/vec2(sx,sy)+.5;float ib=step(0.,u2.x)*step(u2.x,1.)*step(0.,u2.y)*step(u2.y,1.);o=texture2D(tA,clamp(u2,0.,1.)).rgb*(1.+(1.-q)*2.)*ib;}}
+ else{float e=pp<.5?2.*pp*pp:1.-pow(-2.*pp+2.,2.)/2.;float s=uv.y-e*1.08;float jx=(h(vec2(floor(uv.y*60.),floor(uT*30.)))-.5)*.02*S;vec2 u2=vec2(uv.x+jx,0.);
+  if(s>=0.){o=texture2D(tB,vec2(u2.x,s)).rgb;}else if(s<-.08){o=texture2D(tA,vec2(u2.x,s+1.08)).rgb;}else{o=vec3(.5,.8,1.)*smoothstep(.012,0.,abs(s+.04))*.8;}}
+ gl_FragColor=vec4(o,1.);}`});
+const TRANS={glitch:0,scan:1,dissolve:2,power:3,roll:4};
+const blurMat=new T.ShaderMaterial({uniforms:{t:{value:null},uDir:{value:new T.Vector2()},uTh:{value:0}},vertexShader:QV,depthTest:false,depthWrite:false,
+fragmentShader:`uniform sampler2D t;uniform vec2 uDir;uniform float uTh;varying vec2 vU;void main(){vec3 s=vec3(0.);float W=0.;for(int i=-6;i<=6;i++){float f=float(i);float w=exp(-f*f/14.);vec3 c=texture2D(t,vU+uDir*f).rgb;if(uTh>0.)c=max(c-uTh,0.)*1.5;s+=c*w;W+=w;}gl_FragColor=vec4(s/W,1.);}`});
+const crtMat=new T.ShaderMaterial({uniforms:{tF:{value:rtF.texture},tB:{value:rtQ2.texture},uRes:{value:new T.Vector2(1,1)},uT:G.uT,uPow:{value:0},uGl:{value:0},uRM:{value:RM?1:0},uPitch:{value:3},uMask:{value:1}},vertexShader:QV,depthTest:false,depthWrite:false,
+fragmentShader:`uniform sampler2D tF,tB;uniform vec2 uRes;uniform float uT,uPow,uGl,uRM,uPitch,uMask;varying vec2 vU;${HASH}
+void main(){vec2 uv=vU;float py=clamp(uPow,0.,1.);float sy=clamp(py*1.7,.004,1.),sx=clamp(py*7.,.006,1.);vec2 q=(uv-.5)/vec2(sx,sy)+.5;
+ vec2 c=q*2.-1.;float r2=dot(c,c);c*=1.+.03*r2+.012*r2*r2;vec2 cuv=c*.5+.5;float tq=floor(uT*30.);
+ cuv.x+=uGl*(h(vec2(floor(cuv.y*uRes.y/3.)*.37,tq))-.5)*.05*step(.6,h(vec2(tq,floor(cuv.y*18.))));
+ cuv.x+=(1.-uRM)*.0012*sin(cuv.y*240.+uT*24.)*step(.985,h(vec2(floor(uT*8.),3.)));
+ vec2 d=(cuv-.5)*.0032+vec2(uGl*.005,0.);
+ vec3 col=vec3(texture2D(tF,cuv+d).r,texture2D(tF,cuv).g,texture2D(tF,cuv-d).b);col+=texture2D(tB,cuv).rgb*1.15;
+ float sl=.5+.5*cos(gl_FragCoord.y/uPitch*6.28318);col*=mix(1.,.76+.24*sl,uMask);
+ float m=mod(floor(gl_FragCoord.x),3.);vec3 mk=m<1.?vec3(1.,.78,.78):m<2.?vec3(.78,1.,.78):vec3(.78,.78,1.);col*=mix(vec3(1.),mk*1.17,uMask);
+ float roll=fract(cuv.y*.55-uT*.06);col+=(1.-uRM)*.022*smoothstep(0.,.08,roll)*smoothstep(.16,.08,roll);
+ col+=(h(gl_FragCoord.xy*.013+fract(uT*7.3))-.5)*.05;
+ vec2 e=abs(c);float edge=smoothstep(1.,.99,max(e.x,e.y));vec2 cr=max(e-vec2(.93),0.);edge*=smoothstep(.07,.06,length(cr));
+ float vig=pow(clamp(16.*cuv.x*cuv.y*(1.-cuv.x)*(1.-cuv.y),0.,1.),.17);col*=vig*edge;
+ col+=vec3(.7,.9,1.)*(1.-smoothstep(.15,1.,py))*smoothstep(.015,0.,abs(uv.y-.5))*smoothstep(.5,0.,abs(uv.x-.5)/max(sx,.04))*step(.001,py)*1.5;
+ col*=step(.0006,py);gl_FragColor=vec4(max(col,0.),1.);}`});
+function runQuad(mat,target){quad.material=mat;renderer.setRenderTarget(target);renderer.render(quadScene,quadCam);}
+
+const uiCam=new T.OrthographicCamera(-960,960,540,-540,-100,100);
+const M={x:0,y:0,tx:0,ty:0};
+let scenes=[];
+
+/* ---------------- HUD ---------------- */
+const hud={s:new T.Scene(),spr:[]};
+function hudAdd(s){hud.s.add(s.mesh);hud.spr.push(s);return s;}
+hud.tl=hudAdd(new Txt('AERCRIST / TERNARY BONSAI 2.5 27B / LANE STUDY',{size:15,color:C.dim,mode:'fade'}));
+hud.tr=hudAdd(new Txt('01 / 16',{size:15,color:C.cy,mode:'fade',align:'right'}));
+hud.bl=hudAdd(new Txt('ASAP7  RVT  TT  0.70 V  25 °C',{size:15,color:C.dim,mode:'fade'}));
+hud.br=hudAdd(new Txt('00:00:00:00',{size:15,color:C.dim,mode:'fade',align:'right'}));
+hud.prog=hudAdd(new Spr(10,10,(c,w,h)=>{const n=scenes.length||16,g=6,sw=(w-(n-1)*g)/n;for(let i=0;i<n;i++){c.fillStyle=i===deck.i?C.cy:i<deck.i?'rgba(124,217,255,.42)':'rgba(124,217,255,.13)';c.fillRect(i*(sw+g),h/2-1.5,sw,3);}},{mode:'fade'}));
+hud.cor=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(16*3),3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color:C.cy,transparent:true,opacity:.55}));l.frustumCulled=false;hud.s.add(l);return l;})();
+function hudLayout(){
+  const m=WIDE?40:30,k=WIDE?34:30,fs=WIDE?15:22;
+  [hud.tl,hud.tr,hud.bl,hud.br].forEach(t=>{t.o.size=fs;t.wrap(900);});
+  hud.tl.set(WIDE?'AERCRIST / TERNARY BONSAI 2.5 27B / LANE STUDY':'AERCRIST / LANE STUDY');
+  hud.tl.pos(m+k*.6,m+k*.6);hud.bl.pos(m+k*.6,VH-m-k*.6-hud.bl.th);
+  const a=hud.cor.geometry.attributes.position.array;let i=0;const P=(x1,y1,x2,y2)=>{a.set([vx(x1),vy(y1),0,vx(x2),vy(y2),0],i);i+=6;};
+  P(m,m,m+k,m);P(m,m,m,m+k);P(VW-m,m,VW-m-k,m);P(VW-m,m,VW-m,m+k);P(m,VH-m,m+k,VH-m);P(m,VH-m,m,VH-m-k);P(VW-m,VH-m,VW-m-k,VH-m);P(VW-m,VH-m,VW-m,VH-m-k);
+  hud.cor.geometry.attributes.position.needsUpdate=true;
+  const pw=WIDE?Math.min(420,VW*.24):VW*.5;hud.prog.size(pw,12);hud.prog.at(VW/2-pw/2,VH-m-k*.6-8);
+  hud.m=m;hud.k=k;hudPos();
+}
+function hudPos(){const m=hud.m,k=hud.k;hud.tr.pos(VW-m-k*.6-hud.tr.tw,m+k*.6);hud.br.pos(VW-m-k*.6-hud.br.tw,VH-m-k*.6-hud.br.th);}
+let lastTc='';
+function hudUpdate(){
+  const sc=scenes[deck.i];if(!sc)return;
+  const tr=String(deck.i+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0')+(WIDE?'   '+sc.def.title.toUpperCase():'');
+  if(hud.tr.text!==tr){hud.tr.set(tr);hudPos();hud.prog.dirty=true;}
+  const tt=clock;const f=Math.floor(tt*30)%30,sx=Math.floor(tt)%60,mn=Math.floor(tt/60)%60,hr=Math.floor(tt/3600);
+  const tc=(deck.auto?'AUTO  ':'')+[hr,mn,sx,f].map(v=>String(v).padStart(2,'0')).join(':');
+  if(tc!==lastTc&&WIDE){lastTc=tc;hud.br.set(tc);hudPos();}
+  hud.br.show(WIDE?1:0);hud.bl.show(WIDE&&!EMBED?1:0);
+  for(const s of hud.spr)if(s.dirty||s.epoch!==EPOCH)s.paint();
+}
+
+/* ---------------- audio ---------------- */
+const AU={c:null,on:!EMBED,g:null,
+  unlock(){try{if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.c=new A();this.g=this.c.createGain();this.g.gain.value=.55;this.g.connect(this.c.destination);}if(this.c.state==='suspended')this.c.resume();}catch(e){}},
+  tone(f,d,g=.04,type='square',f2){if(!this.on||!this.c)return;try{const t=this.c.currentTime,o=this.c.createOscillator(),v=this.c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(this.g);o.start(t);o.stop(t+d+.03);}catch(e){}},
+  noise(d,g=.05,f=1800){if(!this.on||!this.c)return;try{const t=this.c.currentTime,n=Math.floor(this.c.sampleRate*d),b=this.c.createBuffer(1,n,this.c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+    const s=this.c.createBufferSource();s.buffer=b;const bp=this.c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.8;const v=this.c.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp);bp.connect(v);v.connect(this.g);s.start(t);}catch(e){}},
+  beat(){this.tone(1560,.04,.022,'square');this.tone(2340,.03,.012,'sine');},
+  trans(){this.noise(.32,.05,2400);this.tone(320,.28,.03,'sawtooth',60);},
+  power(){this.tone(60,.5,.08,'sine',40);this.noise(.5,.04,900);this.tone(7800,1.2,.004,'sine');}
+};
+
+/* ---------------- deck ---------------- */
+const deck={i:0,auto:false,black:false,holdT:0};
+let tr=null,clock=0,pow=0,powT=0,glitch=0;
+function info(){const sc=scenes[deck.i];return{sc,beat:sc.s.beat};}
+function go(i,beat,dir,complete){
+  i=clamp(i,0,scenes.length-1);if(tr){tr=null;}
+  const prev=scenes[deck.i],next=scenes[i];
+  next.reset(beat,complete);
+  if(prev!==next){const mode=RM?'dissolve':(dir<0?'glitch':(next.def.enterWith||'glitch'));tr={from:prev,t:0,dur:RM?.55:(mode==='power'?1.25:.95),mode};next.entry=complete?0:(mode==='power'?.7:.45);AU.trans();glitch=RM?0:.6;}
+  else next.entry=0;
+  deck.i=i;deck.holdT=0;changed();
+}
+function advance(){const{sc,beat}=info();if(tr){tr=null;}
+  if(beat<sc.s.n-1){sc.s.beat++;sc.entry=0;deck.holdT=0;AU.beat();changed();}
+  else if(deck.i<scenes.length-1)go(deck.i+1,0,1,false);
+  else if(deck.auto){deck.auto=false;toast('End of the study');}
+}
+function back(){const{sc,beat}=info();if(tr){tr=null;}
+  if(beat>0){sc.s.beat--;deck.holdT=0;AU.beat();changed();}
+  else if(deck.i>0){const p=scenes[deck.i-1];go(deck.i-1,p.s.n-1,-1,true);}
+}
+function jump(i,beat=0){go(i,beat,i<deck.i?-1:1,true);}
+function changed(){
+  const{sc,beat}=info();const h='#'+sc.def.id+(beat?'-'+(beat+1):'');
+  try{if(location.hash!==h)history.replaceState(null,'',h);}catch(e){}
+  updateNotes();updateLinks();
+  if(over)over.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===deck.i));
+}
+function fromHash(){const m=/^#([a-z]+)(?:-(\d+))?$/.exec(location.hash||'');if(!m)return null;const i=scenes.findIndex(s=>s.def.id===m[1]);if(i<0)return null;return{i,beat:clamp((m[2]?+m[2]:1)-1,0,scenes[i].s.n-1)};}
+
+/* ---------------- overlays ---------------- */
+let notesEl=null,over=null,helpEl=null,toastT=0,links=null;
+function el(cls,html){const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;return d;}
+function toast(msg){let t=UI.querySelector('.toast');if(!t){t=el('toast');UI.append(t);}t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{t.style.opacity=0;},2200);}
+function updateNotes(){if(!notesEl)return;const{sc,beat}=info();notesEl.querySelector('p').textContent=sc.def.beats[beat].notes||'';notesEl.querySelector('.meta').textContent=`${String(deck.i+1).padStart(2,'0')} ${sc.def.title}\nstep ${beat+1} of ${sc.s.n}`;}
+function toggleNotes(){if(notesEl){notesEl.remove();notesEl=null;return;}notesEl=el('notes','<p></p><div class="meta" style="white-space:pre"></div>');UI.append(notesEl);updateNotes();}
+function toggleHelp(){if(helpEl){helpEl.remove();helpEl=null;return;}helpEl=el('help',[['Next','→, space or click'],['Back','←'],['Swipe','left or right on touch'],['First, last','Home, End'],['Full screen','F'],['Play by itself','A'],['Sound on or off','M'],['Speaker notes','N'],['All slides','O'],['Black screen','.'],['Close','Esc']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join(''));UI.append(helpEl);}
+function toggleOver(){if(over){over.remove();over=null;canvas.focus();return;}over=el('over');over.style.setProperty('--ar',(innerWidth/innerHeight).toFixed(3));
+  scenes.forEach((sc,j)=>{const b=document.createElement('button');b.setAttribute('aria-current',j===deck.i);const th=document.createElement('div');th.className='th';if(sc.thumb)th.style.backgroundImage=`url(${sc.thumb})`;
+    const sp=document.createElement('span');const n=document.createElement('b');n.textContent=String(j+1).padStart(2,'0')+'  ';sp.append(n,document.createTextNode(sc.def.title));b.append(th,sp);
+    b.addEventListener('click',e=>{e.stopPropagation();toggleOver();jump(j,0);});over.append(b);});
+  UI.append(over);const cur=over.querySelector('[aria-current=true]');cur&&cur.focus();}
+function updateLinks(){
+  const show=scenes[deck.i]&&scenes[deck.i].def.id==='end';
+  if(show&&!links){links=el('links');[['Technical note','aercrist.com/blog/ternary-bonsai-27b-silicon',EMBED?NOTE_URL+'#technical-note':NOTE_URL,EMBED?'_top':ON_SITE?'_self':'_blank'],['Repository','github.com/Aercrist/bonsai27-core-study',REPO_URL,'_blank']].forEach(([l,t,h,tg])=>{const a=document.createElement('a');a.href=h;a.target=tg;a.rel='noopener';const s=document.createElement('span');s.textContent=l;a.append(s,document.createTextNode(t));a.addEventListener('pointerup',e=>e.stopPropagation());a.addEventListener('pointerdown',e=>e.stopPropagation());links.append(a);});links.style.opacity=0;UI.append(links);placeLinks();setTimeout(()=>links&&(links.style.opacity=1),1400);}
+  else if(!show&&links){links.remove();links=null;}
+}
+function placeLinks(){if(!links)return;const sc=scenes[deck.i];const k=innerHeight/VH;const m=sc.mx()*k;links.style.left=Math.max(16,m)+'px';links.style.right='16px';links.style.top=Math.min(innerHeight-130,(sc.textBottom+10)*k)+'px';}
+
+/* ---------------- input ---------------- */
+function toggleFs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here'));}catch(err){toast('Full screen is not available here');}}
+if(EMBED){canvas.style.touchAction='pan-y';const fb=document.createElement('button');fb.type='button';fb.className='fsb';fb.textContent='Full screen';
+  fb.addEventListener('click',e=>{e.stopPropagation();AU.unlock();toggleFs();});UI.append(fb);
+  document.addEventListener('fullscreenchange',()=>{fb.textContent=document.fullscreenElement?'Exit full screen':'Full screen';});}
+function onKey(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;AU.unlock();
+  if(over&&k!=='Escape'&&k!=='o'&&k!=='O')return;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();if(!e.repeat)advance();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();if(!e.repeat)back();}
+  else if(k==='Home')jump(0);else if(k==='End')jump(scenes.length-1);
+  else if(k==='f'||k==='F')toggleFs();
+  else if(k==='a'||k==='A'){deck.auto=!deck.auto;deck.holdT=0;toast(deck.auto?'Playing by itself':'Manual');}
+  else if(k==='m'||k==='M'){AU.on=!AU.on;toast(AU.on?'Sound on':'Sound off');}
+  else if(k==='n'||k==='N')toggleNotes();else if(k==='o'||k==='O')toggleOver();
+  else if(k==='?'||k==='h'||k==='H')toggleHelp();
+  else if(k==='.'||k==='b'||k==='B'){deck.black=!deck.black;if(!deck.black)AU.power();}
+  else if(k==='Escape'){if(over)toggleOver();if(helpEl)toggleHelp();}
+}
+addEventListener('keydown',onKey);
+let down=null;
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};AU.unlock();});
+canvas.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(helpEl){toggleHelp();return;}
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?advance():back();}else if(Math.hypot(dx,dy)<12){e.clientX<innerWidth*.2?back():advance();}});
+addEventListener('pointermove',e=>{M.tx=e.clientX/innerWidth*2-1;M.ty=e.clientY/innerHeight*2-1;idle();});
+let idleT=0;function idle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2200);}
+addEventListener('hashchange',()=>{const h=fromHash();if(h&&(h.i!==deck.i||h.beat!==scenes[deck.i].s.beat))jump(h.i,h.beat);});
+
+/* ---------------- resize ---------------- */
+function resize(){
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),a=w/h;
+  if(a>=720/1080){VH=1080;VW=Math.round(1080*a);}else{VW=720;VH=Math.round(720/a);}
+  WIDE=VW>=1500;
+  DPR=Math.min(window.devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*h)));renderer.setPixelRatio(DPR);renderer.setSize(w,h,false);
+  const pw=Math.round(w*DPR),ph=Math.round(h*DPR);[rtA,rtB,rtF].forEach(r=>r.setSize(pw,ph));rtQ1.setSize(Math.ceil(pw/4),Math.ceil(ph/4));rtQ2.setSize(Math.ceil(pw/4),Math.ceil(ph/4));
+  const px=ph/VH;G.uPx.value=px;const sc=clamp(px,1,3);if(Math.abs(sc-SC)>.01){SC=sc;EPOCH++;}
+  uiCam.left=-VW/2;uiCam.right=VW/2;uiCam.top=VH/2;uiCam.bottom=-VH/2;uiCam.updateProjectionMatrix();
+  crtMat.uniforms.uRes.value.set(pw,ph);crtMat.uniforms.uPitch.value=Math.max(2,Math.round(DPR*1.5));
+  for(const s of scenes)s.layout();hudLayout();placeLinks();
+  if(over)over.style.setProperty('--ar',(w/h).toFixed(3));
+}
+let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(resize,60);});
+
+/* ---------------- render loop ---------------- */
+function renderScene(sc,target){
+  sc.paint();sc.fitCam();renderer.setRenderTarget(target);renderer.setClearColor(sc.def.bg||C.bg,1);renderer.clear();
+  renderer.render(sc.s3,sc.cam);renderer.clearDepth();renderer.render(sc.ui,uiCam);
+}
+let last=performance.now(),running=false,onScreen=true;
+try{new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting;}).observe(canvas);}catch(e){}
+function frame(now){
+  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!onScreen||document.hidden)return;
+  clock+=dt;G.uT.value=clock;M.x+=(M.tx-M.x)*.05;M.y+=(M.ty-M.y)*.05;if(RM){M.x=0;M.y=0;}
+  const sc=scenes[deck.i];
+  if(deck.auto&&!tr&&!over){const b=sc.def.beats[sc.s.beat];if(sc.s.p[sc.s.beat]>=1){deck.holdT+=dt;if(deck.holdT>=b.hold){deck.holdT=0;advance();}}}
+  sc.step(dt);
+  if(tr){tr.from.step(dt);tr.t+=dt/tr.dur;if(tr.t>=1)tr=null;}
+  glitch=Math.max(0,glitch-dt*1.6);
+  const target=deck.black?0:1;powT+=(target-powT)*Math.min(1,dt*(target?2.2:5));pow=powT;
+  if(tr){renderScene(tr.from,rtB);renderScene(sc,rtA);transMat.uniforms.tA.value=rtA.texture;transMat.uniforms.tB.value=rtB.texture;transMat.uniforms.p.value=tr.t;transMat.uniforms.uM.value=TRANS[tr.mode]??0;runQuad(transMat,rtF);}
+  else renderScene(sc,rtF);
+  hudUpdate();renderer.setRenderTarget(rtF);renderer.clearDepth();renderer.render(hud.s,uiCam);
+  blurMat.uniforms.t.value=rtF.texture;blurMat.uniforms.uDir.value.set(1.5/rtQ1.width,0);blurMat.uniforms.uTh.value=.34;runQuad(blurMat,rtQ1);
+  blurMat.uniforms.t.value=rtQ1.texture;blurMat.uniforms.uDir.value.set(0,1.5/rtQ1.height);blurMat.uniforms.uTh.value=0;runQuad(blurMat,rtQ2);
+  crtMat.uniforms.uPow.value=pow;crtMat.uniforms.uGl.value=RM?0:glitch+(Math.random()<.004?.35:0);runQuad(crtMat,null);
+}
+
+/* ---------------- boot ---------------- */
+async function start(){
+  const load=el('load','<p>LANE SYS · loading the study</p><div><i></i></div>');UI.append(load);const bar=load.querySelector('i');
+  const prog=v=>{bar.style.width=Math.round(v*100)+'%';};const tick=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+  try{await Promise.race([Promise.all(['600 60px "Chakra Petch"','500 40px "Chakra Petch"','400 20px "JetBrains Mono"','700 20px "JetBrains Mono"'].map(f=>document.fonts.load(f)).concat([document.fonts.load('300 40px "Noto Sans JP"','三値盆栽')])),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+  try{ROUTED_IMG=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=ROUTED;});}catch(e){ROUTED_IMG=document.createElement('canvas');}
+  prog(.15);await tick();
+  resize();
+  for(let i=0;i<DEFS.length;i++){scenes.push(new Sc(DEFS[i],i));prog(.15+.45*(i+1)/DEFS.length);if(i%3===2)await tick();}
+  resize();
+  const tw=320,th=Math.max(90,Math.round(320*innerHeight/innerWidth));rtTh.setSize(tw,th);const buf=new Uint8Array(tw*th*4);const cv=document.createElement('canvas');cv.width=tw;cv.height=th;const cx=cv.getContext('2d');
+  for(let i=0;i<scenes.length;i++){const sc=scenes[i];try{sc.reset(sc.s.n-1,true);sc.s.t=3;for(let k=0;k<2;k++)sc.step(.016);renderScene(sc,rtTh);renderer.readRenderTargetPixels(rtTh,0,0,tw,th,buf);const img=cx.createImageData(tw,th);
+    for(let y=0;y<th;y++)img.data.set(buf.subarray((th-1-y)*tw*4,(th-y)*tw*4),y*tw*4);cx.putImageData(img,0,0);sc.thumb=cv.toDataURL('image/jpeg',.82);}catch(e){console.warn(e);}
+    sc.reset(0,false);prog(.6+.4*(i+1)/scenes.length);if(i%2)await tick();}
+  const h=fromHash();deck.i=h?h.i:0;const s0=scenes[deck.i];if(h&&h.beat>0)s0.reset(h.beat,true);else{s0.reset(0,false);s0.entry=.9;}
+  changed();load.style.transition='opacity .4s';load.style.opacity=0;setTimeout(()=>load.remove(),450);
+  running=true;last=performance.now();powT=0;
+  toast(COARSE?'Tap or swipe to move through the study':EMBED?'Click or → to advance   F for full screen':'→ or click to advance   ? for keys');canvas.focus();
+}
+requestAnimationFrame(frame);
+start().catch(e=>{console.error(e);const f=el('fail');f.textContent='Something went wrong while loading the presentation.';UI.append(f);});
+}
+</script>
+</body>
+</html>

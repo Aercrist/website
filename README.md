@@ -15,3 +15,5 @@ The form posts to a Google Form. Its `formResponse` URL, entry IDs and choice va
 ## Blog
 
 Each post is a page at `src/app/blog/<slug>/page.tsx`, with its share card in `opengraph-image.tsx` beside it. Posts share `src/app/blog/post.css` and the figure components in `src/components/blog`. There is no index page yet: `/blog` redirects to the first post in `next.config.ts`.
+
+The Ternary Bonsai post has a presentation of the study: a self-contained three.js page in `public/presentations/ternary-bonsai-27b`, served at `/blog/ternary-bonsai-27b-silicon/presentation` by a rewrite in `next.config.ts`. The post shows a still of its title slide (`public/images/notes/ternary-bonsai-presentation.webp`) and loads the presentation only when a reader plays it. Its share card is `card.jpg` beside it.

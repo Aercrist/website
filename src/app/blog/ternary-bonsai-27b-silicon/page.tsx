@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { D } from "./data";
+import { DeckEmbed } from "./deck";
 import { EnergyBars, KIND, LaneDiagram } from "./figures";
 import "../post.css";
 import "../note.css";
@@ -16,6 +17,9 @@ const STUDY = "https://github.com/Aercrist/bonsai27-core-study";
 const MODEL = "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF";
 const INKLING = "/blog/inkling-2-small-inner-loop-silicon";
 const NOTE_ANCHOR = "#technical-note";
+// The study as a presentation: public/presentations/ternary-bonsai-27b, served here by a rewrite in next.config.ts.
+const PRESENTATION = "/blog/ternary-bonsai-27b-silicon/presentation";
+const DECK_ANCHOR = "#presentation";
 const TITLE = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
 const SUBTITLE = `A research experiment with a ${D.ptqBits}-bit language model on an open 7 nm kit, with the full technical note`;
 const DESCRIPTION = `Why we laid out the arithmetic of Ternary Bonsai 2.5 27B as hardware on the open ASAP7 kit, what we asked and what we found, followed by the full technical note: ${D.lanesR1} lanes in ${D.laneAreaMm2} mm² at the design point we chose, ${D.eD1} against ${D.eD2} mJ per token depending on where the weights live, and hard-wired weights at ${D.p29} million per mm².`;
@@ -96,8 +100,9 @@ export default function Page() {
         </p>
 
         <nav className="note__jump" aria-label="On this page">
-          This page has two parts: a short account of what we found, then the
-          full technical note. Jump to:{" "}
+          This page has two parts: a short account of what we found, which ends
+          with the study as a presentation, then the full technical note. Jump
+          to: <a href={DECK_ANCHOR}>The presentation ↓</a> ·{" "}
           <a href={NOTE_ANCHOR}>The technical note ↓</a> ·{" "}
           <a href={STUDY}>The repository ↗</a>
         </nav>
@@ -286,6 +291,22 @@ export default function Page() {
           in <a href={STUDY}>the study&apos;s repository</a>. If you&apos;re
           asking similar questions, we&apos;d enjoy comparing notes.
         </p>
+      </div>
+
+      <div className="note__col note__col--wide">
+        <figure id="presentation" className="note__deckfig">
+          <DeckEmbed
+            href={PRESENTATION}
+            poster="/images/notes/ternary-bonsai-presentation.webp"
+            title="The Ternary Bonsai study as a presentation"
+          />
+          <figcaption>
+            <b>The study as a presentation.</b> Play it here or on{" "}
+            <a href={PRESENTATION}>its own page ↗</a>, and step through it with a
+            click or the arrow keys. F fills the screen, N shows the speaker
+            notes and O shows every slide.
+          </figcaption>
+        </figure>
       </div>
 
       <div className="note__col">
