@@ -425,6 +425,61 @@
   }
 }
 
+/* The signal strip under "Sense, understand, act" (src/components/sensing/SignalStrip.tsx). */
+.signal-strip {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.signal-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.signal-strip polyline,
+.signal-strip path,
+.signal-strip line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.signal-strip__raw {
+  stroke: var(--color-ink-2);
+}
+.signal-strip__faint {
+  stroke: var(--color-rule);
+}
+.signal-strip__event {
+  stroke: var(--color-focus);
+  stroke-width: 2.5;
+}
+.signal-strip__bracket,
+.signal-strip__quiet {
+  stroke: var(--color-muted);
+}
+.signal-strip__alert {
+  stroke: var(--color-focus);
+  stroke-dasharray: 5 4;
+}
+.signal-strip__node {
+  fill: var(--color-focus);
+}
+.signal-strip__end {
+  fill: var(--color-ink);
+}
+.signal-strip__label,
+.signal-strip__step {
+  fill: var(--color-muted);
+  font-family: var(--font-outlier);
+  font-size: 13px;
+}
+@media (max-width: 40rem) {
+  .signal-strip {
+    display: none;
+  }
+}
+
 /* The industries viewer (src/components/sensing/UseCaseViewer.tsx): the list of sectors and industries beside one
    stage. Server-rendered, every industry shows its words; once enhanced ([data-enhanced]) the list picks and the
    stage plays. DESIGN.md, "Signal treatment". */

@@ -4,7 +4,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 
 ## System
 - Genre: modern-minimal
-- Shape of the first page: the sensing home page (`/`), a night hero with the signal treatment's scene running under the header, then text bands; Model on Chip (`/model-on-chip`) keeps the Narrative Workflow of the former home page; `/about` is a Long Document
+- Shape of the first page: the sensing home page (`/`): a night hero with the signal treatment's scene running under the header; What it does; Sense, understand, act (with the signal strip, an inline SVG); Industries (the viewer, on the night band); How it fits; Also from Aercrist (Model on Chip, in two lines and a link); the close line and its button. Bands alternate night, paper, light green; Model on Chip (`/model-on-chip`) keeps the Narrative Workflow of the former home page; `/about` is a Long Document
 - Theme: brand (the Aercrist brand board: mint paper, deep-green ink, one bright green signal, a night band)
 - Axes: light/grotesk-sans/chromatic-green · posture: restrained
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { SensingHero } from "@/components/sensing/SensingHero";
+import { SignalStrip } from "@/components/sensing/SignalStrip";
 import { UseCaseViewer } from "@/components/sensing/UseCaseViewer";
 
 const SITE_URL = "https://aercrist.com";
@@ -92,6 +93,7 @@ export default function Page() {
               </li>
             ))}
           </ol>
+          <SignalStrip />
         </div>
       </section>
 
@@ -119,6 +121,25 @@ export default function Page() {
             Each node sends an alert straight to your phone, dashboard or notification system. It can also feed a
             larger system that responds automatically, like shutting a valve, stopping a machine or sending a crew.
           </p>
+        </div>
+      </section>
+
+      <section className="section band-well" aria-labelledby="also-from">
+        <div className="container cols head-split">
+          <h2 id="also-from" className="section__head">
+            Also from Aercrist
+          </h2>
+          <div>
+            <p className="lead">
+              Model on Chip is our other line of work: custom AI cores designed around the model a company already
+              runs, taken from study to silicon.
+            </p>
+            <div className="hero__actions">
+              <Link href="/model-on-chip" className="btn">
+                See Model on Chip
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
