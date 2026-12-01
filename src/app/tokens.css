@@ -38,6 +38,10 @@
   --color-teal: oklch(78.5% 0.096 186.1);
   --color-stage-1: oklch(96% 0.03 186);
   --color-stage-2: oklch(87% 0.06 186);
+  /* The signal treatment's two alert colours (DESIGN.md, "Signal treatment"): used only when a scene detects
+     something. Amber marks the event; magenta marks the alert being sent. Never in a quiet frame, never on text. */
+  --color-signal-amber: oklch(80% 0.155 72);
+  --color-signal-magenta: oklch(66% 0.25 355);
 
   /* The media kit's brand colours, shown on the press page swatches and logo tiles. */
   --color-kit-graphite: #1e2525;

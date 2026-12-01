@@ -4,7 +4,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 
 ## System
 - Genre: modern-minimal
-- Shape of the first page: the sensing home page (`/`), a night hero then text bands; Model on Chip (`/model-on-chip`) keeps the Narrative Workflow of the former home page; `/about` is a Long Document
+- Shape of the first page: the sensing home page (`/`), a night hero with the signal treatment's scene running under the header, then text bands; Model on Chip (`/model-on-chip`) keeps the Narrative Workflow of the former home page; `/about` is a Long Document
 - Theme: brand (the Aercrist brand board: mint paper, deep-green ink, one bright green signal, a night band)
 - Axes: light/grotesk-sans/chromatic-green · posture: restrained
 
@@ -33,6 +33,17 @@ The spacing scale, the type scale, the easings and the durations are the scaffol
 - Model on Chip's design space (`src/components/home/DesignSpace.tsx`): the triangle of power, speed and capacity beside the balance chip (`src/components/silicon/fx/BalanceChip.tsx`), which is redrawn for the balance the crosshair picks. On first view the crosshair makes one tour of the corners; any input stops it. The die stops off-screen, and under reduced motion there is no tour and each change is a still outline.
 
 - Model on Chip's inference field (`src/components/home/InferenceField.tsx`): one decode step through a core, drawn in type on a canvas laid out with pretext. Static at rest; hover runs a token through it (on touch, once on first view and on each tap). Loads lazily, stops off-screen and stays still under reduced motion.
+
+## Signal treatment
+The sensing pages' look: a CRT screen showing a sensor's world, after the Ternary Bonsai presentation and the owner's gallery of CRT photographs (`docs/plans/sensing-aesthetic-reference.webp`). It lives in `src/components/sensing/`.
+
+- Where: the sensing home page only (the hero today, the industries viewer next). Not on Model on Chip, the studies, About, Press or Contact.
+- Look: the night band, drawn as a screen. Ground is a surface in an ordered (Bayer) dither, so brightness reads as density; parts are lit wireframes and hologram surfaces in the brand green and teal; a CRT pass adds scanlines, a soft bloom (on capable machines) and a vignette that fades into `--color-night`, so the canvas meets the page without a seam. No barrel distortion, power-on squeeze or glitch: HTML labels must line up with the picture.
+- Colour means something: a quiet frame is green and teal only. `--color-signal-amber` marks an event (something was sensed) and `--color-signal-magenta` marks the alert being sent. Shaders read both only through the shared `uEvent` and `uAlert` uniforms, which the engine holds at zero while quiet, so no scene can show alert colour when nothing is happening. The RGB shadow mask and chromatic aberration rise with them, and nowhere else. Never on text, never in a button. The brand teal and the gallery cyan are nearly one hue, so there is no separate cyan.
+- Scene contract (`gl/types.ts`): each scene tells one story on a loop of about twelve seconds: quiet, event, alert, settle. The engine owns the clock; a scene's `update` is a pure function of the beat (time, phase, the two envelopes, the loop number) with seeded randomness, so posters can be reproduced.
+- Engine (`gl/engine.ts`): one canvas per scene, created and removed by the engine. three (pinned, `three@0.187.0`) is imported only from `gl/` and reached by a dynamic import from the component's effect, so it is one lazy chunk no other route loads. The quality tier is chosen once (a coarse pointer or a small machine gets no bloom, no multisampling and a lower pixel budget). Colour management is off: the shaders are display-referred, with colours read from the tokens.
+- Motion: the scene animates only on screen and in a visible tab. The pointer disturbs the ground, and the camera leans a little toward it. Anything not a real product carries a caption: "Illustrative scene. Not a deployed system."
+- Fallbacks: a poster (`public/images/sensing/*.webp`) sits under every canvas and is all there is under reduced motion (three is never fetched), without WebGL, or after a lost context. Posters come from `node scripts/sensing_posters.mjs <url>` against a running build, which also writes the home share card (`og.jpg`). Never compare posters by bytes.
 
 ## Effects
 - Dark bands carry the blueprint grid, grain and a soft green glow; light stages carry the dot field. Cards and figures take corner ticks; dark cards take the cursor spotlight.

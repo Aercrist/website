@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
+import { SensingHero } from "@/components/sensing/SensingHero";
 
 const SITE_URL = "https://aercrist.com";
 const TITLE = "Always-on sensing, on almost no power.";
@@ -17,9 +18,11 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
+    images: [{ url: "/images/sensing/og.jpg", width: 1200, height: 630, alt: "A sensing node on dithered ground, sending an alert" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/images/sensing/og.jpg"],
     title: TITLE,
     description: DESCRIPTION,
   },
@@ -58,25 +61,20 @@ const INDUSTRIES = [
 
 export default function Page() {
   return (
-    <PageFrame tone="night">
-      <section className="hero band-night hero--mast">
-        <div className="container">
-          <div className="cols hero__grid">
-            <h1>{TITLE}</h1>
-            <div className="hero__side">
-              <p className="lead">{DESCRIPTION}</p>
-              <div className="hero__actions">
-                <Link href="/contact" className="btn btn--accent">
-                  Tell us what you need to sense
-                </Link>
-                <Link href="/model-on-chip" className="btn">
-                  Model on Chip →
-                </Link>
-              </div>
+    <PageFrame tone="night" overlay>
+      <SensingHero>
+        <div className="cols hero__grid">
+          <h1>{TITLE}</h1>
+          <div className="hero__side">
+            <p className="lead">{DESCRIPTION}</p>
+            <div className="hero__actions">
+              <Link href="/contact" className="btn btn--accent">
+                Tell us what you need to sense
+              </Link>
             </div>
           </div>
         </div>
-      </section>
+      </SensingHero>
 
       <section className="section" aria-labelledby="what-it-does">
         <div className="container cols head-split">

@@ -11,6 +11,9 @@ const STUDIES = "/model-on-chip/studies";
 const nextConfig: NextConfig = {
   // Press photographs in blog posts, served through the image optimiser from each maker's newsroom.
   images: {
+    // 50 for the sensing posters (src/components/sensing/SensingHero.tsx): a dithered still sits behind the text,
+    // and the lower quality halves its weight without a visible difference.
+    qualities: [50, 75],
     remotePatterns: [
       { protocol: "https", hostname: "storage.googleapis.com", pathname: "/gweb-uniblog-publish-prod/images/**" },
       { protocol: "https", hostname: "iprsoftwaremedia.com", pathname: "/219/files/**" },
