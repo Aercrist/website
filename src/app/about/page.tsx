@@ -54,8 +54,8 @@ export default function AboutPage() {
           <h1>About Aercrist.</h1>
           <div className="hero__side">
             <p className="lead">
-              We are neuromorphic hardware engineers and company builders. We design AI cores around a company&apos;s
-              own model, and take them from study to silicon.
+              We are neuromorphic hardware engineers and company builders. We make sensing chips that run all day on
+              almost no power, and design custom AI cores around a company&apos;s own model.
             </p>
           </div>
           </div>
@@ -153,9 +153,9 @@ export default function AboutPage() {
           <div className="doc__body">
             <p>Aercrist owns only what it builds. Our cores are designed from scratch for each partner.</p>
             <p>
-              Each project starts with a conversation about what you run.{" "}
+              Each project starts with a conversation about what you need to sense, or the model you run.{" "}
               <a href={MAILTO} className="link">
-                Tell us what you run
+                Tell us
               </a>{" "}
               at partners@aercrist.com.
             </p>
