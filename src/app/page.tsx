@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { SensingHero } from "@/components/sensing/SensingHero";
+import { UseCaseViewer } from "@/components/sensing/UseCaseViewer";
 
 const SITE_URL = "https://aercrist.com";
 const TITLE = "Always-on sensing, on almost no power.";
@@ -43,22 +44,6 @@ const STEPS = [
   },
 ];
 
-const INDUSTRIES = [
-  "Medical",
-  "In-store security",
-  "Airport security",
-  "Mining",
-  "Construction",
-  "Oil, gas and petrochemical leak detection",
-  "Water utilities and pipe monitoring",
-  "Agriculture",
-  "Manufacturing machinery health",
-  "Railway track monitoring",
-  "Smart buildings and facilities management",
-  "Environmental and wildfire monitoring",
-  "Ports and shipping container monitoring",
-];
-
 export default function Page() {
   return (
     <PageFrame tone="night" overlay>
@@ -89,19 +74,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="section band-well" aria-labelledby="how-it-fits">
-        <div className="container cols head-split">
-          <h2 id="how-it-fits" className="section__head">
-            How it fits
-          </h2>
-          <p className="lead">
-            Each node sends an alert straight to your phone, dashboard or notification system. It can also feed a
-            larger system that responds automatically, like shutting a valve, stopping a machine or sending a crew.
-          </p>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="section band-night" aria-labelledby="sense-understand-act">
+      <section id="how-it-works" className="section band-well" aria-labelledby="sense-understand-act">
         <div className="container cols how">
           <div className="how__head">
             <h2 id="sense-understand-act" className="section__head">
@@ -122,18 +95,30 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="industries" className="section" aria-labelledby="industries-heading">
+      <section id="industries" className="section band-night" aria-labelledby="industries-heading">
         <div className="container">
-          <h2 id="industries-heading" className="section__head">
-            Industries
+          <div className="iv-head">
+            <h2 id="industries-heading" className="section__head">
+              Industries
+            </h2>
+            <p className="lead">
+              One kind of node, many places to put it. Pick an industry to see what the node listens for, and what
+              happens when something changes.
+            </p>
+          </div>
+          <UseCaseViewer />
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="how-it-fits">
+        <div className="container cols head-split">
+          <h2 id="how-it-fits" className="section__head">
+            How it fits
           </h2>
-          <ul className="industries">
-            {INDUSTRIES.map((name) => (
-              <li key={name}>
-                <h3>{name}</h3>
-              </li>
-            ))}
-          </ul>
+          <p className="lead">
+            Each node sends an alert straight to your phone, dashboard or notification system. It can also feed a
+            larger system that responds automatically, like shutting a valve, stopping a machine or sending a crew.
+          </p>
         </div>
       </section>
 
