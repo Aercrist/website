@@ -3,7 +3,7 @@
    .post-table rules in post.css. */
 
 .note {
-  padding-top: calc(var(--space-3xl) + var(--space-lg));
+  padding-top: var(--space-2xl);
   padding-bottom: var(--space-3xl);
   color: var(--color-ink);
 }

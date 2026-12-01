@@ -75,6 +75,7 @@ button{font:inherit;color:inherit}
 .nav{pointer-events:auto;display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 8px 8px 24px;border:1px solid var(--night-rule);border-radius:999px;background:rgba(5,17,13,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--mint)}
 .brand{display:flex;align-items:center;gap:10px;font:500 13px var(--mono);letter-spacing:.14em;color:var(--mint);white-space:nowrap;text-decoration:none}
 .brand img{height:28px;width:auto;display:block}.brand .icon{display:none}.brand span{padding-left:14px;border-left:1px solid var(--night-rule);font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.back{font:400 12px var(--mono);letter-spacing:.06em;color:var(--mist);text-decoration:none;white-space:nowrap;padding:8px 4px}.back:hover{color:var(--mint);text-decoration:underline;text-underline-offset:.25em}
 .tabs{position:relative;display:flex;gap:2px;margin-left:auto;padding:4px;border-radius:999px;background:#081a14;border:1px solid var(--night-rule)}
 .tab{position:relative;z-index:1;border:0;background:none;color:var(--mist);font-size:14px;min-height:36px;padding:0 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color var(--short) var(--ease)}
 .tab[aria-selected="true"]{color:var(--accent-ink)}
@@ -310,6 +311,7 @@ footer li{break-inside:avoid;padding:4px 0}
 @media (max-width:40rem){
   .nav{padding:6px 6px 6px 14px;gap:8px;min-height:56px}
   .brand span,.brand .lockup{display:none}.brand .icon{display:block}
+  .back{display:none}
   .tabs{padding:3px}
   .tab{padding:0 10px;font-size:13px;min-height:34px}
   .tab-ind{top:3px;bottom:3px}
@@ -345,6 +347,7 @@ footer li{break-inside:avoid;padding:4px 0}
   <div class="navbar"><div class="wrap">
     <nav class="nav" aria-label="Map">
       <a class="brand" href="/" aria-label="Aercrist home"><img class="lockup" src="/press/logos/aercrist-lockup-mint.svg" alt="Aercrist" height="28"><img class="icon" src="/press/logos/aercrist-icon-mint.svg" alt="" height="28"><span>Market map</span></a>
+      <a class="back" href="/model-on-chip">Model on Chip</a>
       <div class="tabs" role="tablist" aria-label="Views">
         <span class="tab-ind" aria-hidden="true"></span>
         <button class="tab" role="tab" id="t-companies" aria-controls="v-companies" aria-selected="true">Companies</button>

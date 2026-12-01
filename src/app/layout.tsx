@@ -48,9 +48,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${ibmSans.variable} ${ibmMono.variable}`}>
+    <html lang="en" className={`${ibmSans.variable} ${ibmMono.variable}`} data-scroll-behavior="smooth">
       <body className="silicon">
-        <main id="main">{children}</main>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        {children}
       </body>
     </html>
   );

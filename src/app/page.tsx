@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { PageFrame } from "@/components/PageFrame";
 
 const SITE_URL = "https://aercrist.com";
 const TITLE = "Always-on sensing, on almost no power.";
@@ -59,10 +58,9 @@ const INDUSTRIES = [
 
 export default function Page() {
   return (
-    <>
+    <PageFrame tone="night">
       <section className="hero band-night hero--mast">
         <div className="container">
-          <SiteHeader current="Sensing" />
           <div className="cols hero__grid">
             <h1>{TITLE}</h1>
             <div className="hero__side">
@@ -105,7 +103,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="section band-night" aria-labelledby="sense-understand-act">
+      <section id="how-it-works" className="section band-night" aria-labelledby="sense-understand-act">
         <div className="container cols how">
           <div className="how__head">
             <h2 id="sense-understand-act" className="section__head">
@@ -154,7 +152,6 @@ export default function Page() {
         </div>
       </section>
 
-      <SiteFooter />
-    </>
+    </PageFrame>
   );
 }

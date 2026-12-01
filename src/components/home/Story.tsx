@@ -76,7 +76,7 @@ function Readout({ children, source, href }: { children: ReactNode; source: stri
 export function StoryBody() {
   return (
     <article className="story">
-      <h2>Designing past the GPU</h2>
+      <h2 id="past-the-gpu">Designing past the GPU</h2>
       <p>
         A GPU is built to run every model. That is exactly why it runs yours slowly. ASIC-based acceleration pushes
         the whole Pareto frontier for your workloads: speed for a single user, throughput across many, energy per token and cost per token. That takes
