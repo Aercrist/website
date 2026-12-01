@@ -3,11 +3,13 @@ import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 
 /* The site's one header: the lockup and the navigation, as its own band above each page's first section.
-   tone="night" (mint lockup on graphite) sits above night heroes; tone="paper" (black lockup) above paper pages. */
+   tone="night" (mint lockup on graphite) sits above night heroes; tone="paper" (black lockup) above paper pages.
+   overlay makes the band transparent, for a first section that runs underneath it. */
 
-export function SiteHeader({ tone }: { tone: "night" | "paper" }) {
+export function SiteHeader({ tone, overlay }: { tone: "night" | "paper"; overlay?: boolean }) {
+  const className = ["mast", tone === "night" && "band-night", overlay && "mast--overlay"].filter(Boolean).join(" ");
   return (
-    <header className={tone === "night" ? "mast band-night" : "mast"}>
+    <header className={className}>
       <div className="container mast__row">
         <Link href="/" className="mast__logo" aria-label="Aercrist home">
           <Image

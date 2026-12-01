@@ -559,6 +559,91 @@
 
 /* Shared with the blog: the hero glow, the readout rows and the ways grid */
 
+/* The sensing hero (src/components/sensing/SensingHero.tsx): the night band runs up under a transparent header, the
+   scene's canvas fills it over the poster, and the text sits at the bottom on a scrim that keeps it legible.
+   DESIGN.md, "Signal treatment". */
+.mast--overlay {
+  background: transparent;
+}
+.sensing-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(40rem, 100svh, 60rem);
+  margin-top: calc(-1 * var(--mast-h));
+  padding-top: calc(var(--mast-h) + var(--space-2xl));
+  padding-bottom: calc(var(--space-2xl) + var(--space-md));
+  overflow: hidden;
+  background: var(--color-night);
+}
+.sensing-hero__stage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.sensing-hero__poster {
+  object-fit: cover;
+  object-position: 70% 40%;
+}
+.gl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+.gl-canvas.is-live {
+  opacity: 1;
+}
+.sensing-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, var(--color-night) 0%, color-mix(in oklch, var(--color-night) 70%, transparent) 22%, transparent 55%),
+    radial-gradient(ellipse 70% 60% at 12% 88%, color-mix(in oklch, var(--color-night) 75%, transparent), transparent 70%);
+}
+.sensing-hero__content {
+  position: relative;
+  width: 100%;
+}
+.sensing-hero__caption {
+  position: absolute;
+  right: var(--space-md);
+  bottom: var(--space-sm);
+  margin: 0;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+@media (max-width: 60rem) {
+  .sensing-hero {
+    min-height: max(44rem, 100svh);
+    padding-top: calc(var(--mast-h) + var(--space-xl));
+  }
+  .sensing-hero__poster {
+    object-position: 52% 20%;
+  }
+  .sensing-hero__caption {
+    left: var(--space-md);
+    right: auto;
+  }
+}
+/* Poster mode (?poster=hero, ?poster=og): only the scene, or the scene and the headline. */
+[data-poster="hero"] .mast,
+[data-poster="og"] .mast nav,
+[data-poster] .sensing-hero__caption,
+[data-poster] .hero__side,
+[data-poster="hero"] .sensing-hero__content,
+[data-poster="hero"] .sensing-hero__scrim {
+  visibility: hidden;
+}
+
 .hero__glow {
   height: 32rem;
   background: radial-gradient(ellipse at top, color-mix(in oklch, var(--color-accent) 18%, transparent), transparent 68%);
