@@ -1,4 +1,5 @@
 import { POSTS } from "@/app/model-on-chip/studies/posts";
+import { SECTORS } from "@/components/sensing/use-cases";
 
 /* Every page, file and outside link the site points to, in one place. The header menus (SiteNav), the footer
    (SiteFooter), the studies index and the Model on Chip page all read from here, so a new page is added once.
@@ -68,6 +69,10 @@ export const GROUPS: SiteGroup[] = [
           { label: "How it works", href: "/#how-it-works", note: "Sense, understand, act.", plain: true },
           { label: "Industries", href: "/#industries", note: "Where it goes, from water mains to wards.", plain: true },
         ],
+      },
+      {
+        label: "Industries by sector",
+        links: SECTORS.map((sector) => ({ label: sector.name, href: `/#sector-${sector.slug}`, plain: true })),
       },
     ],
   },

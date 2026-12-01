@@ -5,6 +5,7 @@ import {
   BufferGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   DoubleSide,
   EdgesGeometry,
   Float32BufferAttribute,
@@ -17,6 +18,7 @@ import {
   MeshBasicMaterial,
   Object3D,
   PlaneGeometry,
+  Points,
   ShaderMaterial,
   Vector3,
   Vector4,
@@ -171,7 +173,15 @@ export function makeKit(palette: Palette, tier: Tier) {
           uF: { value: o.width ?? 0.08 },
           uB: { value: o.base ?? 0.35 },
         },
-        vertexShader: /* glsl */ `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+        vertexShader: /* glsl */ `varying vec2 vU;
+          void main(){
+            vU = uv;
+            vec4 p = vec4(position, 1.);
+            #ifdef USE_INSTANCING
+            p = instanceMatrix * p;
+            #endif
+            gl_Position = projectionMatrix * modelViewMatrix * p;
+          }`,
         fragmentShader: /* glsl */ `varying vec2 vU; uniform vec3 uC; uniform float uO, uE, uS, uF, uB;
           void main(){
             vec2 e = min(vU, 1. - vU);
@@ -282,7 +292,16 @@ export function makeKit(palette: Palette, tier: Tier) {
   /** Ground as a surface drawn in an ordered (Bayer) dither, like a photograph on a CRT: brightness reads as the
       density of lit cells. It swells gently over time and ripples run across it from points the scene chooses
       (teal, or amber gated by the event). */
-  function terrain(o: { width: number; depth: number; segments: number; relief?: number; cell?: number; clear?: [number, number, number] }) {
+  function terrain(o: {
+    width: number;
+    depth: number;
+    segments: number;
+    relief?: number;
+    cell?: number;
+    clear?: [number, number, number];
+    /** 0 holds the ground still (landscapes); 1 lets it swell. */
+    flow?: number;
+  }) {
     const cols = o.segments;
     const rows = Math.max(2, Math.round((o.segments * o.depth) / o.width));
     const g = geo(new PlaneGeometry(o.width, o.depth, cols, rows));
@@ -299,6 +318,7 @@ export function makeKit(palette: Palette, tier: Tier) {
           uRelief: { value: o.relief ?? 1 },
           uCell: { value: o.cell ?? 2 },
           uClear: { value: o.clear ?? [0, 0, 0] },
+          uFlow: { value: o.flow ?? 1 },
           uHalf: { value: [o.width / 2, o.depth / 2] },
           uRip: { value: ripples },
           uKind: { value: kinds },
@@ -307,7 +327,7 @@ export function makeKit(palette: Palette, tier: Tier) {
           uTeal: { value: v3(palette.teal) },
         },
         vertexShader: /* glsl */ `
-          uniform float uTime, uRelief, uEvent;
+          uniform float uTime, uRelief, uEvent, uFlow;
           uniform vec2 uHalf;
           uniform vec3 uClear;
           uniform vec4 uRip[${RIPPLES}];
@@ -332,11 +352,11 @@ export function makeKit(palette: Palette, tier: Tier) {
             }
             return r3;
           }
-          float height(vec2 p){ return swell(p, uTime) + ripple(p).x; }
+          float height(vec2 p){ return swell(p, uTime * uFlow) + ripple(p).x; }
           void main(){
             vec3 p = position;
             vec3 r = ripple(p.xz);
-            float h = swell(p.xz, uTime) + r.x;
+            float h = swell(p.xz, uTime * uFlow) + r.x;
             float e = .12;
             vec3 n = normalize(vec3(height(p.xz - vec2(e, 0.)) - height(p.xz + vec2(e, 0.)), 2. * e,
                                     height(p.xz - vec2(0., e)) - height(p.xz + vec2(0., e))));
@@ -376,6 +396,11 @@ export function makeKit(palette: Palette, tier: Tier) {
     mesh.frustumCulled = false;
     return {
       object: mesh,
+      /** The ground's height at (x, z) when still (flow 0), for standing things on it. */
+      heightAt(x: number, z: number) {
+        const r = o.relief ?? 1;
+        return (0.3 * Math.sin(x * 0.31) * Math.cos(z * 0.37) + 0.14 * Math.sin(x * 0.83 - z * 0.57) + 0.06 * Math.sin(x * 2.1 + z * 1.7)) * r;
+      },
       /** Sets ripple slot `slot` (0–5) to start at `start` seconds from (x, z). Amber ripples show only during an event. */
       ripple(slot: number, x: number, z: number, start: number, strength: number, kind: "teal" | "amber") {
         ripples[slot].set(x, z, start, strength);
@@ -464,7 +489,7 @@ export function makeKit(palette: Palette, tier: Tier) {
   /* ---------- pulse: rings leaving the node ---------- */
 
   /** Rings that leave the node along the ground on a period: teal while listening, magenta when the alert goes. */
-  function pulse(o: { count: number; radius: number; period: number }) {
+  function pulse(o: { count: number; radius: number; period: number; signal?: SignalOptions; vertical?: boolean }) {
     const group = new Group();
     const circle: number[] = [];
     const N = 96;
@@ -474,10 +499,12 @@ export function makeKit(palette: Palette, tier: Tier) {
       circle.push(Math.cos(a), 0, Math.sin(a), Math.cos(b), 0, Math.sin(b));
     }
     const rings = Array.from({ length: o.count }, () => {
-      const r = signalLine(circle, { quiet: palette.teal, alert: 1 });
+      const r = signalLine(circle, o.signal ?? { quiet: palette.teal, alert: 1 });
       group.add(r.object);
       return r;
     });
+    // Rings lie on the ground; vertical ones stand across the x axis (round a pipe or a rail).
+    if (o.vertical) group.rotation.z = Math.PI / 2;
     return {
       object: group,
       update(time: number, strength: number) {
@@ -637,6 +664,164 @@ export function makeKit(palette: Palette, tier: Tier) {
     return { object: line.object, material: line.material };
   }
 
+  /* ---------- tube: pipes, rails, conveyors ---------- */
+
+  /** A straight tube from a to b: a hologram surface with rings along it, in the quiet colour. */
+  function tube(a: Vector3, b: Vector3, radius: number, c: RGB = palette.green, o: { rings?: number; opacity?: number } = {}) {
+    const group = new Group();
+    const length = a.distanceTo(b);
+    const body = new CylinderGeometry(radius, radius, length, 20, 1, true);
+    const mesh = new Mesh(geo(body), holo(c, { opacity: o.opacity ?? 0.5, edge: 0.6, base: 0.05, scan: 0.12, width: 0.04 }));
+    group.add(mesh);
+    const ringPts: number[] = [];
+    const rings = o.rings ?? Math.max(2, Math.round(length / 0.8));
+    for (let r = 0; r <= rings; r++) {
+      const y = -length / 2 + (length * r) / rings;
+      for (let i = 0; i < 24; i++) {
+        const u = (i / 24) * Math.PI * 2;
+        const v = ((i + 1) / 24) * Math.PI * 2;
+        ringPts.push(Math.cos(u) * radius, y, Math.sin(u) * radius, Math.cos(v) * radius, y, Math.sin(v) * radius);
+      }
+    }
+    for (const u of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) {
+      ringPts.push(Math.cos(u) * radius, -length / 2, Math.sin(u) * radius, Math.cos(u) * radius, length / 2, Math.sin(u) * radius);
+    }
+    group.add(segs(ringPts, c, 0.55));
+    // Cylinders stand along y; turn this one to run from a to b.
+    group.position.copy(a).add(b).multiplyScalar(0.5);
+    group.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    return group;
+  }
+
+  /* ---------- blocks: boxes, as hologram and outline ---------- */
+
+  /** Boxes from a list of centres and sizes: one instanced hologram for the faces, one set of lines for the edges. */
+  function blocks(list: { at: [number, number, number]; size: [number, number, number] }[], c: RGB = palette.green, o: { opacity?: number; edges?: number } = {}) {
+    const group = new Group();
+    const unit = geo(new BoxGeometry(1, 1, 1));
+    const faces = new InstancedMesh(unit, holo(c, { opacity: o.opacity ?? 0.35, edge: 0.7, base: 0.04, scan: 0.1, width: 0.05 }), list.length);
+    const dummy = new Object3D();
+    const edges: number[] = [];
+    const corners = new EdgesGeometry(new BoxGeometry(1, 1, 1));
+    const base = corners.getAttribute("position");
+    list.forEach((b, i) => {
+      dummy.position.set(...b.at);
+      dummy.scale.set(...b.size);
+      dummy.updateMatrix();
+      faces.setMatrixAt(i, dummy.matrix);
+      for (let k = 0; k < base.count; k++) {
+        edges.push(b.at[0] + base.getX(k) * b.size[0], b.at[1] + base.getY(k) * b.size[1], b.at[2] + base.getZ(k) * b.size[2]);
+      }
+    });
+    corners.dispose();
+    faces.frustumCulled = false;
+    group.add(faces);
+    group.add(segs(edges, c, o.edges ?? 0.75));
+    return group;
+  }
+
+  /** Outlines of any geometry. */
+  function wire(g: BufferGeometry, c: RGB = palette.green, opacity = 0.8) {
+    const edges = new LineSegments(geo(new EdgesGeometry(geo(g))), lineMat(c, opacity));
+    return edges;
+  }
+
+  /* ---------- plume: leak, smoke, dust ---------- */
+
+  /** Particles rising from a point, animated in the vertex shader from time and a per-particle seed. Gated by the
+      event (or the alert), so a plume exists only once something has happened. */
+  function plume(o: { count?: number; height?: number; spread?: number; speed?: number; size?: number } & SignalOptions) {
+    const count = o.count ?? 220;
+    const rnd = seeded(97 + count);
+    const seed = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) seed[i] = rnd();
+    const g = geo(new BufferGeometry());
+    g.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
+    g.setAttribute("aSeed", new BufferAttribute(seed, 3));
+    const m = mat(
+      new ShaderMaterial({
+        uniforms: {
+          ...signalUniforms(o),
+          uPx: shared.uPx,
+          uH: { value: o.height ?? 2.5 },
+          uSpread: { value: o.spread ?? 0.8 },
+          uSpeed: { value: o.speed ?? 0.35 },
+          uSize: { value: o.size ?? 3 },
+        },
+        vertexShader: /* glsl */ `attribute vec3 aSeed; uniform float uTime, uPx, uH, uSpread, uSpeed, uSize; varying float vA;
+          void main(){
+            float t = fract(uTime * uSpeed * (.6 + .8 * aSeed.y) + aSeed.x);
+            float a = aSeed.z * 6.2832;
+            float r = uSpread * t * (.3 + .7 * aSeed.y);
+            vec3 p = vec3(cos(a + t * 2.) * r, t * uH, sin(a + t * 2.) * r);
+            vA = smoothstep(0., .12, t) * (1. - t);
+            vec4 mv = modelViewMatrix * vec4(p, 1.);
+            gl_PointSize = max(1., uSize * uPx * (1. + t * 2.) * (6. / -mv.z));
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: /* glsl */ `${SIGNAL} varying float vA;
+          void main(){
+            float d = length(gl_PointCoord - .5);
+            float a = smoothstep(.5, .1, d);
+            gl_FragColor = vec4(signalColour(), a * vA * signalGate());
+          }`,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
+    );
+    const points = new Points(g, m);
+    points.frustumCulled = false;
+    return { object: points, material: m };
+  }
+
+  /* ---------- trace: a signal drawn as a line ---------- */
+
+  /** A live readout drawn in the scene: a line along x whose wiggle grows with `amp`, noisier as `rough` rises. Teal
+      while quiet, amber at the event, magenta at the alert. */
+  function trace(o: { length: number; samples?: number; height?: number } & Partial<SignalOptions>) {
+    const n = o.samples ?? 160;
+    const p: number[] = [];
+    for (let i = 0; i < n; i++) p.push((i / (n - 1) - 0.5) * o.length, 0, 0);
+    const g = geo(new BufferGeometry());
+    g.setAttribute("position", new Float32BufferAttribute(p, 3));
+    g.setAttribute("aT", new Float32BufferAttribute(Array.from({ length: n }, (_, i) => i / (n - 1)), 1));
+    const m = mat(
+      new ShaderMaterial({
+        uniforms: {
+          ...signalUniforms({ quiet: o.quiet ?? palette.teal, event: o.event ?? 1, alert: o.alert ?? 1, opacity: o.opacity ?? 0.9 }),
+          uAmp: { value: 0.1 },
+          uRough: { value: 0 },
+          uHeight: { value: o.height ?? 0.5 },
+        },
+        vertexShader: /* glsl */ `attribute float aT; uniform float uTime, uAmp, uRough, uHeight; varying float vT;
+          float n(float x){ return fract(sin(x * 91.7) * 43758.5453); }
+          void main(){
+            vT = aT;
+            float x = aT * 40. - uTime * 6.;
+            float y = sin(x) * .6 + sin(x * 2.3 + 1.) * .3;
+            y += uRough * (n(floor(x * 3.)) - .5) * 2.4;
+            vec3 p = position + vec3(0., y * uAmp * uHeight, 0.);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+          }`,
+        fragmentShader: /* glsl */ `${SIGNAL} varying float vT;
+          void main(){ gl_FragColor = vec4(signalColour(), signalGate() * smoothstep(0., .08, vT) * smoothstep(1., .92, vT)); }`,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
+    );
+    const line = new Line(g, m);
+    line.frustumCulled = false;
+    return {
+      object: line,
+      set(amp: number, rough: number) {
+        m.uniforms.uAmp.value = amp;
+        m.uniforms.uRough.value = rough;
+      },
+    };
+  }
+
   return {
     tier,
     palette,
@@ -655,5 +840,10 @@ export function makeKit(palette: Palette, tier: Tier) {
     link,
     beam,
     glyph,
+    tube,
+    blocks,
+    wire,
+    plume,
+    trace,
   };
 }

@@ -10,7 +10,8 @@
    Usage, against a running build (npm run build && npx next start -p 3100):
      node scripts/sensing_posters.mjs http://localhost:3100
 
-   Writes public/images/sensing/hero.webp (the hero poster) and public/images/sensing/og.jpg (the home share card). */
+   Writes public/images/sensing/hero.webp (the hero poster), og.jpg (the home share card) and <slug>.webp for each
+   industry scene listed in scripts/sensing_scenes.mjs. */
 
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -33,12 +34,13 @@ const sharp = (await import("sharp")).default;
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 
-async function capture(path, viewport) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+async function capture(path, viewport, scale = 1, stage = ".sensing-hero__stage") {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: scale });
   // A fixed tier, whatever machine runs this.
   await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }));
   await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
-  await page.waitForSelector(".sensing-hero__stage[data-poster-ready]", { timeout: 60000 });
+  await page.locator(stage).scrollIntoViewIfNeeded();
+  await page.waitForSelector(`${stage}[data-poster-ready]`, { timeout: 60000 });
   await page.waitForTimeout(500);
   return page;
 }
@@ -62,6 +64,17 @@ await mkdir(out, { recursive: true });
   await sharp(png).resize(1200, 630, { fit: "cover", position: "bottom" }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(out, "og.jpg"));
   await page.close();
   console.log("wrote public/images/sensing/og.jpg");
+}
+
+// One still per industry scene, frozen at its alert: the industries viewer shows it until the scene runs, and
+// instead of it without WebGL or under reduced motion.
+const { SCENE_SLUGS } = await import("./sensing_scenes.mjs");
+for (const slug of SCENE_SLUGS) {
+  const page = await capture(`/?poster=${slug}`, { width: 1440, height: 1000 }, 1.4, ".iv__stage");
+  const png = await page.locator(".iv__stage").screenshot();
+  await sharp(png).resize(1200).webp({ quality: 72, smartSubsample: true }).toFile(join(out, `${slug}.webp`));
+  await page.close();
+  console.log(`wrote public/images/sensing/${slug}.webp`);
 }
 
 await browser.close();
