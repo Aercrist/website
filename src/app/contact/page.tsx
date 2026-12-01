@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/CopyButton";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { PageFrame } from "@/components/PageFrame";
 
 const CONTACT = "partners@aercrist.com";
 const MAILTO = `mailto:${CONTACT}?subject=Aercrist`;
@@ -23,10 +22,9 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <>
+    <PageFrame tone="night">
       <section className="hero band-night hero--mast">
         <div className="container">
-          <SiteHeader current="Contact" />
           <div className="cols hero__grid">
             <h1>Contact.</h1>
             <div className="hero__side">
@@ -48,7 +46,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-      <SiteFooter />
-    </>
+    </PageFrame>
   );
 }

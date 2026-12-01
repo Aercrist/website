@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFrame } from "@/components/PageFrame";
 import Image from "next/image";
 import Link from "next/link";
 import { D } from "./data";
@@ -145,6 +146,7 @@ const VECTORS = [
 
 export default function Page() {
   return (
+    <PageFrame tone="paper">
     <article className="note">
       <script
         type="application/ld+json"
@@ -955,5 +957,6 @@ export default function Page() {
         </p>
       </div>
     </article>
+    </PageFrame>
   );
 }

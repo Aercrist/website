@@ -3,8 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { PageFrame } from "@/components/PageFrame";
 import { cn } from "@/lib/silicon/cn";
 
 // The kit's brand fonts, loaded only here so the specimens show the real faces.
@@ -139,10 +138,9 @@ function label(colour: string) {
 
 export default function PressPage() {
   return (
-    <>
+    <PageFrame tone="night">
       <section className="hero band-night hero--mast">
         <div className="container">
-          <SiteHeader current="Press" />
           <div className="cols hero__grid">
           <h1>Press and media kit.</h1>
           <div className="hero__side">
@@ -324,7 +322,6 @@ export default function PressPage() {
           </div>
         </div>
       </section>
-      <SiteFooter />
-    </>
+    </PageFrame>
   );
 }

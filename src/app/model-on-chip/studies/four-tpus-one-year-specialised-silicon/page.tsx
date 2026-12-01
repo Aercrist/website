@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFrame } from "@/components/PageFrame";
 import Image from "next/image";
 import { Spectrum } from "@/components/blog/Spectrum";
 import {
@@ -493,6 +494,7 @@ export default function Post() {
   };
 
   return (
+    <PageFrame tone="night">
     <article className="post">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="post-progress" aria-hidden />
@@ -1051,5 +1053,6 @@ export default function Post() {
         </div>
       </section>
     </article>
+    </PageFrame>
   );
 }
