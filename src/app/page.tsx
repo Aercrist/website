@@ -1,208 +1,160 @@
-/* eslint-disable @next/next/no-img-element */
+import type { Metadata } from "next";
 import Link from "next/link";
-import { CopyButton } from "@/components/CopyButton";
-import { SiteNav } from "@/components/SiteNav";
-import { InferenceField } from "@/components/home/InferenceField";
-import { StoryBody, StoryIntro } from "@/components/home/Story";
-import { POSTS } from "./blog/posts";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 
-/* The home page is the landing story (src/components/home/Story.tsx), then an index: every page, post, file and contact on the site, one row each.
-   Posts come from ./blog/posts.ts; add a page by adding a row below. Public study repos go under "/research". */
+const SITE_URL = "https://aercrist.com";
+const TITLE = "Always-on sensing, on almost no power.";
+const DESCRIPTION =
+  "Aercrist builds tiny, intelligent sensing chips that listen, watch and feel all day and night, and only speak up when something matters.";
 
-const CONTACT = "partners@aercrist.com";
-const UPDATED = "2026-11-29";
-
-type Row = {
-  title: string;
-  description: string;
-  href: string;
-  tag: string;
-  /* internal pages use next/link; static files and other sites use a plain link */
-  kind: "page" | "static" | "external";
+export const metadata: Metadata = {
+  title: { absolute: `${TITLE} | Aercrist` },
+  description: DESCRIPTION,
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    type: "website",
+    siteName: "Aercrist",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
-type Section = { path: string; label: string; rows: Row[] };
-
-const SECTIONS: Section[] = [
+const STEPS = [
   {
-    path: "/blog",
-    label: "Writing",
-    rows: POSTS.map((post) => ({ ...post, tag: post.date, kind: "page" as const })),
+    term: "Sense",
+    detail: "Listen, watch and feel, including sound, vision, heat and radio, right where it happens.",
   },
   {
-    path: "/pages",
-    label: "Pages",
-    rows: [
-      { title: "About", description: "The company, what we do and who runs it.", href: "/about", tag: "page", kind: "page" },
-      { title: "Press kit", description: "Logos, colours, typography and approved descriptions.", href: "/press", tag: "page", kind: "page" },
-      {
-        title: "AI inference market map",
-        description: "Who builds inference silicon, and how they compare.",
-        href: "/market",
-        tag: "page",
-        kind: "static",
-      },
-    ],
+    term: "Understand",
+    detail: "Make sense of it on the chip, and only speak up when something matters.",
   },
   {
-    path: "/research",
-    label: "Research",
-    rows: [
-      {
-        title: "Ternary Bonsai 2.5 27B hardware study",
-        description: "Ternary lanes, multipliers and Hadamard units laid out on ASAP7, and a per-token budget, open on GitHub.",
-        href: "https://github.com/Aercrist/bonsai27-core-study",
-        tag: "github",
-        kind: "external",
-      },
-      {
-        title: "Inkling 2 Small hardware study",
-        description: "The NVFP4 dot-product block built two ways, laid out on ASAP7, open on GitHub.",
-        href: "https://github.com/Aercrist/inkling2-core-study",
-        tag: "github",
-        kind: "external",
-      },
-      {
-        title: "DeepSeek-V4.1 accelerator study",
-        description: "Simulator, calibration and router RTL, open on GitHub.",
-        href: "https://github.com/Aercrist/dsv41-accel-study",
-        tag: "github",
-        kind: "external",
-      },
-    ],
-  },
-  {
-    path: "/files",
-    label: "Files",
-    rows: [
-      {
-        title: "Brand quick reference",
-        description: "The brand on one page.",
-        href: "/press/aercrist-brand-quick-reference.pdf",
-        tag: "pdf",
-        kind: "static",
-      },
-      { title: "Media kit", description: "Every logo in every colourway.", href: "/press/aercrist-media-kit.zip", tag: "zip", kind: "static" },
-      { title: "Sitemap", description: "Every public URL, for machines.", href: "/sitemap.xml", tag: "xml", kind: "static" },
-    ],
+    term: "Act",
+    detail: "Send an alert to a phone, dashboard or notification system, or feed a system that responds.",
   },
 ];
 
-const SOCIAL: Row = {
-  title: "Ben Blaine on X",
-  description: "@benblainex, founder and CEO.",
-  href: "https://x.com/benblainex",
-  tag: "x.com",
-  kind: "external",
-};
-
-/* "/blog" -> "blog": the id each index section carries, so links such as /#research land on it. */
-const anchor = (path: string) => path.slice(1);
-
-function Arrow({ external }: { external: boolean }) {
-  return (
-    <svg className="home-row__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden>
-      {external ? <path d="M5 11l6-6M6 5h5v5" /> : <path d="M3 8h10M9 4l4 4-4 4" />}
-    </svg>
-  );
-}
-
-function RowBody({ row }: { row: Row }) {
-  return (
-    <>
-      <span className="home-row__text">
-        <span className="home-row__title">{row.title}</span>
-        <span className="home-row__desc">{row.description}</span>
-      </span>
-      <kbd className="home-row__tag">{row.tag}</kbd>
-      <Arrow external={row.kind === "external"} />
-    </>
-  );
-}
-
-function RowLink({ row }: { row: Row }) {
-  if (row.kind === "page") {
-    return (
-      <Link href={row.href} className="home-row">
-        <RowBody row={row} />
-      </Link>
-    );
-  }
-  const external = row.kind === "external";
-  return (
-    <a
-      href={row.href}
-      className="home-row"
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
-      <RowBody row={row} />
-      {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
-    </a>
-  );
-}
+const INDUSTRIES = [
+  "Medical",
+  "In-store security",
+  "Airport security",
+  "Mining",
+  "Construction",
+  "Oil, gas and petrochemical leak detection",
+  "Water utilities and pipe monitoring",
+  "Agriculture",
+  "Manufacturing machinery health",
+  "Railway track monitoring",
+  "Smart buildings and facilities management",
+  "Environmental and wildfire monitoring",
+  "Ports and shipping container monitoring",
+];
 
 export default function Page() {
   return (
-    <div className="home">
-      <header className="home-head">
-        <div className="home-head__logo">
-          <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
+    <>
+      <section className="hero band-night hero--mast">
+        <div className="container">
+          <SiteHeader current="Sensing" />
+          <div className="cols hero__grid">
+            <h1>{TITLE}</h1>
+            <div className="hero__side">
+              <p className="lead">{DESCRIPTION}</p>
+              <div className="hero__actions">
+                <Link href="/contact" className="btn btn--accent">
+                  Tell us what you need to sense
+                </Link>
+                <Link href="/model-on-chip" className="btn">
+                  Model on Chip →
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
-        <p className="home-head__meta">Aercrist, Inc. · Delaware</p>
-        <SiteNav />
-      </header>
+      </section>
 
-      <StoryIntro />
-
-      <InferenceField />
-
-      <StoryBody />
-
-      {SECTIONS.map((section) => (
-        <section key={section.path} id={anchor(section.path)} className="home-sec" aria-labelledby={`sec-${section.label}`}>
-          <h2 id={`sec-${section.label}`} className="home-sec__head">
-            <span className="home-sec__path">{section.path}</span>
-            <span className="home-sec__label">{section.label}</span>
+      <section className="section" aria-labelledby="what-it-does">
+        <div className="container cols head-split">
+          <h2 id="what-it-does" className="section__head">
+            What it does
           </h2>
-          <ul className="home-list">
-            {section.rows.map((row) => (
-              <li key={row.href}>
-                <RowLink row={row} />
+          <p className="lead">
+            Our chips sense any input, including sound, vision, heat and radio, and make sense of it right where it
+            happens. They run for months on a small battery or solar panel, so they can go almost anywhere without
+            cabling.
+          </p>
+        </div>
+      </section>
+
+      <section className="section band-well" aria-labelledby="how-it-fits">
+        <div className="container cols head-split">
+          <h2 id="how-it-fits" className="section__head">
+            How it fits
+          </h2>
+          <p className="lead">
+            Each node sends an alert straight to your phone, dashboard or notification system. It can also feed a
+            larger system that responds automatically, like shutting a valve, stopping a machine or sending a crew.
+          </p>
+        </div>
+      </section>
+
+      <section className="section band-night" aria-labelledby="sense-understand-act">
+        <div className="container cols how">
+          <div className="how__head">
+            <h2 id="sense-understand-act" className="section__head">
+              Sense, understand, act.
+            </h2>
+          </div>
+          <ol className="steps">
+            {STEPS.map((step, index) => (
+              <li key={step.term}>
+                <span className="steps__number" aria-hidden>
+                  {index + 1}
+                </span>
+                <h3>{step.term}</h3>
+                <p>{step.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="industries" className="section" aria-labelledby="industries-heading">
+        <div className="container">
+          <h2 id="industries-heading" className="section__head">
+            Industries
+          </h2>
+          <ul className="industries">
+            {INDUSTRIES.map((name) => (
+              <li key={name}>
+                <h3>{name}</h3>
               </li>
             ))}
           </ul>
-        </section>
-      ))}
-
-      <section id="contact" className="home-sec" aria-labelledby="sec-contact">
-        <h2 id="sec-contact" className="home-sec__head">
-          <span className="home-sec__path">/contact</span>
-          <span className="home-sec__label">Contact</span>
-        </h2>
-        <ul className="home-list">
-          <li className="home-mail">
-            <a href={`mailto:${CONTACT}?subject=Aercrist`} className="home-row">
-              <span className="home-row__text">
-                <span className="home-row__title">{CONTACT}</span>
-                <span className="home-row__desc">Tell us what you run. Ben reads and replies to every message himself.</span>
-              </span>
-              <kbd className="home-row__tag">mail</kbd>
-              <Arrow external={false} />
-            </a>
-            <CopyButton text={CONTACT} label="email address" />
-          </li>
-          <li>
-            <RowLink row={SOCIAL} />
-          </li>
-        </ul>
+        </div>
       </section>
 
-      <footer className="home-foot">
-        <span>© 2026 Aercrist, Inc.</span>
-        <span>
-          last updated <time dateTime={UPDATED}>{UPDATED}</time>
-        </span>
-      </footer>
-    </div>
+      <section className="section band-night" aria-labelledby="close-line">
+        <div className="container">
+          <h2 id="close-line" className="close-line">
+            If something needs watching all the time, we can make it cheap enough to watch.
+          </h2>
+          <div className="hero__actions">
+            <Link href="/contact" className="btn btn--accent">
+              Tell us what you need to sense
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </>
   );
 }

@@ -18,7 +18,7 @@ const RULE = "#203930";
 const STOPS = ["GPU", "Workload", "Role", "Architecture", "One model"];
 
 export default async function OpengraphImage() {
-  const fonts = join(process.cwd(), "src/app/blog/_og");
+  const fonts = join(process.cwd(), "src/app/model-on-chip/studies/_og");
   const [light, mono, logo] = await Promise.all([
     readFile(join(fonts, "ibm-plex-sans-latin-300-normal.woff")),
     readFile(join(fonts, "ibm-plex-mono-latin-400-normal.woff")),

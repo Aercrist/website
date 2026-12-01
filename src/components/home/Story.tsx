@@ -9,9 +9,9 @@ import { DesignSpace } from "./DesignSpace";
 
 const MAILTO = "mailto:partners@aercrist.com?subject=Tell%20us%20what%20you%20run";
 
-const DSV41 = "/blog/deepseek-v41-flash-decode-silicon";
-const INKLING = "/blog/inkling-2-small-inner-loop-silicon";
-const BONSAI = "/blog/ternary-bonsai-27b-silicon";
+const DSV41 = "/model-on-chip/studies/deepseek-v41-flash-decode-silicon";
+const INKLING = "/model-on-chip/studies/inkling-2-small-inner-loop-silicon";
+const BONSAI = "/model-on-chip/studies/ternary-bonsai-27b-silicon";
 
 export function StoryIntro() {
   return (

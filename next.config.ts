@@ -6,6 +6,8 @@ const SHARE_CARDS = ["/aercrist-card.jpg", "/aercrist-share.jpg", "/aercrist-og.
 // Pages hidden while in stealth. Empty since 15 Nov 2026: the home page is an index of every public page.
 const STEALTH_REDIRECTS: string[] = [];
 
+const STUDIES = "/model-on-chip/studies";
+
 const nextConfig: NextConfig = {
   // Press photographs in blog posts, served through the image optimiser from each maker's newsroom.
   images: {
@@ -22,20 +24,55 @@ const nextConfig: NextConfig = {
     return [
       ...STEALTH_REDIRECTS.map((source) => ({ source, destination: "/", permanent: false })),
       // The first Inkling 2 Small post (15 Nov 2026), replaced by the technical note on 26 Nov 2026.
-      { source: "/blog/inkling-2-small-on-purpose-built-silicon", destination: "/blog/inkling-2-small-inner-loop-silicon", permanent: true },
+      {
+        source: "/blog/inkling-2-small-on-purpose-built-silicon",
+        destination: `${STUDIES}/inkling-2-small-inner-loop-silicon`,
+        permanent: true,
+      },
       // The technical note's first URL (26 Nov 2026), renamed for sharing on 28 Nov 2026.
-      { source: "/blog/nvfp4-dot-product-lane-asap7", destination: "/blog/inkling-2-small-inner-loop-silicon", permanent: true },
+      {
+        source: "/blog/nvfp4-dot-product-lane-asap7",
+        destination: `${STUDIES}/inkling-2-small-inner-loop-silicon`,
+        permanent: true,
+      },
       // The Bonsai write-up's preview URL (27 Nov 2026), already linked from the study's README.
-      { source: "/blog/ternary-bonsai-lane-asap7", destination: "/blog/ternary-bonsai-27b-silicon", permanent: true },
+      {
+        source: "/blog/ternary-bonsai-lane-asap7",
+        destination: `${STUDIES}/ternary-bonsai-27b-silicon`,
+        permanent: true,
+      },
+      // The study presentation, before the generic post redirect.
+      {
+        source: "/blog/ternary-bonsai-27b-silicon/presentation",
+        destination: `${STUDIES}/ternary-bonsai-27b-silicon/presentation`,
+        permanent: true,
+      },
+      {
+        source: "/blog/ternary-bonsai-27b-silicon/presentation/",
+        destination: `${STUDIES}/ternary-bonsai-27b-silicon/presentation`,
+        permanent: true,
+      },
+      { source: "/blog", destination: STUDIES, permanent: true },
+      { source: "/blog/", destination: STUDIES, permanent: true },
+      { source: "/blog/:slug", destination: `${STUDIES}/:slug`, permanent: true },
+      { source: "/blog/:slug/", destination: `${STUDIES}/:slug`, permanent: true },
+      { source: "/market", destination: "/model-on-chip/market", permanent: true },
+      { source: "/market/", destination: "/model-on-chip/market", permanent: true },
     ];
   },
   // The AI inference market map and the Ternary Bonsai presentation are self-contained pages in public.
   async rewrites() {
     return [
-      { source: "/market", destination: "/market/index.html" },
-      { source: "/market/", destination: "/market/index.html" },
-      { source: "/blog/ternary-bonsai-27b-silicon/presentation", destination: "/presentations/ternary-bonsai-27b/index.html" },
-      { source: "/blog/ternary-bonsai-27b-silicon/presentation/", destination: "/presentations/ternary-bonsai-27b/index.html" },
+      { source: "/model-on-chip/market", destination: "/market/index.html" },
+      { source: "/model-on-chip/market/", destination: "/market/index.html" },
+      {
+        source: "/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation",
+        destination: "/presentations/ternary-bonsai-27b/index.html",
+      },
+      {
+        source: "/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation/",
+        destination: "/presentations/ternary-bonsai-27b/index.html",
+      },
     ];
   },
   async headers() {

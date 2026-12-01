@@ -1,16 +1,19 @@
 import Link from "next/link";
 
-/* The site's one navigation row, under the logo on the home page and the blog index. Four links, plain words.
-   Research and Contact are sections of the home page's index. */
+/* The site's one navigation row. Industries is a section of the sensing homepage. */
 
 const LINKS = [
-  { label: "Blog", href: "/blog" },
-  { label: "Research", href: "/#research" },
+  { label: "Sensing", href: "/" },
+  { label: "Industries", href: "/#industries" },
+  { label: "Model on Chip", href: "/model-on-chip" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Press", href: "/press" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
-export function SiteNav({ current }: { current?: (typeof LINKS)[number]["label"] }) {
+export type NavLabel = (typeof LINKS)[number]["label"];
+
+export function SiteNav({ current }: { current?: NavLabel }) {
   return (
     <nav className="home-jump" aria-label="Main">
       <ul>

@@ -15,7 +15,7 @@ import {
 } from "@/components/blog/figures";
 import "../post.css";
 
-const URL = "https://aercrist.com/blog/four-tpus-one-year-specialised-silicon";
+const URL = "https://aercrist.com/model-on-chip/studies/four-tpus-one-year-specialised-silicon";
 const TITLE = "Four TPUs in one year: Google just showed where AI silicon is going";
 const DESCRIPTION =
   "Google's TPU 8tx and 8i Max make the case: the closer silicon gets to the workload, the cheaper every token. Here is where that road ends.";
@@ -504,7 +504,7 @@ export default function Post() {
         <div className="container cols post-hero__grid relative">
           <div className="post-hero__text">
             <p className="post-eyebrow">
-              Blog · <time dateTime={PUBLISHED}>9 November 2026</time> · 12 minute read
+              Studies · <time dateTime={PUBLISHED}>9 November 2026</time> · 12 minute read
             </p>
             <h1>{TITLE}</h1>
             <p className="lead">

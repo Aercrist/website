@@ -11,14 +11,14 @@ import "../note.css";
    committed result files of Aercrist/bonsai27-core-study); docs/studies/bonsai-note-factsheet.md has
    one row per number with its source. The layout picture is a render of the routed R2 run at 920 ps. */
 
-const URL = "https://aercrist.com/blog/ternary-bonsai-27b-silicon";
+const URL = "https://aercrist.com/model-on-chip/studies/ternary-bonsai-27b-silicon";
 const PUBLISHED = "2026-11-29";
 const STUDY = "https://github.com/Aercrist/bonsai27-core-study";
 const MODEL = "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF";
-const INKLING = "/blog/inkling-2-small-inner-loop-silicon";
+const INKLING = "/model-on-chip/studies/inkling-2-small-inner-loop-silicon";
 const NOTE_ANCHOR = "#technical-note";
 // The study as a presentation: public/presentations/ternary-bonsai-27b, served here by a rewrite in next.config.ts.
-const PRESENTATION = "/blog/ternary-bonsai-27b-silicon/presentation";
+const PRESENTATION = "/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation";
 const DECK_ANCHOR = "#presentation";
 const TITLE = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
 const SUBTITLE = `A research experiment with a ${D.ptqBits}-bit language model on an open 7 nm kit, with the full technical note`;
@@ -85,8 +85,8 @@ export default function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <div className="note__col">
-        <Link href="/blog" className="note__home">
-          Aercrist · Blog
+        <Link href="/model-on-chip/studies" className="note__home">
+          Aercrist · Studies
         </Link>
         <p className="note__meta">
           <time dateTime={PUBLISHED}>29 November 2026</time> · Ben Blaine

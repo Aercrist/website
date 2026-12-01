@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-/* The share card for this post: the night ground, the lockup, the headline and the four
-   headline figures. Rendered once at build time from the post's generated data. */
+/* The share card for this note: the night ground, the lockup, the title and one plain line that
+   says what the numbers are. Rendered once at build time from the note's generated data. */
 
 import { D } from "./data";
 
-export const alt = "We designed a decode chip for DeepSeek-V4.1-Flash";
+export const alt = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,15 +16,8 @@ const MIST = "#b8cec6";
 const ACCENT = "#01be75";
 const RULE = "#203930";
 
-const FIGURES = [
-  { value: D.chipGain, label: "FASTER FOR ONE USER" },
-  { value: D.tpj, label: "TOKENS PER JOULE" },
-  { value: D.cost, label: "LOWER COST PER TOKEN" },
-  { value: D.routerMatch, label: "ROUTER RTL MATCHES" },
-];
-
 export default async function OpengraphImage() {
-  const fonts = join(process.cwd(), "src/app/blog/_og");
+  const fonts = join(process.cwd(), "src/app/model-on-chip/studies/_og");
   const [light, mono, logo] = await Promise.all([
     readFile(join(fonts, "ibm-plex-sans-latin-300-normal.woff")),
     readFile(join(fonts, "ibm-plex-mono-latin-400-normal.woff")),
@@ -59,32 +52,38 @@ export default async function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 2.5, color: ACCENT }}>
-            17 NOVEMBER 2026 · MODELED AGAINST GB300 GPUS
+            29 NOVEMBER 2026
           </div>
           <div
             style={{
               display: "flex",
               marginTop: 20,
               maxWidth: 1040,
-              fontSize: 62,
+              fontSize: 58,
               fontWeight: 300,
               letterSpacing: -2.1,
               lineHeight: 1.06,
             }}
           >
-            We designed a decode chip for DeepSeek-V4.1-Flash
+            We designed hardware around PrismML’s Ternary Bonsai to see what it changes
+          </div>
+          <div style={{ display: "flex", marginTop: 18, maxWidth: 1040, fontSize: 28, fontWeight: 300, lineHeight: 1.2, opacity: 0.75 }}>
+            A research experiment with a 1.75-bit language model on an open 7 nm kit, with the full technical note
           </div>
         </div>
 
-        <div style={{ display: "flex", borderTop: `1px solid ${RULE}`, paddingTop: 24 }}>
-          {FIGURES.map((f) => (
-            <div key={f.label} style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-              <div style={{ display: "flex", fontSize: 54, fontWeight: 300, color: MINT }}>{f.value}</div>
-              <div style={{ display: "flex", marginTop: 8, fontFamily: "PlexMono", fontSize: 15, letterSpacing: 1.5, color: MIST }}>
-                {f.label}
-              </div>
-            </div>
-          ))}
+        <div
+          style={{
+            display: "flex",
+            borderTop: `1px solid ${RULE}`,
+            paddingTop: 24,
+            fontFamily: "PlexMono",
+            fontSize: 20,
+            letterSpacing: 1.5,
+            color: MIST,
+          }}
+        >
+          {`${D.lanesR1} LANES IN ${D.laneAreaMm2} MM² · ${D.eD1} AND ${D.eD2} MJ PER TOKEN · OPEN PREDICTIVE KIT, NO SILICON`}
         </div>
       </div>
     ),

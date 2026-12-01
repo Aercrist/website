@@ -6,14 +6,14 @@ import { POSTS } from "./posts";
 
 /* The blog index: every post, newest first, in the same rows as the home page. */
 
-const URL = "https://aercrist.com/blog";
+const URL = "https://aercrist.com/model-on-chip/studies";
 const DESCRIPTION = "Open hardware studies and notes on silicon for AI inference, from Aercrist.";
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: "Studies",
   description: DESCRIPTION,
   alternates: { canonical: URL },
-  openGraph: { type: "website", siteName: "Aercrist", title: "Blog | Aercrist", description: DESCRIPTION, url: URL },
+  openGraph: { type: "website", siteName: "Aercrist", title: "Studies | Aercrist", description: DESCRIPTION, url: URL },
 };
 
 export default function BlogIndex() {
@@ -25,15 +25,15 @@ export default function BlogIndex() {
             <img src="/press/logos/aercrist-lockup-black.svg" alt="Aercrist" width={2454} height={820} />
           </Link>
         </p>
-        <SiteNav current="Blog" />
-        <h1 className="home-head__line">Blog</h1>
+        <SiteNav current="Model on Chip" />
+        <h1 className="home-head__line">Studies</h1>
         <p className="home-head__meta">Open hardware studies and notes on silicon for AI inference.</p>
       </header>
 
       <section className="home-sec" aria-labelledby="sec-posts">
         <h2 id="sec-posts" className="home-sec__head">
-          <span className="home-sec__path">/blog</span>
-          <span className="home-sec__label">{POSTS.length} posts</span>
+          <span className="home-sec__path">/model-on-chip/studies</span>
+          <span className="home-sec__label">{POSTS.length} studies</span>
         </h2>
         <ul className="home-list">
           {POSTS.map((post) => (

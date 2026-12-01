@@ -15,8 +15,9 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const TITLE = "Aercrist";
-const HEADLINE = "Aercrist";
-const DESCRIPTION = "Custom ASICs for companies that build their own AI models. Faster inference, with your IP protected in silicon.";
+const HEADLINE = "Always-on sensing, on almost no power.";
+const DESCRIPTION =
+  "Aercrist builds tiny, intelligent sensing chips that listen, watch and feel all day and night, and only speak up when something matters.";
 const SITE_URL = "https://aercrist.com";
 
 export const metadata: Metadata = {

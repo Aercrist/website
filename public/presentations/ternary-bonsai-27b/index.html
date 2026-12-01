@@ -6,12 +6,12 @@
 <title>Ternary Bonsai on silicon: the presentation | Aercrist</title>
 <meta name="description" content="The Ternary Bonsai 2.5 27B hardware study as a presentation: the ternary lane, its routed layout, where the energy of a token goes, tiled SRAM, weights frozen into logic, and the predictions we froze first.">
 <meta name="theme-color" content="#02040a">
-<link rel="canonical" href="https://aercrist.com/blog/ternary-bonsai-27b-silicon/presentation">
+<link rel="canonical" href="https://aercrist.com/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aercrist">
 <meta property="og:title" content="Ternary Bonsai on silicon: the presentation | Aercrist">
 <meta property="og:description" content="The Ternary Bonsai 2.5 27B hardware study as a presentation: the ternary lane, its routed layout, where the energy of a token goes, tiled SRAM, weights frozen into logic, and the predictions we froze first.">
-<meta property="og:url" content="https://aercrist.com/blog/ternary-bonsai-27b-silicon/presentation">
+<meta property="og:url" content="https://aercrist.com/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation">
 <meta property="og:image" content="https://aercrist.com/presentations/ternary-bonsai-27b/card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -75,7 +75,7 @@ const RICH={c:C.cy,g:C.gr,m:C.mg,a:C.am,o:C.or,d:C.dim,w:C.ink,v:C.vi,l:C.leak,k
 const F={disp:'"Chakra Petch","Segoe UI",system-ui,sans-serif',mono:'"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace',jp:'"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EMBED=new URLSearchParams(location.search).has('embed');
-const NOTE_URL='https://aercrist.com/blog/ternary-bonsai-27b-silicon',REPO_URL='https://github.com/Aercrist/bonsai27-core-study';
+const NOTE_URL='https://aercrist.com/model-on-chip/studies/ternary-bonsai-27b-silicon',REPO_URL='https://github.com/Aercrist/bonsai27-core-study';
 const ON_SITE=/(^|\.)aercrist\.com$/.test(location.hostname);
 const COARSE=matchMedia('(pointer: coarse)').matches;
 let VW=1920,VH=1080,WIDE=true,SC=1,EPOCH=0,DPR=1;
@@ -1121,7 +1121,7 @@ function toggleOver(){if(over){over.remove();over=null;canvas.focus();return;}ov
   UI.append(over);const cur=over.querySelector('[aria-current=true]');cur&&cur.focus();}
 function updateLinks(){
   const show=scenes[deck.i]&&scenes[deck.i].def.id==='end';
-  if(show&&!links){links=el('links');[['Technical note','aercrist.com/blog/ternary-bonsai-27b-silicon',EMBED?NOTE_URL+'#technical-note':NOTE_URL,EMBED?'_top':ON_SITE?'_self':'_blank'],['Repository','github.com/Aercrist/bonsai27-core-study',REPO_URL,'_blank']].forEach(([l,t,h,tg])=>{const a=document.createElement('a');a.href=h;a.target=tg;a.rel='noopener';const s=document.createElement('span');s.textContent=l;a.append(s,document.createTextNode(t));a.addEventListener('pointerup',e=>e.stopPropagation());a.addEventListener('pointerdown',e=>e.stopPropagation());links.append(a);});links.style.opacity=0;UI.append(links);placeLinks();setTimeout(()=>links&&(links.style.opacity=1),1400);}
+  if(show&&!links){links=el('links');[['Technical note','aercrist.com/model-on-chip/studies/ternary-bonsai-27b-silicon',EMBED?NOTE_URL+'#technical-note':NOTE_URL,EMBED?'_top':ON_SITE?'_self':'_blank'],['Repository','github.com/Aercrist/bonsai27-core-study',REPO_URL,'_blank']].forEach(([l,t,h,tg])=>{const a=document.createElement('a');a.href=h;a.target=tg;a.rel='noopener';const s=document.createElement('span');s.textContent=l;a.append(s,document.createTextNode(t));a.addEventListener('pointerup',e=>e.stopPropagation());a.addEventListener('pointerdown',e=>e.stopPropagation());links.append(a);});links.style.opacity=0;UI.append(links);placeLinks();setTimeout(()=>links&&(links.style.opacity=1),1400);}
   else if(!show&&links){links.remove();links=null;}
 }
 function placeLinks(){if(!links)return;const sc=scenes[deck.i];const k=innerHeight/VH;const m=sc.mx()*k;links.style.left=Math.max(16,m)+'px';links.style.right='16px';links.style.top=Math.min(innerHeight-130,(sc.textBottom+10)*k)+'px';}

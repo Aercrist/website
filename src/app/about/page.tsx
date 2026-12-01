@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const MAILTO = "mailto:partners@aercrist.com?subject=Aercrist";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Aercrist is a team of neuromorphic hardware engineers and company builders. We design AI cores around a company's own model, measured on that model before any silicon.",
+    "Always-on sensing chips and systems, and custom chips for AI models.",
   alternates: { canonical: "https://aercrist.com/about" },
 };
 
@@ -15,7 +17,7 @@ const FACTS: { term: string; detail: string; href?: string }[] = [
   { term: "Based in", detail: "Cape Town, South Africa" },
   { term: "Team", detail: "Neuromorphic core designers, with tape-outs behind them" },
   { term: "CEO", detail: "Ben Blaine", href: "https://x.com/benblainex" },
-  { term: "What we do", detail: "AI cores designed around a company's own model" },
+  { term: "What we do", detail: "Always-on sensing chips and systems, and custom chips for AI models." },
   { term: "Website", detail: "aercrist.com", href: "https://aercrist.com" },
   { term: "Contact", detail: "partners@aercrist.com", href: MAILTO },
   { term: "Social", detail: "@benblainex", href: "https://x.com/benblainex" },
@@ -40,22 +42,24 @@ export default function AboutPage() {
       addressLocality: "Cape Town",
       addressCountry: "ZA",
     },
-    description:
-      "Aercrist designs AI cores around a company's own model, measured on that model before any silicon. The cores load the customer's weights, so a retrain runs on the cores they already have.",
+    description: "Always-on sensing chips and systems, and custom chips for AI models.",
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="hero band-night">
-        <div className="container cols hero__grid">
+      <section className="hero band-night hero--mast">
+        <div className="container">
+          <SiteHeader current="About" />
+          <div className="cols hero__grid">
           <h1>About Aercrist.</h1>
           <div className="hero__side">
             <p className="lead">
               We are neuromorphic hardware engineers and company builders. We design AI cores around a company&apos;s
               own model, and take them from study to silicon.
             </p>
+          </div>
           </div>
         </div>
       </section>
@@ -185,6 +189,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </>
   );
 }

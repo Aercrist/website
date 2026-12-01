@@ -8,7 +8,7 @@ import "../post.css";
    (Aercrist/dsv41-accel-study). Chip and software figures are modeled; figures marked measured are
    the ones Baseten publishes for deepseek-ultrafast. */
 
-const URL = "https://aercrist.com/blog/deepseek-v41-flash-decode-silicon";
+const URL = "https://aercrist.com/model-on-chip/studies/deepseek-v41-flash-decode-silicon";
 const STUDY = "https://github.com/Aercrist/dsv41-accel-study";
 const ENGINE = "https://github.com/basetenlabs/deepseek-ultrafast";
 const TITLE = "We designed a decode chip for DeepSeek-V4.1-Flash";
@@ -115,7 +115,7 @@ export default function Post() {
         <div className="container cols post-hero__grid relative">
           <div className="post-hero__text">
             <p className="post-eyebrow">
-              Blog · <time dateTime={PUBLISHED}>17 November 2026</time> · 6 minute read
+              Studies · <time dateTime={PUBLISHED}>17 November 2026</time> · 6 minute read
             </p>
             <h1>{TITLE}</h1>
             <p className="lead">

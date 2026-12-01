@@ -6,7 +6,7 @@ import { ImageResponse } from "next/og";
 
 import { D } from "./data";
 
-export const alt = "We designed hardware around PrismML’s Ternary Bonsai to see what it changes";
+export const alt = "We laid out the inner loop of Thinking Machines’ Inkling 2 Small";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ const ACCENT = "#01be75";
 const RULE = "#203930";
 
 export default async function OpengraphImage() {
-  const fonts = join(process.cwd(), "src/app/blog/_og");
+  const fonts = join(process.cwd(), "src/app/model-on-chip/studies/_og");
   const [light, mono, logo] = await Promise.all([
     readFile(join(fonts, "ibm-plex-sans-latin-300-normal.woff")),
     readFile(join(fonts, "ibm-plex-mono-latin-400-normal.woff")),
@@ -52,7 +52,7 @@ export default async function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 2.5, color: ACCENT }}>
-            29 NOVEMBER 2026
+            TECHNICAL NOTE · 26 NOVEMBER 2026
           </div>
           <div
             style={{
@@ -65,10 +65,10 @@ export default async function OpengraphImage() {
               lineHeight: 1.06,
             }}
           >
-            We designed hardware around PrismML’s Ternary Bonsai to see what it changes
+            We laid out the inner loop of Thinking Machines’ Inkling 2 Small
           </div>
           <div style={{ display: "flex", marginTop: 18, maxWidth: 1040, fontSize: 28, fontWeight: 300, lineHeight: 1.2, opacity: 0.75 }}>
-            A research experiment with a 1.75-bit language model on an open 7 nm kit, with the full technical note
+            Float versus exact accumulation in an NVFP4 dot-product block on ASAP7
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default async function OpengraphImage() {
             color: MIST,
           }}
         >
-          {`${D.lanesR1} LANES IN ${D.laneAreaMm2} MM² · ${D.eD1} AND ${D.eD2} MJ PER TOKEN · OPEN PREDICTIVE KIT, NO SILICON`}
+          {`TWO VERSIONS AFTER ROUTING · ${D.rbPs} PS AND ${D.fbPs} PS · OPEN PREDICTIVE KIT, NO SILICON`}
         </div>
       </div>
     ),

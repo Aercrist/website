@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
    figure carries a sentence that says what it shows. The engine and pretext load in their own chunk, only when the
    field nears the viewport, so the index paints exactly as fast as before. */
 
-const STUDY = "/blog/inkling-2-small-inner-loop-silicon";
+const STUDY = "/model-on-chip/studies/inkling-2-small-inner-loop-silicon";
 
 export function InferenceField() {
   const figure = useRef<HTMLElement>(null);

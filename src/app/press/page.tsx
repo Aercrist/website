@@ -3,6 +3,8 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { cn } from "@/lib/silicon/cn";
 
 // The kit's brand fonts, loaded only here so the specimens show the real faces.
@@ -19,7 +21,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://aercrist.com/press" },
 };
 
-/* Approved copy from the media kit, published verbatim. */
+/* Sensing first, then the Model on Chip lines. Approved copy, published verbatim. */
+const SENSING = [
+  { label: "One line", text: "Always-on sensing, on almost no power." },
+  {
+    label: "Short",
+    text: "Aercrist builds tiny, intelligent sensing chips that listen, watch and feel all day and night, and only speak up when something matters.",
+  },
+  {
+    label: "What we do",
+    text: "Always-on sensing chips and systems, and custom chips for AI models.",
+  },
+];
+
 const DESCRIPTIONS = [
   { label: "One line", text: "Custom ASICs for companies that build their own AI models." },
   {
@@ -115,7 +129,7 @@ const COLOURS = [
 const NAMES = [
   { term: "Legal name", detail: "Aercrist, Inc." },
   { term: "In copy", detail: "Always “Aercrist”" },
-  { term: "What it designs", detail: "Custom ASICs" },
+  { term: "What it designs", detail: "Always-on sensing chips and systems, and custom chips for AI models." },
   { term: "Website", detail: "aercrist.com" },
 ];
 
@@ -126,8 +140,10 @@ function label(colour: string) {
 export default function PressPage() {
   return (
     <>
-      <section className="hero band-night">
-        <div className="container cols hero__grid">
+      <section className="hero band-night hero--mast">
+        <div className="container">
+          <SiteHeader current="Press" />
+          <div className="cols hero__grid">
           <h1>Press and media kit.</h1>
           <div className="hero__side">
             <p className="lead">Logos, colours and approved descriptions of Aercrist, for editorial use.</p>
@@ -141,12 +157,31 @@ export default function PressPage() {
             </div>
             <p className="press__size">ZIP, 1.4 MB. PDF, 116 KB.</p>
           </div>
+          </div>
         </div>
       </section>
 
       <section className="doc__section">
         <div className="container cols">
-          <h2>Company descriptions</h2>
+          <h2>Company description</h2>
+          <div className="doc__body">
+            <p>Use these as written.</p>
+            {SENSING.map((item) => (
+              <div key={item.label} className="press__copy">
+                <div className="press__copy-head">
+                  <h3>{item.label}</h3>
+                  <CopyButton text={item.text} label={`the ${item.label.toLowerCase()} description`} />
+                </div>
+                <p>{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="doc__section">
+        <div className="container cols">
+          <h2>Model on Chip</h2>
           <div className="doc__body">
             <p>Use these as written.</p>
             {DESCRIPTIONS.map((item) => (
@@ -289,6 +324,7 @@ export default function PressPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </>
   );
 }
