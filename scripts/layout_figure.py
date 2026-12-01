@@ -3,7 +3,7 @@
 
   python3 scripts/layout_figure.py /path/to/6_final.def
 
-Output: src/app/blog/inkling-2-small-inner-loop-silicon/placement.ts, drawn by the page as an SVG.
+Output: src/app/model-on-chip/studies/inkling-2-small-inner-loop-silicon/placement.ts, drawn by the page as an SVG.
 Every flip-flop is assigned to a pipeline stage by its register name. The script stops if the
 counts per stage differ from the ones in the block's specification.
 """
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-OUT = SITE / "src/app/blog/inkling-2-small-inner-loop-silicon/placement.ts"
+OUT = SITE / "src/app/model-on-chip/studies/inkling-2-small-inner-loop-silicon/placement.ts"
 
 STAGE = {
     0: ["wc_q", "ws_q", "xc_q", "xs_q", "v0_q", "last0_q"],

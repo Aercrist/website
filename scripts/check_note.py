@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Check a built technical note: every number on the page must come from its generated data.
 
-  python3 scripts/check_note.py SLUG            trace the numbers of .next/server/app/blog/SLUG.html
+  python3 scripts/check_note.py SLUG            trace the numbers of .next/server/app/model-on-chip/studies/SLUG.html
   python3 scripts/check_note.py SLUG --text F   also write the page as plain text to F
 
 The page text is read from the built HTML (headings, paragraphs, lists, captions, table cells and
-the text inside drawings). A number passes when it is a value in src/app/blog/SLUG/data.ts, or part
+the text inside drawings). A number passes when it is a value in src/app/model-on-chip/studies/SLUG/data.ts, or part
 of a name listed in NAMES below (a format, a product, a standard), or one of the few literals in
 LITERALS, each with its reason. Both lists are kept per note (PER_SLUG). Anything else is reported
 and the script exits with 1.
@@ -119,7 +119,7 @@ REGISTER = re.compile(r"^\w+(\[\d+\])?, stage S\d$")
 
 
 def page_lines(slug: str):
-    html = (SITE / f".next/server/app/blog/{slug}.html").read_text()
+    html = (SITE / f".next/server/app/model-on-chip/studies/{slug}.html").read_text()
     t = Text()
     t.feed(html)
     t.flush()
@@ -161,7 +161,7 @@ def main() -> int:
     lines = page_lines(slug)
     if "--text" in sys.argv:
         Path(sys.argv[sys.argv.index("--text") + 1]).write_text(as_text(lines))
-    data = (SITE / f"src/app/blog/{DATA_OF.get(slug, slug)}/data.ts").read_text()
+    data = (SITE / f"src/app/model-on-chip/studies/{DATA_OF.get(slug, slug)}/data.ts").read_text()
     D = json.loads(data[data.index("{", data.index("export const D")): data.rindex("}") + 1])
     allowed: set[str] = set()
     for v in D.values():

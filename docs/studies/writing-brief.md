@@ -76,7 +76,7 @@ every sentence short and of the same length, no sentence long enough to carry a 
 ## Checks before a note goes to the user
 
 1. `python3 scripts/check_note.py SLUG`: every number on the built page is in the generated data.
-2. `python3 scripts/prose_stats.py lint .next/server/app/blog/SLUG.html --ref docs/studies/prose-reference.json`:
+2. `python3 scripts/prose_stats.py lint .next/server/app/model-on-chip/studies/SLUG.html --ref docs/studies/prose-reference.json`:
    the draft stays inside the range of the reference pages.
 3. Three cold reads by fresh agents that know nothing of the work: where would an engineer stop,
    which claim is not supported, which sentences read as machine-written. These are automated

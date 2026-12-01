@@ -46,7 +46,7 @@ export default async function OpengraphImage() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <img src={lockup} alt="" width={123} height={48} />
           <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 2.5, color: MIST }}>
-            AERCRIST.COM/BLOG
+            AERCRIST.COM
           </div>
         </div>
 
