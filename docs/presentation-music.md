@@ -1,6 +1,6 @@
 # The Ternary Bonsai presentation's music
 
-The presentation at `/blog/ternary-bonsai-27b-silicon/presentation` plays a generative background bed made in the browser by `public/presentations/ternary-bonsai-27b/music.js`. It is cold, clinical and a little unstable at every step, and it builds as the deck moves forward and releases as it moves back. Every sound is synthesised with the Web Audio API: no samples, no network, nothing to license. The mood takes after Radiohead's "Everything in Its Right Place"; the harmony and the vocal material are original.
+The presentation at `/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation` plays a generative background bed made in the browser by `public/presentations/ternary-bonsai-27b/music.js`. It is cold, clinical and a little unstable at every step, and it builds as the deck moves forward and releases as it moves back. Every sound is synthesised with the Web Audio API: no samples, no network, nothing to license. The mood takes after Radiohead's "Everything in Its Right Place"; the harmony and the vocal material are original.
 
 ## How the deck drives it
 

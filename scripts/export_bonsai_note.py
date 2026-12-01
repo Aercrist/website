@@ -9,7 +9,7 @@ Every file is read with `git show REV:path`, so only what is committed at REV co
 study's HEAD). Uncommitted changes in the checkout are ignored.
 
 Outputs:
-  src/app/blog/ternary-bonsai-27b-silicon/data.ts   every number the page shows
+  src/app/model-on-chip/studies/ternary-bonsai-27b-silicon/data.ts   every number the page shows
   docs/studies/bonsai-note-factsheet.md            one row per number: value with unit, meaning,
                                                    evidence class, source file and path
 
@@ -39,7 +39,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 SLUG = "ternary-bonsai-27b-silicon"
-OUT_TS = SITE / f"src/app/blog/{SLUG}/data.ts"
+OUT_TS = SITE / f"src/app/model-on-chip/studies/{SLUG}/data.ts"
 OUT_MD = SITE / "docs/studies/bonsai-note-factsheet.md"
 CLASSES = {"measured", "counted", "cited", "arithmetic", "estimated", "setting"}
 
