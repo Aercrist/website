@@ -79,7 +79,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Vibration", "Heat", "Radio"],
     text: "Nodes on containers feel a door open and watch the temperature of refrigerated boxes. A container that is opened, or starts to warm, is flagged to the yard.",
     alert: "Container flagged to the yard.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "airport",
@@ -88,7 +88,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Vibration", "Radio"],
     text: "Nodes on the perimeter fence feel it being climbed or cut, and listen for the radio of a drone. The control room is told where, and nothing else.",
     alert: "Perimeter disturbance. Control room alerted.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "manufacturing",
@@ -106,7 +106,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Vibration", "Sound"],
     text: "Nodes on tunnel walls feel the rock and listen for change. If the ground starts to move, the alert reaches people underground and on the surface.",
     alert: "Ground movement. Evacuation alert.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "construction",
@@ -115,7 +115,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Vibration", "Vision"],
     text: "Nodes on cranes and excavations feel tilt and strain and watch the exclusion zones. When something shifts, or a zone is entered, the site is told.",
     alert: "Site alert raised.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "agriculture",
@@ -124,7 +124,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Heat", "Sound"],
     text: "Nodes across a field watch the crop through the season. When one block starts to dry out, its irrigation valve opens, and only that one.",
     alert: "Block drying. Valve opening.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "wildfire",
@@ -142,7 +142,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Sound", "Heat"],
     text: "Nodes in plant rooms and under sinks listen for failing fans and watch for leaks. Facilities hear about a fault before the people in the building do.",
     alert: "Fault found. Facilities alerted.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "in-store",
@@ -151,7 +151,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Sound", "Vision"],
     text: "Nodes on shelves notice when stock is disturbed out of hours, or glass breaks. Staff get a message about what happened, not about who.",
     alert: "Shelf disturbed. Staff alerted.",
-    scene: false,
+    scene: true,
   },
   {
     slug: "medical",
@@ -160,7 +160,7 @@ export const USE_CASES: UseCase[] = [
     senses: ["Sound", "Vibration"],
     text: "Beside a bed, a node notices a fall or a change in breathing and calls a nurse. It sends an alert, not a diagnosis.",
     alert: "Nurse called.",
-    scene: false,
+    scene: true,
   },
 ];
 
