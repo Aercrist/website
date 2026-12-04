@@ -5,6 +5,13 @@ export type Post = { title: string; short: string; description: string; href: st
 
 export const POSTS: Post[] = [
   {
+    title: "A chip with Llama 3.1 8B built in: about 24x less energy per token than an H200 (modelled)",
+    description: "Modelled, not measured. A paper design compared against one NVIDIA H200, with Monte Carlo bands and a correction against the Taalas HC1.",
+    href: "/model-on-chip/studies/llama-3-1-8b-fixed-logic-vs-h200",
+    short: "Llama 3.1 8B vs H200",
+    date: "2026-12-04",
+  },
+  {
     title: "We designed hardware around PrismML’s Ternary Bonsai to see what it changes",
     description: "A research experiment with a 1.75-bit language model on an open 7 nm kit: what we asked, what we found, and the full technical note.",
     href: "/model-on-chip/studies/ternary-bonsai-27b-silicon",
