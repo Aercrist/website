@@ -539,7 +539,7 @@ def main() -> int:
     w673 = next(w for w in wi if "6.73" in w["what"])
     wmac = next(w for w in wi if "macro density" in w["what"])
     wcen = next(w for w in wi if "one place" in w["what"])
-    fact("wiHbmPj", "6.24", "pJ/bit", "HBM4 at 4.8 Gb/s per pin in the ETH Zurich model", "cited", "ayna-hbm-2026")
+    fact("wiHbmPj", "6.24", "pJ/bit", "HBM4 at 4.8 Gb/s per pin in the Olgun et al. model", "cited", "ayna-hbm-2026")
     fact("wiHbmE", sig(w624["what_if"], 3), "mJ/token", "D1 total with 6.24 pJ/bit", "arithmetic", "results/budget.json:what_ifs (6.24)")
     fact("wiHbmPj2", "6.73", "pJ/bit", "HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s", "cited", "ayna-hbm-2026")
     fact("wiHbmE2", sig(w673["what_if"], 3), "mJ/token", "D1 total with 6.73 pJ/bit", "arithmetic", "results/budget.json:what_ifs (6.73)")

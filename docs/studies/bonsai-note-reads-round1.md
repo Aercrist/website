@@ -38,7 +38,7 @@ What it found interesting:
 1. 199,987,200 is the groups a token multiplies, not every group of the model (209,920,000); the embedding table is left out.
 2. "Uses every weight once" contradicts the 26.9 B parameters, since the embedding is only looked up.
 3. The D2 and D3 storage leaves out the embedding table (278 MB, about 47 mm² of bit cells).
-4. "The same paper" points to the wrong paper for 6.24 pJ/bit (that is ETH Zurich, HBM4 at 4.8 Gb/s).
+4. "The same paper" points to the wrong paper for 6.24 pJ/bit (that is Olgun et al., HBM4 at 4.8 Gb/s).
 5. RTL vector counts are presented as gate-level checks. Gate level: the multiplier at 4,160 vectors, the FWHT at 554 transforms each.
 
 **Overclaims:**

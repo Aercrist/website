@@ -1,7 +1,7 @@
 import { POSTS } from "@/app/model-on-chip/studies/posts";
 import { SECTORS } from "@/components/sensing/use-cases";
 
-/* Every page, file and outside link the site points to, in one place. The header menus (SiteNav), the footer
+/* Every page, file and outside link the site points to, in one place. The header (SiteNav), the footer
    (SiteFooter), the studies index and the Model on Chip page all read from here, so a new page is added once.
    Studies come from ./model-on-chip/studies/posts.ts. */
 
@@ -21,8 +21,12 @@ export type SiteSection = { label?: string; links: SiteLink[] };
 export type SiteGroup = {
   id: string;
   label: string;
+  /* a direct link in the header, in place of a menu; its sections then show in the footer only */
+  href?: string;
   /* paths that make this group current: "/" matches only itself, anything else matches as a prefix */
   match: string[];
+  /* match the paths exactly, not as prefixes */
+  exact?: boolean;
   sections: SiteSection[];
 };
 
@@ -55,50 +59,84 @@ export const FILES: SiteLink[] = [
 
 export const CONTACT_EMAIL = "partners@aercrist.com";
 export const CONTACT = { label: "Contact", href: "/contact" };
+export const SCOPE_CTA = { label: "Scope a Build", href: "/contact" };
 export const X_PROFILE: SiteLink = { label: "X @benblainex", href: "https://x.com/benblainex", external: true };
 
+/* The header: three direct links (a group with href) and two menus (Proof, Company), then the Scope a Build
+   button. A group with href is one link in the header and keeps its sections for the footer only. */
 export const GROUPS: SiteGroup[] = [
   {
     id: "sensing",
-    label: "Sensing",
-    match: ["/"],
+    label: "Sensing & Autonomy",
+    href: "/sensing",
+    match: ["/sensing"],
     sections: [
       {
         links: [
-          { label: "Overview", href: "/", note: "Always-on sensing, on almost no power." },
-          { label: "How it works", href: "/#how-it-works", note: "Sense, understand, act.", plain: true },
-          { label: "Industries", href: "/#industries", note: "Where it goes, from water mains to wards.", plain: true },
+          { label: "Sensing & Autonomy", href: "/sensing", note: "Always-on sensing and edge autonomy at 10 to 150 mW." },
+          { label: "Tiered wake-up", href: "/sensing#architecture", plain: true },
+          ...SECTORS.map((sector) => ({ label: sector.name, href: `/sensing#sector-${sector.slug}`, plain: true })),
         ],
-      },
-      {
-        label: "Industries by sector",
-        links: SECTORS.map((sector) => ({ label: sector.name, href: `/#sector-${sector.slug}`, plain: true })),
       },
     ],
   },
   {
     id: "model-on-chip",
     label: "Model on Chip",
+    href: "/model-on-chip",
     match: ["/model-on-chip"],
+    exact: true,
     sections: [
       {
         links: [
-          { label: "Overview", href: "/model-on-chip", note: "Custom cores designed around the models you ship." },
-          { label: "Market map", href: "/model-on-chip/market", note: "Who builds inference silicon.", plain: true },
+          { label: "Model on Chip", href: "/model-on-chip", note: "Custom inference cores co-designed around your model." },
+          { label: "Edge to rack scale", href: "/model-on-chip#scale", plain: true },
+          { label: "Three architectures", href: "/model-on-chip#architectures", plain: true },
+          { label: "How to work with us", href: "/model-on-chip#work-with-us", plain: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: "deterministic-compute",
+    label: "Deterministic Compute",
+    href: "/deterministic-compute",
+    match: ["/deterministic-compute"],
+    sections: [
+      {
+        links: [
           {
-            label: "Ternary Bonsai presentation",
+            label: "Deterministic Compute",
+            href: "/deterministic-compute",
+            note: "Cycle-accurate RTL, FPGA and ASIC datapaths for HFT.",
+          },
+          { label: "Where jitter comes from", href: "/deterministic-compute#jitter", plain: true },
+          { label: "What we compile into RTL", href: "/deterministic-compute#datapath", plain: true },
+          { label: "Engagement path", href: "/deterministic-compute#engage", plain: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: "proof",
+    label: "Proof",
+    match: ["/model-on-chip/studies", "/model-on-chip/market"],
+    sections: [
+      {
+        links: [
+          { label: "Open hardware studies", href: "/model-on-chip/studies", note: "RTL, layout and simulators, with every number sourced." },
+          { label: "AI silicon market map", href: "/model-on-chip/market", note: "127 companies building inference silicon.", plain: true },
+          {
+            label: "Ternary Bonsai deck",
             href: "/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation",
-            note: "The study as a full-screen presentation.",
+            note: "The 27B study as a full-screen presentation.",
             plain: true,
           },
         ],
       },
       {
         label: "Studies",
-        links: [
-          ...POSTS.map((post) => ({ label: post.short, href: post.href })),
-          { label: "All studies", href: "/model-on-chip/studies" },
-        ],
+        links: POSTS.map((post) => ({ label: post.short, href: post.href })),
       },
       { label: "Open repositories", links: REPOS.map((repo) => ({ label: repo.label, href: repo.href, external: true })) },
     ],
@@ -106,12 +144,13 @@ export const GROUPS: SiteGroup[] = [
   {
     id: "company",
     label: "Company",
-    match: ["/about", "/press", "/contact"],
+    match: ["/approach", "/about", "/press", "/contact"],
     sections: [
       {
         links: [
-          { label: "About", href: "/about", note: "The company and who runs it." },
-          { label: "Press and media kit", href: "/press", note: "Logos, colours and approved descriptions." },
+          { label: "How we build", href: "/approach", note: "The physics, the three tracks, and the path from study to silicon." },
+          { label: "About", href: "/about", note: "The team behind Aercrist." },
+          { label: "Press", href: "/press", note: "Logos, colours and approved descriptions." },
           { label: "Contact", href: "/contact", note: "Ben reads and replies to every message himself." },
         ],
       },
@@ -120,5 +159,7 @@ export const GROUPS: SiteGroup[] = [
 ];
 
 export function isCurrentGroup(group: SiteGroup, pathname: string) {
-  return group.match.some((m) => (m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(`${m}/`)));
+  return group.match.some((m) =>
+    m === "/" || group.exact ? pathname === m : pathname === m || pathname.startsWith(`${m}/`),
+  );
 }

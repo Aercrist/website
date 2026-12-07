@@ -63,7 +63,10 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <p className="footer__legal">© 2026 Aercrist, Inc. Delaware. Cape Town, South Africa.</p>
+        <p className="footer__legal">
+          © 2026 Aercrist, Inc. Delaware. Cape Town, South Africa. Building with partners across the United States,
+          Europe, Singapore and Australia.
+        </p>
       </div>
     </footer>
   );

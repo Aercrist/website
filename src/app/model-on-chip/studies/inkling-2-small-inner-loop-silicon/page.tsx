@@ -894,7 +894,7 @@ export default function Page() {
         <h2>Limits</h2>
         <ul>
           <li>
-            ASAP7 is a predictive academic kit. Its numbers are useful relative
+            ASAP7 is a predictive open process kit. Its numbers are useful relative
             to one another, but they are not predictions for a foundry process.
             We ran one corner and one placement seed per design, with no clock
             uncertainty or derating in the constraint, no multi-corner sign-off

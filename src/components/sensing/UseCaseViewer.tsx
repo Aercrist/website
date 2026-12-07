@@ -6,8 +6,8 @@ import type { Engine } from "./gl/engine";
 import type { Phase } from "./gl/types";
 import { posterFor, SECTORS, USE_CASES, type UseCaseSlug } from "./use-cases";
 
-/* The Industries section. Server-rendered first: every sector and industry is in the HTML with its words (and, for
-   readers without script, its still). With script it becomes a viewer: pick an industry on the left, and its
+/* The verticals section. Server-rendered first: every sector and industry is in the HTML with its words (and, for
+   readers without script, its still). With script it becomes a viewer: pick a use case on the left, and its
    scene plays on the right (quiet → event → alert → settle), with a status, labels that follow the scene, and
    buttons to pause, turn and reset the view; dragging turns it too. The canvas is decoration, hidden from
    assistive technology; the words beside it say what it shows.
@@ -154,6 +154,7 @@ export function UseCaseViewer() {
             <h3 id={`sector-${sector.slug}`} className="iv__sector-name">
               {sector.name}
             </h3>
+            <p className="iv__sector-line">{sector.line}</p>
             <ul>
               {USE_CASES.filter((c) => c.sector === sector.slug).map((c) => (
                 <li key={c.slug} id={`industry-${c.slug}`} className="iv__item">
@@ -220,7 +221,6 @@ export function UseCaseViewer() {
         </div>
         <h3 className="iv__name">{current.name}</h3>
         <p className="iv__text">{current.text}</p>
-        <p className="iv__caption">Illustrative scene. Not a deployed system.</p>
       </div>
     </div>
   );

@@ -1,17 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
-import { SensingHero } from "@/components/sensing/SensingHero";
-import { SignalStrip } from "@/components/sensing/SignalStrip";
-import { UseCaseViewer } from "@/components/sensing/UseCaseViewer";
+import { DesignSpace } from "@/components/home/DesignSpace";
+import { SiliconTwin } from "@/components/home/SiliconTwin";
+
+/* The landing page, kept to one message: partner with us to build AI on low-power chips. A row of application
+   chips under the hero shows where that applies, each linking to the page that covers it; the design space
+   (src/components/home/DesignSpace.tsx) shows the idea in one move; the free Silicon Twin (SiliconTwin.tsx), with
+   the ladder up to a partner build, is the one ask. Everything else lives one click away in the header
+   (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
+
+/* Where low-power AI chips apply, one chip each, linking to the section that covers it. */
+const APPLICATIONS = [
+  { label: "Robots & vehicles", href: "/sensing#sector-autonomy" },
+  { label: "Machine health", href: "/sensing#sector-mining" },
+  { label: "Pipelines & grid", href: "/sensing#sector-energy" },
+  { label: "Ports & rail", href: "/sensing#sector-perimeters" },
+  { label: "On-device AI", href: "/model-on-chip#scale" },
+  { label: "Data centers", href: "/model-on-chip#scale" },
+  { label: "Trading", href: "/deterministic-compute" },
+];
 
 const SITE_URL = "https://aercrist.com";
-const TITLE = "Always-on sensing, on almost no power.";
+const TITLE = "Partner with us to build AI on low-power chips.";
 const DESCRIPTION =
-  "Aercrist builds tiny, intelligent sensing chips that listen, watch and feel all day and night, and only speak up when something matters.";
+  "Bring your model. We co-design a custom chip around it and take it from a measured study to TSMC silicon, so it runs faster and cheaper per token on a fraction of a GPU's power.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | Aercrist` },
+  title: { absolute: "Aercrist | AI on low-power chips" },
   description: DESCRIPTION,
   alternates: { canonical: SITE_URL },
   openGraph: {
@@ -20,142 +36,75 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
-    images: [{ url: "/images/sensing/og.jpg", width: 1200, height: 630, alt: "A sensing node on dithered ground, sending an alert" }],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/images/sensing/og.jpg"],
     title: TITLE,
     description: DESCRIPTION,
   },
 };
 
-const STEPS = [
-  {
-    term: "Sense",
-    detail: "Listen, watch and feel, including sound, vision, heat and radio, right where it happens.",
-  },
-  {
-    term: "Understand",
-    detail: "Make sense of it on the chip, and only speak up when something matters.",
-  },
-  {
-    term: "Act",
-    detail: "Send an alert to a phone, dashboard or notification system, or feed a system that responds.",
-  },
-];
-
 export default function Page() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Aercrist",
+    legalName: "Aercrist, Inc.",
+    url: SITE_URL,
+    logo: `${SITE_URL}/press/logos/aercrist-lockup-black.png`,
+    email: "partners@aercrist.com",
+    description: DESCRIPTION,
+    areaServed: ["United States", "European Union", "United Kingdom", "Singapore", "Australia"],
+  };
+
   return (
-    <PageFrame tone="night" overlay>
-      <SensingHero>
-        <div className="cols hero__grid">
-          <h1>{TITLE}</h1>
-          <div className="hero__side">
-            <p className="lead">{DESCRIPTION}</p>
-            <div className="hero__actions">
-              <Link href="/contact" className="btn btn--accent">
-                Tell us what you need to sense
-              </Link>
+    <PageFrame tone="paper">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <section className="hero hero--mast land-hero">
+        <div className="container">
+          <div className="cols hero__grid">
+            <div className="hero__head">
+              <p className="eyebrow">Custom AI silicon</p>
+              <h1>{TITLE}</h1>
+            </div>
+            <div className="hero__side">
+              <p className="lead">
+                Bring your model. We design a chip around it, from a measured study to TSMC silicon, so it runs faster
+                and cheaper per token on a fraction of the power.
+              </p>
+              <div className="hero__actions">
+                <Link href="/contact?stage=study" className="btn btn--accent">
+                  Partner with Us
+                </Link>
+                <a href="#silicon-twin" className="btn">
+                  Get Your Free Silicon Twin
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </SensingHero>
-
-      <section className="section" aria-labelledby="what-it-does">
-        <div className="container cols head-split">
-          <h2 id="what-it-does" className="section__head">
-            What it does
-          </h2>
-          <p className="lead">
-            Our chips sense any input, including sound, vision, heat and radio, and make sense of it right where it
-            happens. They run for months on a small battery or solar panel, so they can go almost anywhere without
-            cabling.
-          </p>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="section band-well" aria-labelledby="sense-understand-act">
-        <div className="container cols how">
-          <div className="how__head">
-            <h2 id="sense-understand-act" className="section__head">
-              Sense, understand, act.
-            </h2>
-          </div>
-          <ol className="steps">
-            {STEPS.map((step, index) => (
-              <li key={step.term}>
-                <span className="steps__number" aria-hidden>
-                  {index + 1}
-                </span>
-                <h3>{step.term}</h3>
-                <p>{step.detail}</p>
-              </li>
-            ))}
-          </ol>
-          <SignalStrip />
+          <nav className="land-apps" aria-label="Applications">
+            <p className="land-apps__head">Where it runs</p>
+            <ul>
+              {APPLICATIONS.map((app) => (
+                <li key={app.label}>
+                  <Link href={app.href} className="land-apps__chip">
+                    {app.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 
-      <section id="industries" className="section band-night" aria-labelledby="industries-heading">
+      <section className="land-space" aria-label="The design space">
         <div className="container">
-          <div className="iv-head">
-            <h2 id="industries-heading" className="section__head">
-              Industries
-            </h2>
-            <p className="lead">
-              One kind of node, many places to put it. Pick an industry to see what the node listens for, and what
-              happens when something changes.
-            </p>
-          </div>
-          <UseCaseViewer />
+          <DesignSpace />
         </div>
       </section>
 
-      <section className="section" aria-labelledby="how-it-fits">
-        <div className="container cols head-split">
-          <h2 id="how-it-fits" className="section__head">
-            How it fits
-          </h2>
-          <p className="lead">
-            Each node sends an alert straight to your phone, dashboard or notification system. It can also feed a
-            larger system that responds automatically, like shutting a valve, stopping a machine or sending a crew.
-          </p>
-        </div>
-      </section>
-
-      <section className="section band-well" aria-labelledby="also-from">
-        <div className="container cols head-split">
-          <h2 id="also-from" className="section__head">
-            Also from Aercrist
-          </h2>
-          <div>
-            <p className="lead">
-              Model on Chip is our other line of work: custom AI cores designed around the model a company already
-              runs, taken from study to silicon.
-            </p>
-            <div className="hero__actions">
-              <Link href="/model-on-chip" className="btn">
-                See Model on Chip
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section band-night" aria-labelledby="close-line">
-        <div className="container">
-          <h2 id="close-line" className="close-line">
-            If something needs watching all the time, we can make it cheap enough to watch.
-          </h2>
-          <div className="hero__actions">
-            <Link href="/contact" className="btn btn--accent">
-              Tell us what you need to sense
-            </Link>
-          </div>
-        </div>
-      </section>
-
+      <SiliconTwin />
     </PageFrame>
   );
 }

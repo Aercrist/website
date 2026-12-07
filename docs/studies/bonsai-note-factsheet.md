@@ -267,7 +267,7 @@ N = 1024, which was not laid out).
 | d3OverWse | 1.5 ratio | D3 area over the WSE-3 silicon | arithmetic | aD3 / wseArea |
 | estEnergyMax | 0.03 % | largest share of an energy total that rests on the N = 1024 estimate | arithmetic | results/budget.json:points.*.estimated_share.energy |
 | estAreaD1 | 3.8 % | share of D1's area that rests on the estimate | arithmetic | results/budget.json:points.D1.estimated_share.area |
-| wiHbmPj | 6.24 pJ/bit | HBM4 at 4.8 Gb/s per pin in the ETH Zurich model | cited | ayna-hbm-2026 |
+| wiHbmPj | 6.24 pJ/bit | HBM4 at 4.8 Gb/s per pin in the Olgun et al. model | cited | ayna-hbm-2026 |
 | wiHbmE | 331 mJ/token | D1 total with 6.24 pJ/bit | arithmetic | results/budget.json:what_ifs (6.24) |
 | wiHbmPj2 | 6.73 pJ/bit | HBM4 at 8.0 Gb/s per pin, which the paper puts within 0.1% of HBM3E at 6.4 Gb/s | cited | ayna-hbm-2026 |
 | wiHbmE2 | 356 mJ/token | D1 total with 6.73 pJ/bit | arithmetic | results/budget.json:what_ifs (6.73) |

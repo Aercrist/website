@@ -5,9 +5,7 @@ import { DesignSpace } from "./DesignSpace";
 
 /* The landing story: what Aercrist does and how to work with us, as one long read in the home column.
    Every figure here comes from an open study on the blog; change a number there and change it here.
-   The design space (./DesignSpace.tsx) is the one drawing with no numbers behind it: it is illustrative and says so. */
-
-const MAILTO = "mailto:partners@aercrist.com?subject=Tell%20us%20what%20you%20run";
+   The design space (./DesignSpace.tsx) is the one drawing with no numbers behind it; it is also the landing page's centrepiece. */
 
 const DSV41 = "/model-on-chip/studies/deepseek-v41-flash-decode-silicon";
 const INKLING = "/model-on-chip/studies/inkling-2-small-inner-loop-silicon";
@@ -48,6 +46,61 @@ export function StoryIntro() {
         study on your own model.
       </p>
     </div>
+  );
+}
+
+const SCALES = [
+  {
+    tag: "Edge, appliance and compact enterprise cores",
+    title: "One die, one model, shipped in 12 to 24 months.",
+    points: [
+      "Single-die inference cores and SoCs for on-device, robotics and appliance products: state-space models, small hybrids, ternary and low-bit quantized networks.",
+      "Power-capped enterprise racks: a compact accelerator card that holds the whole model in on-chip SRAM, sized to the watts you have.",
+      "Weights stay reloadable, so a fine-tune or a new checkpoint is a load, not a tape-out.",
+    ],
+    path: ["Paid PoC · months 1–3", "FPGA or core prototype · months 4–12", "TSMC tape-out · months 12–24"],
+  },
+  {
+    tag: "Rack-scale architecture co-design",
+    title: "For frontier and platform teams planning their own silicon.",
+    points: [
+      "Decode and prefill architecture for large mixture-of-experts and long-context models: memory placement, expert routing, persistent execution and the package around them.",
+      "Cycle-level simulators and RTL for the blocks that set your cost per token, built and measured on your model before you commit.",
+      "A design partner that ships open, checkable numbers, working beside your own architecture team.",
+    ],
+    path: ["Architecture study · months 1–3", "Simulator and RTL proof · months 4–12", "Block or full-chip tape-out"],
+  },
+];
+
+/** The two ways in: compact cores we take to tape-out fast, and rack-scale co-design. */
+export function StoryScale() {
+  return (
+    <section id="scale" className="story moc-scale" aria-labelledby="scale-head">
+      <h2 id="scale-head">From one die at the edge to the rack</h2>
+      <p>
+        Most teams do not need a reticle-sized chip to win. Many need a small, fast core around one model, delivered
+        on a schedule they can plan a product around. Others need a partner for the architecture of their next
+        accelerator. We do both, and both start with a paid proof of concept on your own model.
+      </p>
+      <div className="moc-scale__cards">
+        {SCALES.map((scale) => (
+          <div key={scale.tag} className="moc-scale__card">
+            <p className="moc-scale__tag">{scale.tag}</p>
+            <h3>{scale.title}</h3>
+            <ul>
+              {scale.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            <ol className="moc-scale__path">
+              {scale.path.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -183,26 +236,26 @@ export function StoryBody() {
 
       <h2 id="work-with-us">How to work with us</h2>
       <p>
-        Every engagement starts with a conversation about what you run. From there, three ways in, each built to
-        put measured numbers in your hands before any silicon is made.
+        Every engagement starts with a conversation about what you run. From there, one 12 to 24 month path, built
+        to put measured numbers in your hands before any silicon is made.
       </p>
       <ol className="story__steps">
         <li>
-          <h3>Proof of concept</h3>
+          <h3>Proof of concept · months 1–3</h3>
           <p>
-            A paid proof-of-concept study of your model: where the time and energy go, what a core or system-on-chip
-            around it looks like, and what it saves against what you pay today.
+            A paid proof-of-concept study of your model under NDA: where the time and energy go, what a core or
+            system-on-chip around it looks like, and what it saves against what you pay today.
           </p>
         </li>
         <li>
-          <h3>Measure</h3>
+          <h3>FPGA or core prototype · months 4–12</h3>
           <p>
-            Your model running on our design, with energy per token measured, not estimated. You decide on the core
-            with numbers in hand.
+            Your model running on our design in hardware, with energy per token and latency measured, not
+            estimated. You decide on silicon with numbers in hand.
           </p>
         </li>
         <li>
-          <h3>Build</h3>
+          <h3>TSMC tape-out · months 12–24</h3>
           <p>
             We take the core to tape-out as a single design run, or as a core production line that ships a new core
             every three months to keep pace with your models. Or license the design and build it yourself.
@@ -218,8 +271,8 @@ export function StoryBody() {
         protects it in silicon. We are booking proof-of-concept studies with enterprise teams now.
       </p>
 
-      <a href={MAILTO} className="btn btn--accent story__cta">
-        Tell us what you run
+      <a href="/contact?track=model" className="btn btn--accent story__cta">
+        Scope a Model on Chip build
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden>
           <path d="M3 8h10M9 4l4 4-4 4" />
         </svg>
