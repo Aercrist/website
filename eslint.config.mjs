@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone drafts carry their own toolchain.
+    "drafts/**",
   ]),
 ]);
 
