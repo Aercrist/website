@@ -177,13 +177,13 @@ Site repo `benblaine/aercrist`, branch `claude/stoic-mccarthy-4z2683`:
 | Generated-looking repo | Small commits, one finding each. No dead scaffolding. Comments only where code is not obvious. No emoji, no boilerplate README. Tests assert physics | Fresh agent lints repo, you skim |
 | Machine prose | STE100. Short sentences. No em-dash, no "not X but Y", no rhythm triplets, no praise words (robust, seamless, comprehensive, novel). One number or mechanism per paragraph | Read aloud. Diff against the two old posts for voice |
 | Overclaim | Every number carries its evidence class. "No chip exists." | Label audit |
-| Nobody home | You write the lead, the pull quotes and "what we got wrong". You can answer ten hard questions cold | Defence drill before release |
+| Nobody home | You write the lead, the pull quotes and "what we got wrong". You can answer ten hard questions cold | Hard-questions drill before release |
 
 - One surprise stated plainly, as Inkling did ("We predicted the opposite").
 - Keep `docs/log.md`: dated, append-only, failures included. Feeds the method section.
 - Honest words only. Modeled is never "measured". A review by a fresh agent is "an independent review pass", not an expert sign-off, unless a human expert did it.
 - No paraphrase tools, no detector games. Checks carry the trust.
-- Defence drill, ten questions you answer without notes: Why not just HBM? Why one user? Why trust power from a predictive 7 nm kit? How do you know the fixed-point chip runs the same model? What happens at 262K context? What happens when Bonsai 3 ships? Who tapes out for one model? What is the design cost and break-even? How is this different from TOM and Taalas? What did you get wrong?
+- Hard-questions drill, ten questions you answer without notes: Why not just HBM? Why one user? Why trust power from a predictive 7 nm kit? How do you know the fixed-point chip runs the same model? What happens at 262K context? What happens when Bonsai 3 ships? Who tapes out for one model? What is the design cost and break-even? How is this different from TOM and Taalas? What did you get wrong?
 
 ## 8. Who does what
 
@@ -207,7 +207,7 @@ Hand-over notes: `inkling2-core-study` is now read and the design-critic pass is
 - `make layout`: flow reports parsed into `results/layout_*.json`.
 - `make reproduce` then `make all` from a clean clone in a fresh container.
 - Site: `npm run lint`, `npm run build`, open post and share card in a browser, script checks page numbers against `data.ts` against results JSON.
-- Audits green. Review rounds closed. Defence drill done.
+- Audits green. Review rounds closed. Hard-questions drill done.
 
 ## 10. Risks
 

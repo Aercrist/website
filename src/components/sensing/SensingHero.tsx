@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 
-/* The home page hero. The headline, the line and the button are server-rendered children and stay the page's
+/* The Sensing & Autonomy hero. The headline, the line and the button are server-rendered children and stay the page's
    content; behind them a WebGL scene (./scenes/hero.ts) runs on the night ground, under the header.
 
    The poster (public/images/sensing/hero.webp, a still of the same scene) is always there underneath. The scene
@@ -86,7 +86,6 @@ export function SensingHero({ children }: { children: ReactNode }) {
       </div>
       <div className="sensing-hero__scrim" aria-hidden="true" />
       <div className="container sensing-hero__content">{children}</div>
-      <p className="sensing-hero__caption">Illustrative scene. Not a deployed system.</p>
     </section>
   );
 }

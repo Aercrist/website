@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { CONTACT, GROUPS, isCurrentGroup, type SiteLink } from "@/lib/site-map";
+import { GROUPS, isCurrentGroup, SCOPE_CTA, type SiteLink } from "@/lib/site-map";
 
-/* The site's one navigation: a disclosure per group (WAI-ARIA "disclosure navigation", not role="menu").
+/* The site's one navigation: direct links for the four lines of work, then a disclosure per menu group (WAI-ARIA
+   "disclosure navigation", not role="menu").
    Every link is in the server HTML; CSS hides the closed panels, and the footer lists the same links for
    readers without script. Under 60rem a Menu button discloses the whole list with every group expanded.
    A group closes when one of its links is clicked, on Escape, on a press outside and when focus leaves the nav. */
@@ -117,8 +118,18 @@ export function SiteNav() {
         {GROUPS.map((group) => {
           const isOpen = open === group.id;
           const panelId = `${id}-${group.id}`;
+          const current = isCurrentGroup(group, pathname);
+          if (group.href) {
+            return (
+              <li key={group.id} className="nav__group nav__group--direct" data-current={current || undefined}>
+                <Link href={group.href} className="nav__button nav__direct" aria-current={current ? "page" : undefined}>
+                  {group.label}
+                </Link>
+              </li>
+            );
+          }
           return (
-            <li key={group.id} className="nav__group" data-open={isOpen || undefined} data-current={isCurrentGroup(group, pathname) || undefined}>
+            <li key={group.id} className="nav__group" data-open={isOpen || undefined} data-current={current || undefined}>
               <button
                 type="button"
                 className="nav__button"
@@ -152,10 +163,10 @@ export function SiteNav() {
             </li>
           );
         })}
-        {pathname !== CONTACT.href ? (
+        {pathname !== SCOPE_CTA.href ? (
           <li className="nav__cta">
-            <Link href={CONTACT.href} className="btn btn--small">
-              {CONTACT.label}
+            <Link href={SCOPE_CTA.href} className="btn btn--accent btn--small">
+              {SCOPE_CTA.label}
             </Link>
           </li>
         ) : null}

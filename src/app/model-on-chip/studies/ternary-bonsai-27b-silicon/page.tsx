@@ -829,7 +829,7 @@ export default function Page() {
           and would be far larger than the logic.
         </p>
         <p>
-          The HBM figure is probably low. Olgun et al. (ETH Zurich),
+          The HBM figure is probably low. Olgun et al.,
           &ldquo;Understanding the Power Consumption of Modern High Bandwidth
           Memory&rdquo; (arXiv:2610.14244), model HBM4 at {D.wiHbmPj} pJ per bit
           at {D.pin48} Gb/s per pin, but put HBM3E above HBM4 at equal pin speed.
@@ -1004,7 +1004,7 @@ export default function Page() {
         <h3>Physical design and power method</h3>
         <ul>
           <li>
-            ASAP7 is a predictive academic kit. We ran one corner ({D.volt} V,{" "}
+            ASAP7 is a predictive open process kit. We ran one corner ({D.volt} V,{" "}
             {D.temp} °C) and one placement seed per run, with no clock
             uncertainty, no multi-corner sign-off and no IR-drop analysis, and
             did not measure the spread over seeds.

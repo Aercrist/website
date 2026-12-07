@@ -50,7 +50,7 @@ await mkdir(out, { recursive: true });
 // The hero poster: the scene alone, at the size of a large screen; the page crops it with object-fit, and the image
 // optimiser serves smaller copies to smaller screens.
 {
-  const page = await capture("/?poster=hero", { width: 1600, height: 900 });
+  const page = await capture("/sensing?poster=hero", { width: 1600, height: 900 });
   const png = await page.locator(".sensing-hero__stage").screenshot();
   await sharp(png).webp({ quality: 70, smartSubsample: true }).toFile(join(out, "hero.webp"));
   await page.close();
@@ -59,7 +59,7 @@ await mkdir(out, { recursive: true });
 
 // The share card: the scene and the headline, at 1200 × 630.
 {
-  const page = await capture("/?poster=og", { width: 1200, height: 630 });
+  const page = await capture("/sensing?poster=og", { width: 1200, height: 630 });
   const png = await page.locator(".sensing-hero").screenshot();
   await sharp(png).resize(1200, 630, { fit: "cover", position: "bottom" }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(out, "og.jpg"));
   await page.close();
@@ -70,7 +70,7 @@ await mkdir(out, { recursive: true });
 // instead of it without WebGL or under reduced motion.
 const { SCENE_SLUGS } = await import("./sensing_scenes.mjs");
 for (const slug of SCENE_SLUGS) {
-  const page = await capture(`/?poster=${slug}`, { width: 1440, height: 1000 }, 1.4, ".iv__stage");
+  const page = await capture(`/sensing?poster=${slug}`, { width: 1440, height: 1000 }, 1.4, ".iv__stage");
   const png = await page.locator(".iv__stage").screenshot();
   await sharp(png).resize(1200).webp({ quality: 72, smartSubsample: true }).toFile(join(out, `${slug}.webp`));
   await page.close();

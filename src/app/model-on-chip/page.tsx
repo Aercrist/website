@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { InferenceField } from "@/components/home/InferenceField";
-import { StoryBody, StoryIntro } from "@/components/home/Story";
+import { StoryBody, StoryIntro, StoryScale } from "@/components/home/Story";
 import { POSTS } from "./studies/posts";
 
 /* Model on Chip: the former homepage. The landing story (src/components/home/Story.tsx), then the open studies
@@ -11,7 +11,7 @@ import { POSTS } from "./studies/posts";
 
 const PAGE_URL = "https://aercrist.com/model-on-chip";
 const PAGE_DESCRIPTION =
-  "Custom cores designed around the models you ship. We take custom silicon from architecture to tape-out, co-designed around your own model.";
+  "Custom inference cores and SoCs co-designed around your state-space, hybrid, low-bit or mixture-of-experts model: from compact edge cores taken to TSMC tape-out in 12 to 24 months, to rack-scale architecture co-design.";
 
 export const metadata: Metadata = {
   title: "Model on Chip",
@@ -34,10 +34,12 @@ export default function Page() {
         <StoryIntro />
 
         <nav className="moc-jump" aria-label="On this page">
-          On this page: <a href="#past-the-gpu">Designing past the GPU</a> ·{" "}
+          On this page: <a href="#scale">Edge to rack scale</a> · <a href="#past-the-gpu">Designing past the GPU</a> ·{" "}
           <a href="#architectures">Three architectures</a> · <a href="#work-with-us">How to work with us</a> ·{" "}
           <a href="#open-studies">Open studies</a>
         </nav>
+
+        <StoryScale />
 
         <InferenceField />
 

@@ -15,9 +15,9 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const TITLE = "Aercrist";
-const HEADLINE = "Always-on sensing, on almost no power.";
+const HEADLINE = "Clean-sheet silicon and edge systems, shaped around one workload.";
 const DESCRIPTION =
-  "Aercrist builds tiny, intelligent sensing chips that listen, watch and feel all day and night, and only speak up when something matters.";
+  "Aercrist designs custom ASICs, FPGA pipelines and milliwatt sensor-processors from scratch, for always-on sensing and autonomy, model inference, and microsecond-deterministic execution.";
 const SITE_URL = "https://aercrist.com";
 
 export const metadata: Metadata = {

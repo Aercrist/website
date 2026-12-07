@@ -20,30 +20,33 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://aercrist.com/press" },
 };
 
-/* Sensing first, then the Model on Chip lines. Approved copy, published verbatim. */
-const SENSING = [
-  { label: "One line", text: "Always-on sensing, on almost no power." },
+/* The company lines first, then one line per commercial track. Approved copy, published verbatim. */
+const COMPANY = [
+  { label: "One line", text: "Clean-sheet silicon and edge systems, shaped around one workload." },
   {
     label: "Short",
-    text: "Aercrist builds tiny, intelligent sensing chips that listen, watch and feel all day and night, and only speak up when something matters.",
-  },
-  {
-    label: "What we do",
-    text: "Always-on sensing chips and systems, and custom chips for AI models.",
-  },
-];
-
-const DESCRIPTIONS = [
-  { label: "One line", text: "Custom ASICs for companies that build their own AI models." },
-  {
-    label: "Short",
-    text: "Aercrist designs custom ASICs for companies that build their own AI models. Each chip is designed around the customer's model for faster inference, with the model's IP protected in silicon.",
+    text: "Aercrist designs custom ASICs, FPGA pipelines and milliwatt sensor-processors from scratch, for always-on sensing and autonomy, model inference, and microsecond-deterministic execution.",
   },
   {
     label: "One paragraph",
-    text: "Aercrist designs custom ASICs for companies that build their own AI models. Each chip is designed around one customer's model, so it runs that model faster and on far less power than general-purpose hardware, and the model's IP stays protected in the silicon. The chip loads the customer's weights, so a retrained model runs on the chips they already have. The team brings decades of experience in neuromorphic systems engineering. Learn more at aercrist.com.",
+    text: "Aercrist designs clean-sheet silicon and edge systems around one workload at a time. General-purpose chips spend most of their power and time moving data they never needed; Aercrist builds custom ASICs, FPGA pipelines and milliwatt sensor-processors that compute on change and keep state beside the logic, taking hard real-time sensing, model inference and microsecond execution from physics to TSMC tape-out. Its team of neuromorphic, mixed-signal and custom-silicon architects has taken event-driven and state-space AI processors through 130 nm and 65 nm foundry tape-outs and into field deployment. Aercrist works with commercial build partners across the United States, Europe, Singapore and Australia. Learn more at aercrist.com.",
   },
-  { label: "Tagline", text: "Your model, on your own chip." },
+  { label: "Tagline", text: "Compute on change. Keep state beside the logic." },
+];
+
+const TRACKS = [
+  {
+    label: "Always-On Sensing & Autonomy",
+    text: "Multi-modal sensor-processors that run at 10 to 150 mW for months on solar or a small battery, classify and locate events on the chip, and send compact event metadata instead of continuous video.",
+  },
+  {
+    label: "Model on Chip",
+    text: "Custom inference cores and SoCs co-designed around a customer's own state-space, hybrid, low-bit or mixture-of-experts model, with weights in on-chip SRAM to cut joules per token and tail latency.",
+  },
+  {
+    label: "Deterministic Compute",
+    text: "Cycle-accurate custom RTL, FPGA acceleration and TSMC ASIC datapaths for high-frequency trading and ultra-low-latency pipelines, with a fixed cycle count from tick to decision.",
+  },
 ];
 
 type Tone = "graphite" | "white";
@@ -128,7 +131,10 @@ const COLOURS = [
 const NAMES = [
   { term: "Legal name", detail: "Aercrist, Inc." },
   { term: "In copy", detail: "Always “Aercrist”" },
-  { term: "What it designs", detail: "Always-on sensing chips and systems, and custom chips for AI models." },
+  {
+    term: "What it designs",
+    detail: "Custom silicon and deterministic edge systems: always-on sensing and autonomy, model-on-chip inference cores, and ultra-low-latency compute.",
+  },
   { term: "Website", detail: "aercrist.com" },
 ];
 
@@ -164,7 +170,7 @@ export default function PressPage() {
           <h2>Company description</h2>
           <div className="doc__body">
             <p>Use these as written.</p>
-            {SENSING.map((item) => (
+            {COMPANY.map((item) => (
               <div key={item.label} className="press__copy">
                 <div className="press__copy-head">
                   <h3>{item.label}</h3>
@@ -179,10 +185,10 @@ export default function PressPage() {
 
       <section className="doc__section">
         <div className="container cols">
-          <h2>Model on Chip</h2>
+          <h2>Commercial tracks</h2>
           <div className="doc__body">
-            <p>Use these as written.</p>
-            {DESCRIPTIONS.map((item) => (
+            <p>One line for each track. Use these as written.</p>
+            {TRACKS.map((item) => (
               <div key={item.label} className="press__copy">
                 <div className="press__copy-head">
                   <h3>{item.label}</h3>

@@ -1,6 +1,6 @@
 /* One continuous signal under the three steps of "Sense, understand, act": the raw input, noisy (sense); the same
-   input with the one event the chip picks out of it (understand); then a quiet line and the alert going out to a
-   phone, a dashboard and a valve (act). Inline SVG drawn on the server from a seeded sequence, so it is the same
+   input with the one event the chip picks out of it (understand); then a quiet line and the alert going out to an
+   operator, a SCADA system and a valve (act). Inline SVG drawn on the server from a seeded sequence, so it is the same
    on every load, costs no script and needs no motion. Decoration: the steps above it say the same in words. */
 
 const W = 1200;
@@ -30,8 +30,8 @@ function wave(x0: number, x1: number, noise: number, event?: { at: number; heigh
 }
 
 const ENDS = [
-  { label: "phone", y: 34 },
-  { label: "dashboard", y: MID },
+  { label: "operator", y: 34 },
+  { label: "SCADA", y: MID },
   { label: "valve", y: 106 },
 ];
 

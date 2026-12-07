@@ -1,20 +1,24 @@
 # Aercrist
 
-Aercrist builds an AI lab's model into a brain-inspired core, so the lab can ship it as a chip with no weights file to hand over.
+Clean-sheet silicon and edge systems, shaped around one workload.
 
-We design neuromorphic cores for transformers and large language models, with memory next to the circuits that use it. Our first customers are AI labs and AI software vendors: they can use our design services, as a single run or a core production line that ships a new core every three months, and our design licences. Teams that run models can buy our cores, tuned for power, speed or context capacity. Every core ships with its measured energy per token and the conditions behind it.
+Aercrist designs custom ASICs, FPGA pipelines and milliwatt sensor-processors from scratch, in three commercial tracks: Always-On Sensing & Autonomy, Model on Chip, and Deterministic & Ultra-Low-Latency Compute. Every build runs 12 to 24 months: a paid three-month architecture study with measured numbers, clean-sheet engineering proven on an FPGA or in the field, then TSMC tape-out.
 
 The design system is locked in `DESIGN.md`; the tokens are in `src/app/tokens.css`.
 
 The public site is this app. The domain is expected to be [aercrist.com](https://aercrist.com). Contact mail is ben@aercrist.com.
 
-## Register interest form
+## Contact intake
 
-The form posts to a Google Form. Its `formResponse` URL, entry IDs and choice values are in `src/lib/interest-config.ts`, and they must match the live form exactly. The form posts with `no-cors`, so Google's reply can't be read and a mismatch fails without an error.
+`/contact` builds a scoping brief (track, region, stage, workload) in the browser and opens it as an email to partners@aercrist.com, or copies it (`src/components/ScopeIntake.tsx`). Links can preselect it with `?track=sensing|model|hft|investment` and `?stage=study|build|investment`. No backend.
+
+## Register interest form (not mounted)
+
+`src/components/InterestSection.tsx` posts to a Google Form. Its `formResponse` URL, entry IDs and choice values are in `src/lib/interest-config.ts`, and they must match the live form exactly. The form posts with `no-cors`, so Google's reply can't be read and a mismatch fails without an error.
 
 ## Studies and navigation
 
-The home page (`src/app/page.tsx`) sells always-on sensing. Model on Chip, the custom-core offer, is at `src/app/model-on-chip/page.tsx`, with its studies under `src/app/model-on-chip/studies/<slug>/page.tsx` and each share card in `opengraph-image.tsx` beside it. Studies share `post.css` and `note.css` in that folder and the figure components in `src/components/blog`. Add a study by adding a row at the top of `src/app/model-on-chip/studies/posts.ts`: the studies index, the Model on Chip page and the site menu all list from it.
+The home page (`src/app/page.tsx`) is the company page: the physics thesis, the three tracks, the build ladder and the proof. The tracks are `src/app/sensing/page.tsx` (its verticals' words in `src/components/sensing/use-cases.ts`), `src/app/model-on-chip/page.tsx` and `src/app/deterministic-compute/page.tsx`. Model on Chip, the custom-core offer, is at `src/app/model-on-chip/page.tsx`, with its studies under `src/app/model-on-chip/studies/<slug>/page.tsx` and each share card in `opengraph-image.tsx` beside it. Studies share `post.css` and `note.css` in that folder and the figure components in `src/components/blog`. Add a study by adding a row at the top of `src/app/model-on-chip/studies/posts.ts`: the studies index, the Model on Chip page and the site menu all list from it.
 
 Every page is wrapped in `src/components/PageFrame.tsx` (header, `<main>`, footer). The header menus and the footer both read `src/lib/site-map.ts`, so a new page or file is added there once. Old `/blog/...` and `/market` URLs redirect permanently (`next.config.ts`).
 

@@ -1,30 +1,26 @@
-/* The thirteen industries on the home page, with every word the industries viewer shows, in one file to review.
-   Industry names are the owner's, verbatim. The rest is new copy: qualitative, no figures, and for the three that
-   involve people (airport security, in-store security, medical) only monitoring and alerting, never who or why.
+/* The four commercial verticals on the Sensing & Autonomy page, with every word the viewer shows, in one file to
+   review. Each use case is two sentences: what the node does there, and what happens when it notices something.
    Imported by the server-rendered section and by the viewer; nothing here imports three. */
 
-export type SectorSlug = "utilities" | "transport" | "industry" | "land" | "buildings";
+export type SectorSlug = "energy" | "mining" | "autonomy" | "perimeters";
 
-export type Sense = "Sound" | "Vision" | "Heat" | "Radio" | "Vibration";
+export type Sense = "Sound" | "Vision" | "Heat" | "Radio" | "Vibration" | "Motion";
 
 export type UseCaseSlug =
   | "water"
   | "oil-gas"
+  | "substation"
+  | "mining"
+  | "manufacturing"
+  | "construction"
+  | "autonomy"
   | "rail"
   | "ports"
-  | "airport"
-  | "manufacturing"
-  | "mining"
-  | "construction"
-  | "agriculture"
-  | "wildfire"
-  | "buildings"
-  | "in-store"
-  | "medical";
+  | "perimeter"
+  | "wildfire";
 
 export type UseCase = {
   slug: UseCaseSlug;
-  /** The owner's name for the industry, verbatim. */
   name: string;
   sector: SectorSlug;
   senses: Sense[];
@@ -32,134 +28,131 @@ export type UseCase = {
   text: string;
   /** The tag shown over the scene when the alert is sent. */
   alert: string;
-  /** Whether a scene exists yet (the rest show their words and a still). */
+  /** Whether a scene exists (the rest show their words and a still). */
   scene: boolean;
 };
 
-export const SECTORS: { slug: SectorSlug; name: string }[] = [
-  { slug: "utilities", name: "Utilities and energy" },
-  { slug: "transport", name: "Transport and logistics" },
-  { slug: "industry", name: "Industry and sites" },
-  { slug: "land", name: "Land and environment" },
-  { slug: "buildings", name: "Buildings, retail and care" },
+export const SECTORS: { slug: SectorSlug; name: string; line: string }[] = [
+  {
+    slug: "energy",
+    name: "Energy, utilities and pipelines",
+    line: "Leak localization, substation fault and arc monitoring, months on solar with zero cabling.",
+  },
+  {
+    slug: "mining",
+    name: "Mining, heavy industry and machine diagnostics",
+    line: "Bearing, drill and rock-mass anomalies, with vision that holds up in glare and dust.",
+  },
+  {
+    slug: "autonomy",
+    name: "Autonomous robotics and uncrewed platforms",
+    line: "Sub-100 mW onboard perception and control policies that keep working when the link drops.",
+  },
+  {
+    slug: "perimeters",
+    name: "Critical perimeters, ports, rail and wildfire corridors",
+    line: "Wide-area passive acoustic triangulation, with high-dynamic-range vision cued only on an event.",
+  },
 ];
 
 export const USE_CASES: UseCase[] = [
   {
     slug: "water",
-    name: "Water utilities and pipe monitoring",
-    sector: "utilities",
-    senses: ["Sound"],
-    text: "A node clamped to a buried main listens to the pipe all day and night. When a leak starts, it hears it and says where, so the crew digs once instead of searching.",
-    alert: "Leak located. Crew alerted.",
+    name: "Pipeline leak localization",
+    sector: "energy",
+    senses: ["Sound", "Vibration"],
+    text: "Nodes clamped to a buried main listen to the pipe wall day and night and cross-correlate the acoustic and ultrasonic signature between them. When a leak opens, they place it to a stretch of pipe, so the crew digs once.",
+    alert: "Leak located. Crew dispatched.",
     scene: true,
   },
   {
     slug: "oil-gas",
-    name: "Oil, gas and petrochemical leak detection",
-    sector: "utilities",
+    name: "Gas and process leak detection",
+    sector: "energy",
     senses: ["Heat", "Sound"],
-    text: "Nodes along a pipe rack watch for heat and listen for the hiss of escaping gas. A leak at a flange raises the alert, and the plant's own systems can close the valve.",
+    text: "Nodes along a pipe rack hold a thermal baseline and listen for the ultrasonic hiss of escaping gas. A leak at a flange raises a located event, and the plant's own control system can close the valve.",
     alert: "Gas leak at a flange. Valve closing.",
     scene: true,
   },
   {
+    slug: "substation",
+    name: "Substation and grid fault monitoring",
+    sector: "energy",
+    senses: ["Sound", "Heat", "Radio"],
+    text: "A node on its own post, powered by a palm-sized solar panel, listens for partial discharge and arcing and watches bushing temperatures. A developing fault is located and reported to the grid operator before it becomes an outage.",
+    alert: "Partial discharge. Operator alerted.",
+    scene: true,
+  },
+  {
+    slug: "mining",
+    name: "Rock-mass and ground movement",
+    sector: "mining",
+    senses: ["Vibration", "Sound"],
+    text: "Nodes bolted to tunnel walls feel the rock and listen for the micro-fracturing that comes before a fall. If the ground starts to move, the alert reaches people underground and on the surface in the same second.",
+    alert: "Ground movement. Evacuation alert.",
+    scene: true,
+  },
+  {
+    slug: "manufacturing",
+    name: "Bearing, drive and drill diagnostics",
+    sector: "mining",
+    senses: ["Vibration", "Sound"],
+    text: "A node on a gearbox learns the vibration spectrum of a healthy machine on the chip. When a bearing starts to wear, the spectrum shifts, and the machine is booked for service before it stops on its own.",
+    alert: "Bearing wear. Service booked.",
+    scene: true,
+  },
+  {
+    slug: "construction",
+    name: "Heavy plant and excavation zones",
+    sector: "mining",
+    senses: ["Vibration", "Vision"],
+    text: "Nodes on cranes, haul roads and excavations feel tilt and strain, and event vision watches exclusion zones through glare and dust. When a load shifts or a zone is entered, the site is told.",
+    alert: "Zone breach. Site alerted.",
+    scene: true,
+  },
+  {
+    slug: "autonomy",
+    name: "Uncrewed ground and site vehicles",
+    sector: "autonomy",
+    senses: ["Vision", "Sound", "Motion"],
+    text: "The sensor-processor rides on the vehicle: visual-inertial perception and acoustic obstacle detection at under 100 mW, with a control policy distilled from expert telemetry running on the chip. An obstacle on the track is avoided on board, whether or not the radio link is up.",
+    alert: "Obstacle avoided. Event logged.",
+    scene: true,
+  },
+  {
     slug: "rail",
-    name: "Railway track monitoring",
-    sector: "transport",
-    senses: ["Vibration"],
-    text: "A node on the rail feels every train that passes. When one passage feels wrong, it flags that stretch of track for inspection.",
+    name: "Rail track and rolling stock",
+    sector: "perimeters",
+    senses: ["Vibration", "Sound"],
+    text: "A node on the rail feels every train that passes and learns each axle's signature. When one passage feels wrong, it flags that stretch of track, and that train, for inspection.",
     alert: "Rail fault flagged for inspection.",
     scene: true,
   },
   {
     slug: "ports",
-    name: "Ports and shipping container monitoring",
-    sector: "transport",
+    name: "Ports, terminals and container yards",
+    sector: "perimeters",
     senses: ["Vibration", "Heat", "Radio"],
-    text: "Nodes on containers feel a door open and watch the temperature of refrigerated boxes. A container that is opened, or starts to warm, is flagged to the yard.",
+    text: "Nodes on containers and yard cranes feel a door open and watch the temperature of refrigerated boxes. A container that is opened, or starts to warm, is flagged to the terminal system with its position.",
     alert: "Container flagged to the yard.",
     scene: true,
   },
   {
-    slug: "airport",
-    name: "Airport security",
-    sector: "transport",
-    senses: ["Vibration", "Radio"],
-    text: "Nodes on the perimeter fence feel it being climbed or cut, and listen for the radio of a drone. The control room is told where, and nothing else.",
-    alert: "Perimeter disturbance. Control room alerted.",
-    scene: true,
-  },
-  {
-    slug: "manufacturing",
-    name: "Manufacturing machinery health",
-    sector: "industry",
-    senses: ["Vibration", "Sound"],
-    text: "A node on a motor learns how it runs when it is healthy. When a bearing starts to wear, the vibration changes, and the machine is booked for service before it stops on its own.",
-    alert: "Bearing wear. Service booked.",
-    scene: true,
-  },
-  {
-    slug: "mining",
-    name: "Mining",
-    sector: "industry",
-    senses: ["Vibration", "Sound"],
-    text: "Nodes on tunnel walls feel the rock and listen for change. If the ground starts to move, the alert reaches people underground and on the surface.",
-    alert: "Ground movement. Evacuation alert.",
-    scene: true,
-  },
-  {
-    slug: "construction",
-    name: "Construction",
-    sector: "industry",
-    senses: ["Vibration", "Vision"],
-    text: "Nodes on cranes and excavations feel tilt and strain and watch the exclusion zones. When something shifts, or a zone is entered, the site is told.",
-    alert: "Site alert raised.",
-    scene: true,
-  },
-  {
-    slug: "agriculture",
-    name: "Agriculture",
-    sector: "land",
-    senses: ["Heat", "Sound"],
-    text: "Nodes across a field watch the crop through the season. When one block starts to dry out, its irrigation valve opens, and only that one.",
-    alert: "Block drying. Valve opening.",
+    slug: "perimeter",
+    name: "Industrial yards and facility perimeters",
+    sector: "perimeters",
+    senses: ["Vibration", "Radio", "Sound"],
+    text: "Nodes on the fence feel it being climbed or cut, and passive RF direction-finding places an uncrewed aircraft beyond it. The control room is told where, with a bearing, and nothing else.",
+    alert: "Perimeter event. Bearing sent.",
     scene: true,
   },
   {
     slug: "wildfire",
-    name: "Environmental and wildfire monitoring",
-    sector: "land",
-    senses: ["Heat", "Vision"],
-    text: "Nodes on a ridge watch for heat and smoke through the night, on solar power where there is no cable. A new fire is reported with its bearing, so crews hear of it early.",
-    alert: "Smoke and heat. Bearing sent.",
-    scene: true,
-  },
-  {
-    slug: "buildings",
-    name: "Smart buildings and facilities management",
-    sector: "buildings",
-    senses: ["Sound", "Heat"],
-    text: "Nodes in plant rooms and under sinks listen for failing fans and watch for leaks. Facilities hear about a fault before the people in the building do.",
-    alert: "Fault found. Facilities alerted.",
-    scene: true,
-  },
-  {
-    slug: "in-store",
-    name: "In-store security",
-    sector: "buildings",
-    senses: ["Sound", "Vision"],
-    text: "Nodes on shelves notice when stock is disturbed out of hours, or glass breaks. Staff get a message about what happened, not about who.",
-    alert: "Shelf disturbed. Staff alerted.",
-    scene: true,
-  },
-  {
-    slug: "medical",
-    name: "Medical",
-    sector: "buildings",
-    senses: ["Sound", "Vibration"],
-    text: "Beside a bed, a node notices a fall or a change in breathing and calls a nurse. It sends an alert, not a diagnosis.",
-    alert: "Nurse called.",
+    name: "Wildfire corridors and remote ridgelines",
+    sector: "perimeters",
+    senses: ["Heat", "Vision", "Sound"],
+    text: "Nodes on a ridge watch for heat and smoke through the night on solar power, with no cable and no backhaul beyond a few bits an hour. A new ignition is reported with its bearing, so crews hear of it in minutes.",
+    alert: "Ignition. Bearing sent.",
     scene: true,
   },
 ];

@@ -55,9 +55,8 @@ The owner, Ben Blaine, wants three things fixed:
   short list of what to look at. Do not merge.
 - Keep the owner's existing home-page sentences verbatim. List every **new** sentence (scenario
   copy, labels, menu short titles, the About redraft) in the pull request description.
-- Anything drawn that is not a real product carries a caption in the house style, e.g.
-  "Illustrative scene. Not a deployed system." (compare the captions in
-  `src/components/home/Story.tsx`).
+- Superseded (Dec 2026): commercial pages carry no scene captions; methodology notes stay inside
+  the open engineering studies (compare the captions in `src/components/home/Story.tsx`).
 - Motion follows `DESIGN.md`: every loop pauses off screen and when the tab is hidden, and is a
   still under `prefers-reduced-motion`. No scroll reveals. One accent button per screen.
 - No analytics. No new JS under `public/` (it is linted).

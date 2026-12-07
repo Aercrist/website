@@ -2,12 +2,12 @@ import { Group, Vector3 } from "three";
 import type { SceneDef } from "../gl/types";
 import { anchors, CAMERA, DURATIONS, placeNode, story } from "./common";
 
-/* Airport: the perimeter fence beside the apron, with nodes on its posts. Something disturbs one stretch of fence
-   and an unknown radio source hovers beyond it; the node places it and the control room is told where. Abstract
+/* Perimeter: the fence round an industrial yard or terminal, with nodes on its posts. Something disturbs one stretch
+   and an uncrewed aircraft hovers beyond it; passive RF direction-finding places it and the yard is told where. Abstract
    on purpose: no people, nothing that identifies anyone. */
 
-export const airportScene: SceneDef = {
-  id: "airport",
+export const perimeterScene: SceneDef = {
+  id: "perimeter",
   camera: { ...CAMERA, yaw: -0.4, target: [0, 0.8, 0] },
   durations: DURATIONS,
   build(kit) {
