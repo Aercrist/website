@@ -274,7 +274,7 @@ export default function Page() {
             <Link href="/contact?track=hft" className="btn btn--accent">
               Scope a latency study
             </Link>
-            <Link href="/#build" className="btn">
+            <Link href="/approach#build" className="btn">
               How a build works
             </Link>
           </div>

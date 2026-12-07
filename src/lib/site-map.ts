@@ -62,25 +62,9 @@ export const CONTACT = { label: "Contact", href: "/contact" };
 export const SCOPE_CTA = { label: "Scope a Build", href: "/contact" };
 export const X_PROFILE: SiteLink = { label: "X @benblainex", href: "https://x.com/benblainex", external: true };
 
-/* The header: four direct links (a group with href) and two menus (Proof, Company), then the Scope a Build
+/* The header: three direct links (a group with href) and two menus (Proof, Company), then the Scope a Build
    button. A group with href is one link in the header and keeps its sections for the footer only. */
 export const GROUPS: SiteGroup[] = [
-  {
-    id: "overview",
-    label: "Overview",
-    href: "/",
-    match: ["/"],
-    sections: [
-      {
-        links: [
-          { label: "Overview", href: "/", note: "Clean-sheet silicon and edge systems, shaped around one workload." },
-          { label: "The physics thesis", href: "/#thesis", plain: true },
-          { label: "Three commercial tracks", href: "/#tracks", plain: true },
-          { label: "How a build works", href: "/#build", plain: true },
-        ],
-      },
-    ],
-  },
   {
     id: "sensing",
     label: "Sensing & Autonomy",
@@ -160,11 +144,12 @@ export const GROUPS: SiteGroup[] = [
   {
     id: "company",
     label: "Company",
-    match: ["/about", "/press", "/contact"],
+    match: ["/approach", "/about", "/press", "/contact"],
     sections: [
       {
         links: [
-          { label: "About", href: "/about", note: "The team and how we build." },
+          { label: "How we build", href: "/approach", note: "The physics, the three tracks, and the path from study to silicon." },
+          { label: "About", href: "/about", note: "The team behind Aercrist." },
           { label: "Press", href: "/press", note: "Logos, colours and approved descriptions." },
           { label: "Contact", href: "/contact", note: "Ben reads and replies to every message himself." },
         ],

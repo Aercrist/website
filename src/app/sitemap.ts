@@ -5,6 +5,7 @@ const SITE_URL = "https://aercrist.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE_URL}/approach`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/sensing`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/deterministic-compute`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/model-on-chip`, changeFrequency: "monthly", priority: 0.8 },

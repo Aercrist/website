@@ -396,7 +396,6 @@ export function DesignSpace() {
           ))}
         </dl>
 
-        <figcaption className="plate__caption">Illustrative. Not a real core layout, and not an Aercrist core.</figcaption>
       </div>
     </figure>
   );

@@ -201,7 +201,7 @@ export default function Page() {
               an FPGA and board prototype proven in the field, then foundry silicon: one 12 to 24 month build.
             </p>
             <div className="hero__actions">
-              <Link href="/#build" className="btn">
+              <Link href="/approach#build" className="btn">
                 How a build works
               </Link>
               <Link href="/model-on-chip" className="btn">
