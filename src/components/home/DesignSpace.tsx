@@ -30,10 +30,23 @@ const BIG_STEP = 0.1;
 const KEYS = ["power", "speed", "capacity"] as const;
 
 const BALANCE = [
-  { term: "Power", detail: "Each token costs as little energy as possible." },
-  { term: "Speed", detail: "Each answer comes back as quickly as possible." },
-  { term: "Capacity", detail: "Each core holds as much context as possible." },
+  { term: "Low power", detail: "Each token costs as little energy as possible. For battery, edge and always-on devices." },
+  { term: "Speed", detail: "Each answer comes back as quickly as possible. For real-time and interactive systems." },
+  { term: "Capacity", detail: "Each core holds as much model and context as possible. For large models and long context." },
 ];
+
+/* What the crosshair's position means, in words: the corner it leans to, or balanced when no share passes half. */
+const LEAN = {
+  power: "Low power first: battery, edge and always-on devices",
+  speed: "Speed first: real-time and interactive answers",
+  capacity: "Capacity first: large models and long context",
+  balanced: "Balanced: one model, tuned evenly across all three",
+} as const;
+
+function leanOf(mix: Mix) {
+  const top = KEYS.reduce((a, b) => (mix[b] > mix[a] ? b : a));
+  return mix[top] >= 0.5 ? LEAN[top] : LEAN.balanced;
+}
 
 /* The tour: where the crosshair goes on first view, and how long each leg and each rest takes. It leans into each
    corner far enough for the die to show that corner's change, then comes home. */
@@ -274,15 +287,17 @@ export function DesignSpace() {
     });
   }
 
-  const valueText = `Power ${shown.power}%, speed ${shown.speed}%, capacity ${shown.capacity}%`;
+  const lean = leanOf(mix);
+  const valueText = `${lean}. Low power ${shown.power}%, speed ${shown.speed}%, capacity ${shown.capacity}%`;
 
   return (
     <figure ref={figureRef} id="design-space" className="plate balance">
       <div className="plate__frame">
         <p className="plate__title">Pick your balance. We build the core for it.</p>
         <p className="plate__sub">
-          Every core trades power, speed and capacity against each other. Move the crosshair and the die is redrawn
-          for the balance you pick.
+          A core has a fixed budget of silicon and energy. Spend it on memory and it holds more of the model; on
+          wider, faster logic and it answers sooner; on keeping data still and every token costs less. Move the
+          crosshair and the die is redrawn for the balance you pick.
         </p>
 
         <PauseScope className="balance__stage">
@@ -293,7 +308,7 @@ export function DesignSpace() {
               <div
                 role="slider"
                 tabIndex={0}
-                aria-label="Balance of power, speed and capacity"
+                aria-label="Balance of low power, speed and capacity"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={shown.power}
@@ -367,19 +382,22 @@ export function DesignSpace() {
               </div>
 
               <span aria-hidden className="balance__corner balance__corner--power">
-                Power <span className="balance__share">{shown.power}%</span>
+                Low power
               </span>
               <span aria-hidden className="balance__corner balance__corner--speed">
-                Speed <span className="balance__share">{shown.speed}%</span>
+                Speed
               </span>
               <span aria-hidden className="balance__corner balance__corner--capacity">
-                Capacity <span className="balance__share">{shown.capacity}%</span>
+                Capacity
               </span>
               <span aria-hidden className="balance__name">
                 The design space
               </span>
             </div>
 
+            <p aria-hidden className="balance__lean">
+              {lean}
+            </p>
             <p id={hintId} className="balance__hint">
               <span className="balance__hint-fine">Drag the crosshair, or use the arrow keys.</span>
               <span className="balance__hint-touch">Drag the crosshair, or tap the triangle.</span>

@@ -2222,16 +2222,6 @@ textarea.field__input {
   top: calc(100% + 16px);
   right: 0;
 }
-.balance__share {
-  display: inline-block;
-  min-width: 4ch;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-}
-.balance__corner--capacity .balance__share {
-  min-width: 0;
-}
 .balance__name {
   top: 82%;
   left: 50%;
@@ -2240,9 +2230,19 @@ textarea.field__input {
   letter-spacing: 0.22em;
   color: var(--color-muted);
 }
-.story .balance__hint {
+.balance .balance__lean {
   margin: 0;
-  padding-top: var(--space-md);
+  padding-top: calc(var(--space-md) + 1rem);
+  min-height: 2.6em;
+  text-align: center;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.balance .balance__hint {
+  margin: 0;
+  padding-top: var(--space-2xs);
   text-align: center;
   font-family: var(--font-outlier);
   font-size: 0.75rem;
