@@ -1003,8 +1003,8 @@ export default function Post() {
               </p>
               <p>
                 That is what Aercrist does. We design a core around your model, with your team, and take it to silicon:
-                one core, or a production line of them. Our cores are designed to use 10–1000x less power, depending on
-                the model.
+                one core, or a production line of them. Each core is shaped to one model&apos;s layers and precision, with
+                its weights held in SRAM beside the logic, so the energy spent moving data falls away.
               </p>
               <p className="post-pull">If your model is your product, it should have silicon of its own.</p>
               <div className="post-actions">

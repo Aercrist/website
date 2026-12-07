@@ -353,7 +353,7 @@ and sites, **L** land and environment, **B** buildings, retail and care.
 | 2 | Oil, gas and petrochemical leak detection | U | Heat, sound | Pipe rack in a heat view → a gas plume at a flange → valve shut |
 | 3 | Railway track monitoring | T | Vibration | Track with a node on the rail → a train passes, one signature is wrong → cracked rail flagged |
 | 4 | Ports and shipping container monitoring | T | Vibration, heat, radio | Container stack → a door opens or a reefer warms → container flagged |
-| 5 | Airport security | T | Vibration, radio | Perimeter fence and apron → a fence disturbance or a drone's radio signal → control room alerted |
+| 5 | Airport security | T | Vibration, radio | Perimeter fence and apron → a fence disturbance or an unknown radio transmitter → control room alerted |
 | 6 | Manufacturing machinery health | I | Vibration, sound | Motor and gearbox → bearing vibration drifts → machine stopped for service |
 | 7 | Mining | I | Vibration, sound | Tunnel with roof bolts → rock movement or gas → evacuation alert |
 | 8 | Construction | I | Vibration, vision | Crane and excavation → tilt, strain or an exclusion zone entered → site alert |

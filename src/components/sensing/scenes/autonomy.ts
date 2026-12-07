@@ -2,7 +2,7 @@ import { Group, Object3D, Vector3 } from "three";
 import type { SceneDef } from "../gl/types";
 import { CAMERA, DURATIONS, placeNode } from "./common";
 
-/* Autonomy: an uncrewed ground vehicle runs one lap of a haul loop per beat, with the sensor-processor on its deck.
+/* Autonomy: an autonomous haul vehicle runs one lap of a haul loop per beat, with the sensor-processor on its deck.
    Its acoustic rings and forward vision run all the time at the sentinel level. A rock lands on the track ahead
    (event); the on-chip policy steers round it and the compact event record goes out (alert); the vehicle rejoins
    the loop. One lap per loop, so the story repeats without a jump. */

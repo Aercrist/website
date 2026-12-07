@@ -45,7 +45,7 @@ export const SECTORS: { slug: SectorSlug; name: string; line: string }[] = [
   },
   {
     slug: "autonomy",
-    name: "Autonomous robotics and uncrewed platforms",
+    name: "Autonomous robots and driverless platforms",
     line: "Sub-100 mW onboard perception and control policies that keep working when the link drops.",
   },
   {
@@ -112,7 +112,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     slug: "autonomy",
-    name: "Uncrewed ground and site vehicles",
+    name: "Driverless haul and site vehicles",
     sector: "autonomy",
     senses: ["Vision", "Sound", "Motion"],
     text: "The sensor-processor rides on the vehicle: visual-inertial perception and acoustic obstacle detection at under 100 mW, with a control policy distilled from expert telemetry running on the chip. An obstacle on the track is avoided on board, whether or not the radio link is up.",
@@ -142,7 +142,7 @@ export const USE_CASES: UseCase[] = [
     name: "Industrial yards and facility perimeters",
     sector: "perimeters",
     senses: ["Vibration", "Radio", "Sound"],
-    text: "Nodes on the fence feel it being climbed or cut, and passive RF direction-finding places an uncrewed aircraft beyond it. The control room is told where, with a bearing, and nothing else.",
+    text: "Nodes on the fence feel it being climbed or cut, and passive RF direction-finding places an unknown transmitter beyond it. The control room is told where, with a bearing, and nothing else.",
     alert: "Perimeter event. Bearing sent.",
     scene: true,
   },

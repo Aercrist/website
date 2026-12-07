@@ -2443,6 +2443,75 @@ textarea.field__input {
   padding-top: var(--space-lg);
   border-top: 1px solid var(--color-rule);
 }
+/* The picker: one workload at a time. A native radio group; :has() shows the matching layer. */
+.ov-plate__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md) var(--gap-columns);
+  margin-bottom: var(--space-lg);
+}
+.ov-plate__title {
+  color: var(--color-ink);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ov-plate__note {
+  margin-top: var(--space-2xs, 0.25rem);
+  color: var(--color-ink-2);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  letter-spacing: 0.02em;
+}
+.ov-plate__picker .choices__row {
+  margin-top: 0;
+}
+.ov-plate__pick {
+  gap: 0.6em;
+  font-family: var(--font-outlier);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+.ov-plate__pick-n {
+  opacity: 0.6;
+}
+.ov-plate__pick:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-night);
+}
+.ov-plate [data-w] {
+  display: none;
+}
+.ov-plate:has(input[value="sensing"]:checked) [data-w="sensing"],
+.ov-plate:has(input[value="model"]:checked) [data-w="model"],
+.ov-plate:has(input[value="market"]:checked) [data-w="market"] {
+  display: revert;
+}
+.ov-plate:has(input[value="sensing"]:checked) .ov-plate__legend[data-w="sensing"],
+.ov-plate:has(input[value="model"]:checked) .ov-plate__legend[data-w="model"],
+.ov-plate:has(input[value="market"]:checked) .ov-plate__legend[data-w="market"] {
+  display: grid;
+}
+@supports not selector(:has(*)) {
+  .ov-plate__picker {
+    display: none;
+  }
+  .ov-plate g[data-w="sensing"] {
+    display: inline;
+  }
+  .ov-plate .ov-plate__legend[data-w="sensing"] {
+    display: grid;
+  }
+}
+.ov-plate__pipe {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
 .ov-plate__svg {
   display: block;
   width: 100%;
@@ -2551,22 +2620,10 @@ textarea.field__input {
     stroke-dasharray: 0.06 0.1;
     animation: ov-flow 1.6s linear infinite;
   }
-  .ov-plate__flow--1 {
-    animation-duration: 1.3s;
-  }
-  .ov-plate__flow--2 {
-    animation-duration: 0.9s;
-  }
   .ov-plate__shot {
     stroke-dasharray: 0.05 1.2;
     stroke-dashoffset: 0.05;
-    animation: ov-shot 4.2s var(--ease-in-out) infinite;
-  }
-  .ov-plate__shot--1 {
-    animation-delay: 1.4s;
-  }
-  .ov-plate__shot--2 {
-    animation-delay: 2.8s;
+    animation: ov-shot 3.2s var(--ease-in-out) infinite;
   }
   .ov-plate__pe--live,
   .ov-plate__wake {
@@ -2920,6 +2977,11 @@ textarea.field__input {
 }
 .ov-record dd {
   font-size: var(--text-xl);
+}
+.ov-close__investors {
+  margin-top: var(--space-md);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
 }
 .ov-close .close-line {
   margin-top: var(--space-sm);

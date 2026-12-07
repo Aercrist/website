@@ -3,7 +3,7 @@ import type { SceneDef } from "../gl/types";
 import { anchors, CAMERA, DURATIONS, placeNode, story } from "./common";
 
 /* Perimeter: the fence round an industrial yard or terminal, with nodes on its posts. Something disturbs one stretch
-   and an uncrewed aircraft hovers beyond it; passive RF direction-finding places it and the yard is told where. Abstract
+   and an unknown transmitter switches on beyond it; passive RF direction-finding places it and the yard is told where. Abstract
    on purpose: no people, nothing that identifies anyone. */
 
 export const perimeterScene: SceneDef = {
@@ -38,26 +38,16 @@ export const perimeterScene: SceneDef = {
       return t;
     });
 
-    // An unknown radio source beyond the fence: a small cross with rotors, sending rings.
+    // An unknown radio source beyond the fence: a short mast with a small antenna head, sending rings.
     const source = new Group();
-    const s: number[] = [-0.35, 0, -0.35, 0.35, 0, 0.35, -0.35, 0, 0.35, 0.35, 0, -0.35];
-    for (const [cx, cz] of [
-      [-0.35, -0.35],
-      [0.35, 0.35],
-      [-0.35, 0.35],
-      [0.35, -0.35],
-    ]) {
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const b = ((i + 1) / 16) * Math.PI * 2;
-        s.push(cx + Math.cos(a) * 0.16, 0, cz + Math.sin(a) * 0.16, cx + Math.cos(b) * 0.16, 0, cz + Math.sin(b) * 0.16);
-      }
-    }
-    const craft = kit.signalLine(s, { quiet: palette.amber, gate: "event", alert: 0.5 });
-    source.add(craft.object);
+    const s: number[] = [0, 0, 0, 0, 1.6, 0, -0.18, 1.6, 0, 0.18, 1.6, 0, -0.18, 1.6, 0, 0, 1.95, 0, 0.18, 1.6, 0, 0, 1.95, 0];
+    for (const y of [0.5, 1, 1.4]) s.push(-0.12, y, 0, 0.12, y, 0);
+    const antenna = kit.signalLine(s, { quiet: palette.amber, gate: "event", alert: 0.5 });
+    source.add(antenna.object);
     const radio = kit.pulse({ count: 3, radius: 2.4, period: 1.4, signal: { quiet: palette.amber, gate: "event", alert: 0.5 } });
+    radio.object.position.set(0, 1.8, 0);
     source.add(radio.object);
-    source.position.set(4.5, 2.4, -3.5);
+    source.position.set(4.5, 0, -3.5);
     root.add(source);
 
     const { node, mast } = placeNode(kit, root, new Vector3(-2, 1.82, 0), 0.26, 0.2);
@@ -70,7 +60,6 @@ export const perimeterScene: SceneDef = {
       update(beat) {
         node.update(beat.time, 0.25 + 0.75 * beat.event);
         for (const t of shake) t.set(0.05 + 0.6 * beat.event, 0.8 * beat.event);
-        source.position.y = 2.4 + Math.sin(beat.time * 1.3) * 0.12;
         radio.update(beat.time, 1);
         marksStory.update(beat);
       },

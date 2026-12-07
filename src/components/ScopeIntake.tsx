@@ -26,7 +26,7 @@ const REGIONS = [
 
 const STAGES = [
   { id: "study", label: "3-Month Paid Architecture & Benchmark Study" },
-  { id: "build", label: "12–24 Month Clean-Sheet System / Silicon Build" },
+  { id: "build", label: "Clean-Sheet System / Silicon Build (12–24 months end to end)" },
   { id: "investment", label: "Strategic Investment" },
 ] as const;
 

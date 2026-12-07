@@ -4,12 +4,13 @@ import { PageFrame } from "@/components/PageFrame";
 import { ArchitecturePlate } from "@/components/overview/ArchitecturePlate";
 import { PauseScope } from "@/components/silicon/fx/PauseScope";
 
-/* The company page: one physics thesis, three commercial tracks, how a 12–24 month build runs, the public proof,
+/* The company page: one physics thesis, three commercial tracks, how a build runs (study first, silicon at the end), the public proof,
    and the close. Every figure in "We show our working" comes from an open study; change a number there and change
    it here. The tracks link to their own pages (src/lib/site-map.ts lists them for the header and footer). */
 
 const SITE_URL = "https://aercrist.com";
-const TITLE = "Clean-sheet silicon and edge systems, shaped around one workload.";
+const TITLE =
+  "Clean-sheet silicon and edge systems, shaped around one workload.";
 const DESCRIPTION =
   "General-purpose chips waste power and time moving data they never needed. We design custom ASICs, FPGA pipelines, and milliwatt sensor-processors from scratch—taking hard real-time sensing, model inference, and microsecond execution from physics to TSMC tape-out.";
 
@@ -24,7 +25,11 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: SITE_URL,
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 const BONSAI = "/model-on-chip/studies/ternary-bonsai-27b-silicon";
@@ -45,10 +50,10 @@ const THESIS = [
       "A camera polling a static scene at 30 frames a second pays for frames that carry nothing new. On four GB300s, DeepSeek-V4.1-Flash spends about half of every decode step waiting on hundreds of sequential kernel stages.",
   },
   {
-    figure: "10–100x",
+    figure: "19 vs 212 mJ",
     term: "A fixed workload earns its own silicon.",
     detail:
-      "When a sensor stream, a control policy, a market feed or an AI model holds its structure, a custom dataflow with state beside the logic takes 10x to 100x out of power, latency and unit cost.",
+      "When a sensor stream, a control policy, a market feed or an AI model holds its structure, the datapath can be shaped to it with the state beside the logic. In our open Ternary Bonsai study that puts a token at 19 mJ, against 212 mJ streaming the weights from HBM.",
   },
 ];
 
@@ -84,7 +89,7 @@ const LADDER = [
     stage: "Stage 01",
     months: "Months 1–3",
     span: [0, 3],
-    title: "Architecture & measured baseline",
+    title: "Study & measured numbers",
     body: "A paid technical study on your real workload, sensor streams or model weights, under NDA. Cycle-accurate simulation, RTL and layout proof, and exact power, latency and cost numbers before you commit to a hardware build.",
     out: "Architecture, simulator, RTL proof, the numbers",
   },
@@ -92,7 +97,7 @@ const LADDER = [
     stage: "Stage 02",
     months: "Months 4–12",
     span: [3, 12],
-    title: "Clean-sheet engineering & FPGA / field prototype",
+    title: "FPGA / prototype",
     body: "Full custom RTL, multi-sensor and board integration, or the accelerator datapath, verified in hardware and proven on live field or production workloads.",
     out: "Verified RTL, FPGA or field prototype, measured results",
   },
@@ -100,7 +105,7 @@ const LADDER = [
     stage: "Stage 03",
     months: "Months 12–24",
     span: [12, 24],
-    title: "TSMC tape-out & production scale",
+    title: "TSMC tape-out & production",
     body: "Foundry physical design, verification, tape-out, bring-up, and board and software integration, owned cleanly under your commercial agreement, with optional ongoing silicon roadmap support.",
     out: "GDSII, silicon, boards, software, roadmap",
   },
@@ -111,19 +116,22 @@ const PROOF = [
     href: BONSAI,
     label: "Ternary Bonsai 2.5 27B",
     figure: "19 mJ",
-    detail: "per token with the weights in on-chip SRAM, against 212 mJ streaming them from HBM.",
+    detail:
+      "per token with the weights in on-chip SRAM, against 212 mJ streaming them from HBM.",
   },
   {
     href: INKLING,
     label: "Inkling 2 Small · NVFP4",
     figure: "−29%",
-    detail: "clock period for the dot-product block with exact accumulation, placed and routed on ASAP7.",
+    detail:
+      "clock period for the dot-product block with exact accumulation, placed and routed on ASAP7.",
   },
   {
     href: DSV41,
     label: "DeepSeek-V4.1-Flash",
     figure: "2.1x",
-    detail: "decode speed from one persistent program, on 44% less power than four GB300s.",
+    detail:
+      "decode speed from one persistent program, on 44% less power than four GB300s.",
   },
 ];
 
@@ -137,27 +145,44 @@ export default function Page() {
     logo: `${SITE_URL}/press/logos/aercrist-lockup-black.png`,
     email: "partners@aercrist.com",
     description: DESCRIPTION,
-    areaServed: ["United States", "European Union", "United Kingdom", "Singapore", "Australia"],
+    areaServed: [
+      "United States",
+      "European Union",
+      "United Kingdom",
+      "Singapore",
+      "Australia",
+    ],
   };
 
   return (
     <PageFrame tone="night">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
       <section className="hero band-night hero--mast ov-hero">
-        <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
-        <div aria-hidden className="si-grain pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden
+          className="si-blueprint pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden
+          className="si-grain pointer-events-none absolute inset-0"
+        />
         <div className="container relative">
           <div className="cols hero__grid">
             <div className="hero__head">
-              <p className="eyebrow">Custom silicon &amp; deterministic edge systems</p>
+              <p className="eyebrow">
+                Custom silicon &amp; deterministic edge systems
+              </p>
               <h1>{TITLE}</h1>
             </div>
             <div className="hero__side">
               <p className="lead">{DESCRIPTION}</p>
               <div className="hero__actions">
-                <Link href="/contact?stage=build" className="btn btn--accent">
-                  Start a 12–24 Month Build
+                <Link href="/contact?stage=study" className="btn btn--accent">
+                  Start a Technical Study
                 </Link>
                 <Link href="/model-on-chip/studies" className="btn">
                   Explore Open Silicon Studies
@@ -181,15 +206,18 @@ export default function Page() {
               </h2>
             </div>
             <p className="lead">
-              A leak detector on a pipeline, a decode step in a language model and a tick-to-trade path look like
-              three industries. On silicon they are one problem: too many bytes moved too far, too often, for too
-              little new information.
+              A leak detector on a pipeline, a decode step in a language model
+              and a tick-to-trade path look like three industries. On silicon
+              they are one problem: too many bytes moved too far, too often, for
+              too little new information.
             </p>
           </div>
           <ol className="ov-thesis">
             {THESIS.map((item, i) => (
               <li key={item.term}>
-                <span className="ov-thesis__n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="ov-thesis__n">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <p className="ov-thesis__figure">{item.figure}</p>
                 <h3>{item.term}</h3>
                 <p>{item.detail}</p>
@@ -199,8 +227,15 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="tracks" className="section band-night ov-tracks-band" aria-labelledby="tracks-head">
-        <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
+      <section
+        id="tracks"
+        className="section band-night ov-tracks-band"
+        aria-labelledby="tracks-head"
+      >
+        <div
+          aria-hidden
+          className="si-blueprint pointer-events-none absolute inset-0"
+        />
         <div className="container relative">
           <div className="cols head-split">
             <div>
@@ -210,8 +245,9 @@ export default function Page() {
               </h2>
             </div>
             <p className="lead">
-              Each track is the same discipline applied to a different stream: measure the workload, shape the
-              datapath to it, put the state next to the logic, and take it to silicon.
+              Each track is the same discipline applied to a different stream:
+              measure the workload, shape the datapath to it, put the state next
+              to the logic, and take it to silicon.
             </p>
           </div>
           <ul className="ov-tracks">
@@ -228,7 +264,14 @@ export default function Page() {
                   </span>
                   <span className="ov-track__go">
                     {track.cta}
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden>
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="square"
+                      aria-hidden
+                    >
                       <path d="M3 8h10M9 4l4 4-4 4" />
                     </svg>
                   </span>
@@ -243,14 +286,17 @@ export default function Page() {
         <div className="container">
           <div className="cols head-split">
             <div>
-              <p className="eyebrow">How a 12–24 month build works</p>
+              <p className="eyebrow">How a build works</p>
               <h2 id="build-head" className="section__head">
                 Numbers first, then hardware, then silicon.
               </h2>
             </div>
             <p className="lead">
-              Every build starts with a paid study on your own data, so you commit to hardware with measured power,
-              latency and cost in hand. Each stage ends in something you own.
+              It starts with a technical study on your own data: within three
+              months you hold measured power, latency and cost, and a clear
+              decision on hardware. From there, an FPGA or field prototype, then
+              TSMC silicon. The full path to custom silicon runs 12 to 24 months
+              end to end, and each stage ends in something you own.
             </p>
           </div>
           <div className="ov-ladder" aria-hidden="true">
@@ -266,7 +312,10 @@ export default function Page() {
                 <span
                   key={step.stage}
                   className={`ov-ladder__bar ov-ladder__bar--${i}`}
-                  style={{ left: `${(step.span[0] / 24) * 100}%`, width: `${((step.span[1] - step.span[0]) / 24) * 100}%` }}
+                  style={{
+                    left: `${(step.span[0] / 24) * 100}%`,
+                    width: `${((step.span[1] - step.span[0]) / 24) * 100}%`,
+                  }}
                 >
                   {step.stage}
                 </span>
@@ -290,7 +339,11 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="proof" className="section band-well" aria-labelledby="proof-head">
+      <section
+        id="proof"
+        className="section band-well"
+        aria-labelledby="proof-head"
+      >
         <div className="container">
           <div className="cols head-split">
             <div>
@@ -300,9 +353,10 @@ export default function Page() {
               </h2>
             </div>
             <p className="lead">
-              Three open hardware studies with their RTL, ASAP7 layout scripts and simulators, a map of every company
-              building inference silicon, and a team that has taken event-driven and state-space processors through
-              130 nm and 65 nm foundry tape-outs and into the field.
+              Three open hardware studies with their RTL, ASAP7 layout scripts
+              and simulators, a map of every company building inference silicon,
+              and a team that has taken event-driven and state-space processors
+              through 130 nm and 65 nm foundry tape-outs and into the field.
             </p>
           </div>
           <ul className="ov-proof">
@@ -320,14 +374,19 @@ export default function Page() {
               <a href="/model-on-chip/market" className="ov-proof__card">
                 <span className="ov-proof__label">AI silicon market map</span>
                 <span className="ov-proof__figure">127</span>
-                <span className="ov-proof__detail">companies building inference silicon, by segment, stage and product.</span>
+                <span className="ov-proof__detail">
+                  companies building inference silicon, by segment, stage and
+                  product.
+                </span>
                 <span className="ov-proof__go">Open the map</span>
               </a>
             </li>
           </ul>
           <dl className="spec ov-record">
             <div>
-              <dt>Foundry tape-outs of event-driven and state-space AI processors</dt>
+              <dt>
+                Foundry tape-outs of event-driven and state-space AI processors
+              </dt>
               <dd>130 nm · 65 nm</dd>
             </div>
             <div>
@@ -346,30 +405,47 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="section band-night ov-close" aria-labelledby="close-head">
-        <div aria-hidden className="si-blueprint pointer-events-none absolute inset-0" />
-        <div aria-hidden className="footer__glow pointer-events-none absolute inset-x-0 bottom-0" />
+      <section
+        className="section band-night ov-close"
+        aria-labelledby="close-head"
+      >
+        <div
+          aria-hidden
+          className="si-blueprint pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden
+          className="footer__glow pointer-events-none absolute inset-x-0 bottom-0"
+        />
         <div className="container relative cols head-split">
           <div>
             <p className="eyebrow">US · Europe · Singapore · Australia</p>
             <h2 id="close-head" className="close-line">
-              One workload. Your silicon. 12 to 24 months.
+              One workload. Measured numbers. Your silicon.
             </h2>
           </div>
           <div>
             <p className="lead">
-              We are taking on commercial build partners and strategic investors across the United States, Europe,
-              Singapore and Australia. Tell us the workload and the constraint that hurts most; Ben reads and replies
-              to every message himself.
+              We are taking on commercial build partners and strategic investors
+              across the United States, Europe, Singapore and Australia. Tell us
+              the workload and the constraint that hurts most; Ben reads and
+              replies to every message himself.
             </p>
             <div className="hero__actions">
-              <Link href="/contact?stage=build" className="btn btn--accent">
-                Start a 12–24 Month Build
+              <Link href="/contact?stage=study" className="btn btn--accent">
+                Start a Technical Study
               </Link>
-              <Link href="/contact?track=investment" className="btn">
-                Strategic investors
+              <Link href="/contact?stage=build" className="btn">
+                Talk to Us About a Build
               </Link>
             </div>
+            <p className="ov-close__investors">
+              Strategic investors and co-funding partners:{" "}
+              <Link href="/contact?track=investment" className="link">
+                start here
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>

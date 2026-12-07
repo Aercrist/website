@@ -77,7 +77,7 @@ const INTEGRATION = [
   {
     term: "Onto the platform you build",
     detail:
-      "For robots and uncrewed vehicles the sensor-processor sits on the platform's own bus, with perception and the control policy on the chip, so the vehicle keeps working when the link does not.",
+      "For robots and driverless vehicles the sensor-processor sits on the platform's own bus, with perception and the control policy on the chip, so the vehicle keeps working when the link does not.",
   },
   {
     term: "Owned cleanly by you",
