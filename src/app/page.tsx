@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
-import { LandingStudy } from "@/components/home/LandingStudy";
+import { DesignSpace } from "@/components/home/DesignSpace";
+import { FreeStudy } from "@/components/home/FreeStudy";
 
 /* The landing page, kept to one message: partner with us to build AI on low-power chips. The design space
-   (src/components/home/DesignSpace.tsx) shows the idea in one move, and the free-study offer under it
-   (FreeStudy.tsx, carrying the balance picked on the triangle) is the one ask. Everything else lives one click
+   (src/components/home/DesignSpace.tsx) shows the idea in one move; the free-study offer under it
+   (FreeStudy.tsx), with small links to the studies already published, is the one ask. Everything else lives one click
    away in the header (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
 
 const SITE_URL = "https://aercrist.com";
@@ -73,7 +74,13 @@ export default function Page() {
         </div>
       </section>
 
-      <LandingStudy />
+      <section className="land-space" aria-label="The design space">
+        <div className="container">
+          <DesignSpace />
+        </div>
+      </section>
+
+      <FreeStudy />
     </PageFrame>
   );
 }

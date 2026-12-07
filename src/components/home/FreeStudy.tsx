@@ -1,11 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { CONTACT_EMAIL } from "@/lib/site-map";
-import { LEAN, type LeanKey } from "./DesignSpace";
 
 /* The landing page's offer: a free first-look study of your model on its own chip. Share the model, your data, or
-   both; the balance picked on the design space above rides along. Like the contact page's intake, the request is
+   both. Small links to the studies we have already published show what one looks like. Like the contact page's intake, the request is
    written into an email to partners@aercrist.com (or copied, for webmail): no backend, nothing lost to a form that
    fails quietly. Weights and data never go through the form; they change hands under NDA after we reply. */
 
@@ -24,7 +24,7 @@ const STEPS = [
   {
     n: "02",
     title: "We design its chip",
-    body: "A first-pass ASIC core for that one model: dataflow, precision and where every weight lives, shaped to the balance you picked.",
+    body: "A first-pass ASIC core for that one model: dataflow, precision and where every weight lives, tuned for what matters to you.",
   },
   {
     n: "03",
@@ -33,7 +33,14 @@ const STEPS = [
   },
 ];
 
-export function FreeStudy({ lean }: { lean: LeanKey }) {
+/* What a study looks like: the three we have published, by model. */
+const PAST = [
+  { model: "Ternary Bonsai 2.5 27B", what: "weights held on chip", href: "/model-on-chip/studies/ternary-bonsai-27b-silicon" },
+  { model: "Inkling 2 Small", what: "the inner loop, laid out", href: "/model-on-chip/studies/inkling-2-small-inner-loop-silicon" },
+  { model: "DeepSeek-V4.1-Flash", what: "a decode chip", href: "/model-on-chip/studies/deepseek-v41-flash-decode-silicon" },
+];
+
+export function FreeStudy() {
   const id = useId();
   const modelRef = useRef<HTMLInputElement>(null);
   const [model, setModel] = useState("");
@@ -44,8 +51,6 @@ export function FreeStudy({ lean }: { lean: LeanKey }) {
   const [missing, setMissing] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const balance = LEAN[lean];
-
   const subject = ["Free study", model.trim(), company.trim()].filter(Boolean).join(" · ");
   const body = useMemo(
     () =>
@@ -54,14 +59,13 @@ export function FreeStudy({ lean }: { lean: LeanKey }) {
         "",
         `Model: ${model.trim() || "—"}`,
         `I can share: ${SHARE.filter((s) => share.includes(s.id)).map((s) => s.label.toLowerCase()).join(", ") || "—"}`,
-        `Balance: ${balance}`,
         `Name: ${name.trim() || "—"}`,
         `Company: ${company.trim() || "—"}`,
         "",
         "Where it runs today, and the constraint that matters (power budget, latency, volume):",
         notes.trim() || "—",
       ].join("\n"),
-    [model, share, balance, name, company, notes],
+    [model, share, name, company, notes],
   );
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
@@ -118,6 +122,22 @@ export function FreeStudy({ lean }: { lean: LeanKey }) {
               </li>
             ))}
           </ol>
+          <div className="free__past">
+            <p className="free__past-head">Studies we have published</p>
+            <ul>
+              {PAST.map((study) => (
+                <li key={study.href}>
+                  <Link href={study.href} className="free__past-link">
+                    <b>{study.model}</b>
+                    <span>{study.what}</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden>
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <form className="form scope free__form" onSubmit={send} noValidate aria-describedby={`${id}-how`}>
@@ -157,16 +177,6 @@ export function FreeStudy({ lean }: { lean: LeanKey }) {
               ))}
             </div>
           </fieldset>
-
-          <div className="scope__group free__balance">
-            <span className="field__label">Your balance</span>
-            <p>
-              <b>{balance}</b>{" "}
-              <a href="#design-space" className="link">
-                Change it on the triangle
-              </a>
-            </p>
-          </div>
 
           <div className="form__grid scope__group">
             <label className="field">

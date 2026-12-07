@@ -36,18 +36,16 @@ const BALANCE = [
 ];
 
 /* What the crosshair's position means, in words: the corner it leans to, or balanced when no share passes half. */
-export const LEAN = {
+const LEAN = {
   power: "Low power first: battery, edge and always-on devices",
   speed: "Speed first: real-time and interactive answers",
   capacity: "Capacity first: large models and long context",
   balanced: "Balanced: one model, tuned evenly across all three",
 } as const;
 
-export type LeanKey = keyof typeof LEAN;
-
-function leanKeyOf(mix: Mix): LeanKey {
+function leanOf(mix: Mix) {
   const top = KEYS.reduce((a, b) => (mix[b] > mix[a] ? b : a));
-  return mix[top] >= 0.5 ? top : "balanced";
+  return mix[top] >= 0.5 ? LEAN[top] : LEAN.balanced;
 }
 
 /* The tour: where the crosshair goes on first view, and how long each leg and each rest takes. It leans into each
@@ -164,9 +162,7 @@ function between(a: Mix, b: Mix, t: number): Mix {
   };
 }
 
-/* onLean hears the corner the crosshair leans to whenever it changes (the landing page's free-study request
-   carries it). */
-export function DesignSpace({ onLean }: { onLean?: (lean: LeanKey) => void } = {}) {
+export function DesignSpace() {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fillId = `${rawId}-fill`;
   const glowId = `${rawId}-glow`;
@@ -230,11 +226,6 @@ export function DesignSpace({ onLean }: { onLean?: (lean: LeanKey) => void } = {
     };
   }, []);
 
-  const reported = leanKeyOf(mix);
-  useEffect(() => {
-    onLean?.(reported);
-  }, [reported, onLean]);
-
   function moveTo(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
@@ -296,7 +287,7 @@ export function DesignSpace({ onLean }: { onLean?: (lean: LeanKey) => void } = {
     });
   }
 
-  const lean = LEAN[reported];
+  const lean = leanOf(mix);
   const valueText = `${lean}. Low power ${shown.power}%, speed ${shown.speed}%, capacity ${shown.capacity}%`;
 
   return (
