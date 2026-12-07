@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
-import { TokenEnergy } from "@/components/home/TokenEnergy";
+import { DesignSpace } from "@/components/home/DesignSpace";
 
-/* The landing page, kept to one message: partner with us to build AI on low-power chips. One sourced comparison
-   (src/components/home/TokenEnergy.tsx, from the open Ternary Bonsai study) proves it; everything else lives one
-   click away in the header (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
+/* The landing page, kept to one message: partner with us to build AI on low-power chips. The design space
+   (src/components/home/DesignSpace.tsx) shows the idea in one move; everything else lives one click away in the
+   header (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
 
 const SITE_URL = "https://aercrist.com";
 const TITLE = "Partner with us to build AI on low-power chips.";
@@ -72,9 +72,9 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="land-space" aria-label="Energy per token, weights in HBM against weights on chip">
+      <section className="land-space" aria-label="The design space">
         <div className="container">
-          <TokenEnergy />
+          <DesignSpace />
         </div>
       </section>
 

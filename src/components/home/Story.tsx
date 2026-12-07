@@ -5,7 +5,7 @@ import { DesignSpace } from "./DesignSpace";
 
 /* The landing story: what Aercrist does and how to work with us, as one long read in the home column.
    Every figure here comes from an open study on the blog; change a number there and change it here.
-   The design space (./DesignSpace.tsx) is the one drawing with no numbers behind it. */
+   The design space (./DesignSpace.tsx) is the one drawing with no numbers behind it; it is also the landing page's centrepiece. */
 
 const DSV41 = "/model-on-chip/studies/deepseek-v41-flash-decode-silicon";
 const INKLING = "/model-on-chip/studies/inkling-2-small-inner-loop-silicon";
