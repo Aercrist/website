@@ -3267,3 +3267,77 @@ textarea.field__input {
 .land-close {
   border-top: 1px solid var(--color-rule);
 }
+
+/* The free-study offer (src/components/home/FreeStudy.tsx): what happens on the left, the request on the right. */
+.free {
+  scroll-margin-top: var(--space-lg);
+}
+.free__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-2xl) var(--gap-columns);
+  align-items: start;
+}
+.free__lead {
+  margin-top: var(--space-md);
+  max-width: 40ch;
+}
+.free__steps {
+  margin: var(--space-xl) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.free__steps li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  padding-block: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+.free__n {
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  color: var(--color-focus);
+}
+.free__steps h3 {
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.free__steps p {
+  margin-top: var(--space-2xs);
+  max-width: 46ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.free__form {
+  box-shadow: 0 1px 0 var(--color-rule), 0 24px 48px -32px color-mix(in oklch, var(--color-ink) 35%, transparent);
+}
+.free__balance p {
+  margin-top: var(--space-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.free__balance b {
+  display: block;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.free__notes {
+  min-height: 6rem;
+}
+@media (max-width: 56rem) {
+  .free__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 40rem) {
+  .free__form {
+    padding: var(--space-lg);
+  }
+  .free__form .form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/site-map";
    written into an email to partners@aercrist.com (or copied, for webmail). No backend: the brief goes from the
    reader's own mail client, so nothing is lost to a form that fails quietly.
 
-   Links can preselect: /contact?track=sensing|model|hft|investment and ?stage=study|build|investment. */
+   Links can preselect: /contact?track=sensing|model|hft|investment and ?stage=free|study|build|investment. */
 
 const TRACKS = [
   { id: "sensing", label: "Always-On Sensing & Autonomy" },
@@ -25,6 +25,7 @@ const REGIONS = [
 ] as const;
 
 const STAGES = [
+  { id: "free", label: "Free First-Look Study of My Model" },
   { id: "study", label: "3-Month Paid Architecture & Benchmark Study" },
   { id: "build", label: "Clean-Sheet System / Silicon Build (12–24 months end to end)" },
   { id: "investment", label: "Strategic Investment" },
