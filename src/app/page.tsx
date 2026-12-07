@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { DesignSpace } from "@/components/home/DesignSpace";
-import { FreeStudy } from "@/components/home/FreeStudy";
+import { SiliconTwin } from "@/components/home/SiliconTwin";
 
-/* The landing page, kept to one message: partner with us to build AI on low-power chips. The design space
-   (src/components/home/DesignSpace.tsx) shows the idea in one move; the free-study offer under it
-   (FreeStudy.tsx), with small links to the studies already published, is the one ask. Everything else lives one click
-   away in the header (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
+/* The landing page, kept to one message: partner with us to build AI on low-power chips. A row of application
+   chips under the hero shows where that applies, each linking to the page that covers it; the design space
+   (src/components/home/DesignSpace.tsx) shows the idea in one move; the free Silicon Twin (SiliconTwin.tsx), with
+   the ladder up to a partner build, is the one ask. Everything else lives one click away in the header
+   (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
+
+/* Where low-power AI chips apply, one chip each, linking to the section that covers it. */
+const APPLICATIONS = [
+  { label: "Robots & vehicles", href: "/sensing#sector-autonomy" },
+  { label: "Machine health", href: "/sensing#sector-mining" },
+  { label: "Pipelines & grid", href: "/sensing#sector-energy" },
+  { label: "Ports & rail", href: "/sensing#sector-perimeters" },
+  { label: "On-device AI", href: "/model-on-chip#scale" },
+  { label: "Data centers", href: "/model-on-chip#scale" },
+  { label: "Trading", href: "/deterministic-compute" },
+];
 
 const SITE_URL = "https://aercrist.com";
 const TITLE = "Partner with us to build AI on low-power chips.";
@@ -65,12 +77,24 @@ export default function Page() {
                 <Link href="/contact?stage=study" className="btn btn--accent">
                   Partner with Us
                 </Link>
-                <a href="#free-study" className="btn">
-                  Get a Free Study
+                <a href="#silicon-twin" className="btn">
+                  Get Your Free Silicon Twin
                 </a>
               </div>
             </div>
           </div>
+          <nav className="land-apps" aria-label="Applications">
+            <p className="land-apps__head">Where it runs</p>
+            <ul>
+              {APPLICATIONS.map((app) => (
+                <li key={app.label}>
+                  <Link href={app.href} className="land-apps__chip">
+                    {app.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 
@@ -80,7 +104,7 @@ export default function Page() {
         </div>
       </section>
 
-      <FreeStudy />
+      <SiliconTwin />
     </PageFrame>
   );
 }

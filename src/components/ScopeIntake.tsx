@@ -25,7 +25,7 @@ const REGIONS = [
 ] as const;
 
 const STAGES = [
-  { id: "free", label: "Free First-Look Study of My Model" },
+  { id: "free", label: "Free Silicon Twin of My Model" },
   { id: "study", label: "3-Month Paid Architecture & Benchmark Study" },
   { id: "build", label: "Clean-Sheet System / Silicon Build (12–24 months end to end)" },
   { id: "investment", label: "Strategic Investment" },
