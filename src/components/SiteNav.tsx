@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { GROUPS, isCurrentGroup, SCOPE_CTA, type SiteLink } from "@/lib/site-map";
+import { GROUPS, INVESTOR_CTA, isCurrentGroup, SCOPE_CTA, type SiteLink } from "@/lib/site-map";
 
 /* The site's one navigation: direct links for the four lines of work, then a disclosure per menu group (WAI-ARIA
    "disclosure navigation", not role="menu").
@@ -163,6 +163,11 @@ export function SiteNav() {
             </li>
           );
         })}
+        <li className="nav__group nav__group--direct">
+          <Link href={INVESTOR_CTA.href} className="nav__button nav__direct">
+            {INVESTOR_CTA.label}
+          </Link>
+        </li>
         {pathname !== SCOPE_CTA.href ? (
           <li className="nav__cta">
             <Link href={SCOPE_CTA.href} className="btn btn--accent btn--small">

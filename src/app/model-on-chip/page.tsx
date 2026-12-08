@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { InferenceField } from "@/components/home/InferenceField";
-import { SiliconTwin } from "@/components/home/SiliconTwin";
 import { StoryBody, StoryIntro, StoryScale } from "@/components/home/Story";
 import { POSTS } from "./studies/posts";
 
 /* Model on Chip: the former homepage. The landing story (src/components/home/Story.tsx), then the open studies
-   from ./studies/posts.ts, then the free Silicon Twin (src/components/home/SiliconTwin.tsx). Every other page, file and repository is reached from the header and the footer
+   from ./studies/posts.ts. Every other page, file and repository is reached from the header and the footer
    (src/lib/site-map.ts). */
 
 const PAGE_URL = "https://aercrist.com/model-on-chip";
@@ -37,7 +36,7 @@ export default function Page() {
         <nav className="moc-jump" aria-label="On this page">
           On this page: <a href="#scale">Edge to rack scale</a> · <a href="#past-the-gpu">Designing past the GPU</a> ·{" "}
           <a href="#architectures">Three architectures</a> · <a href="#work-with-us">How to work with us</a> ·{" "}
-          <a href="#open-studies">Open studies</a> · <a href="#silicon-twin">Free Silicon Twin</a>
+          <a href="#open-studies">Open studies</a>
         </nav>
 
         <StoryScale />
@@ -68,8 +67,6 @@ export default function Page() {
           </p>
         </section>
       </div>
-
-      <SiliconTwin />
     </PageFrame>
   );
 }

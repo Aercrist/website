@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMotionEnabled } from "@/components/silicon/fx/useMotionEnabled";
 
-/* The landing hero's card: one site sensed two ways. Top lane, a raw stream: a 1080p30 camera's compressed feed
+/* The sensing page's live demo (src/app/sensing/page.tsx, under "Most of the time, nothing happens"): one site sensed two ways. Top lane, a raw stream: a 1080p30 camera's compressed feed
    runs to the cloud every second of the day, so its uplink counter never stops. Bottom lane, event-driven edge: a
    sentinel listens at milliwatts, wakes only when the signal changes, and sends one compact event. One animation
    loop draws both lanes and the counters straight into the DOM (no React render per frame); it stops off-screen,

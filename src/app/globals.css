@@ -2065,13 +2065,15 @@ textarea.field__input {
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
-.story .plate__title {
+.story .plate__title,
+.land-space .plate__title {
   margin: 0;
   max-width: none;
   font-weight: 600;
   color: var(--color-ink);
 }
-.story .plate__sub {
+.story .plate__sub,
+.land-space .plate__sub {
   margin: var(--space-2xs) 0 var(--space-lg);
   max-width: 62ch;
   font-size: var(--text-sm);
@@ -3246,11 +3248,24 @@ textarea.field__input {
   clear: both;
 }
 
-/* ---------- Landing (src/app/page.tsx): real-time AI at milliwatts, one pilot form ---------- */
+/* ---------- Landing (src/app/page.tsx): one message, the design space, one ask ---------- */
 .land-hero h1 {
-  margin-top: var(--space-md);
-  font-size: clamp(2.5rem, 4.4vw, 4.75rem);
+  font-size: clamp(2.6rem, 5vw, 5.25rem);
   line-height: 1.02;
+}
+.land-space {
+  padding-bottom: var(--space-2xl);
+}
+.land-space .balance {
+  max-width: 68rem;
+  margin: 0 auto;
+}
+.land-space .plate__title {
+  font-size: var(--text-lead);
+  line-height: 1.3;
+}
+.land-close {
+  border-top: 1px solid var(--color-rule);
 }
 
 /* The free Silicon Twin (src/components/home/SiliconTwin.tsx): what happens on the left, the request on the
@@ -3511,18 +3526,31 @@ textarea.field__input {
   }
 }
 
-/* The landing hero: the words on the left, the live telemetry card on the right (src/components/landing/EdgeTelemetry.tsx). */
-.land-hero__grid {
+/* ---------- Sensing: the live telemetry demo (src/components/sensing/EdgeTelemetry.tsx) ---------- */
+.sense-demo {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: var(--space-2xl) var(--gap-columns);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-xl) var(--gap-columns);
   align-items: center;
+  margin-top: var(--space-2xl);
 }
-.land-hero .lead {
+.sense-demo__text {
   max-width: 40ch;
-  margin-top: var(--space-lg);
 }
-
+.sense-demo__text > * + * {
+  margin-top: var(--space-md);
+}
+.sense-demo__text p:not(.eyebrow) {
+  color: var(--color-ink-2);
+  line-height: 1.6;
+}
+.sense-demo__text .sense-demo__line {
+  margin-top: var(--space-sm);
+  color: var(--color-ink);
+  font-size: var(--text-xl);
+  font-weight: 300;
+  line-height: 1.2;
+}
 .tele {
   position: relative;
   overflow: hidden;
@@ -3688,174 +3716,6 @@ textarea.field__input {
   color: var(--color-accent);
 }
 
-/* The jump bar: the page's four sections and its two asks, held under the top edge while the page scrolls. */
-.land-jump {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  border-block: 1px solid var(--color-rule);
-  background: color-mix(in srgb, var(--color-paper) 90%, transparent);
-  backdrop-filter: blur(10px);
-}
-.land-jump__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  min-height: 60px;
-}
-.land-jump ul {
-  display: flex;
-  gap: var(--space-lg);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.land-jump ul::-webkit-scrollbar {
-  display: none;
-}
-.land-jump ul a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-decoration: none;
-  transition: color var(--dur-short) var(--ease-out);
-}
-.land-jump ul a:hover {
-  color: var(--color-ink);
-}
-.land-jump a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.land-jump__actions {
-  display: flex;
-  flex: none;
-  gap: var(--space-xs);
-}
-.land-jump .btn--small {
-  min-height: 40px;
-}
-/* Anchored sections land below the jump bar, not under it. */
-.land-anchor {
-  scroll-margin-top: 60px;
-}
-.land-band {
-  position: relative;
-  overflow: hidden;
-}
-
-/* Capabilities: four numbered cells on a hairline grid. */
-.land-caps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin: var(--space-2xl) 0 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-rule);
-  overflow: hidden;
-}
-.land-caps > li {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-xl);
-  background: var(--color-surface);
-}
-.land-caps__n {
-  font-family: var(--font-outlier);
-  font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-  color: var(--color-focus);
-}
-.land-caps h3 {
-  margin-top: var(--space-sm);
-  font-size: var(--text-title);
-  font-weight: 600;
-  line-height: 1.25;
-}
-.land-caps h3 + p {
-  margin-top: var(--space-sm);
-  max-width: 52ch;
-  color: var(--color-ink-2);
-  line-height: 1.6;
-}
-.land-caps__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin: auto 0 0;
-  padding: var(--space-lg) 0 0;
-  list-style: none;
-}
-.land-caps__tags li {
-  padding: 4px 10px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-outlier);
-  font-size: 12px;
-  color: var(--color-ink-2);
-}
-
-/* Commercial model: the two tracks (on the Silicon Twin's tier cards), then three pillars. */
-.land-tracks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-columns);
-  margin-top: var(--space-2xl);
-}
-.land-track {
-  display: flex;
-  flex-direction: column;
-}
-.land-track__title {
-  margin-top: var(--space-sm);
-  font-size: var(--text-xl);
-  font-weight: 300;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-.land-track dl > div {
-  grid-template-columns: 11rem minmax(0, 1fr);
-}
-.land-track dt {
-  color: var(--color-ink);
-}
-.land-track .twin-tier__cta {
-  align-self: flex-start;
-  margin-top: auto;
-}
-.land-track dl {
-  margin-bottom: var(--space-lg);
-}
-.land-pillars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap-columns);
-  margin: var(--space-2xl) 0 0;
-}
-.land-pillars > div {
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-ink);
-}
-.land-pillars dt {
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.land-pillars dd {
-  margin: var(--space-xs) 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-}
 
 /* The edge budget explorer (src/components/landing/EdgeBudget.tsx): a native radio group; :has() shows the panel. */
 .budget {
@@ -3989,7 +3849,7 @@ textarea.field__input {
   font-weight: 600;
 }
 
-/* FAQ: native disclosure rows; one open at a time. */
+/* The landing FAQ (src/app/page.tsx): native disclosure rows; one open at a time. */
 .land-faq {
   row-gap: var(--space-xl);
 }
@@ -4064,118 +3924,9 @@ textarea.field__input {
   line-height: 1.65;
 }
 
-/* The pilot form (src/components/landing/PilotIntake.tsx) on the night band. */
-.land-contact {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--space-2xl) var(--gap-columns);
-  align-items: start;
-}
-.land-contact__lead {
-  max-width: 40ch;
-  margin-top: var(--space-md);
-}
-.land-contact__facts {
-  display: grid;
-  gap: var(--space-lg);
-  margin: var(--space-xl) 0 0;
-}
-.land-contact__facts dt {
-  font-family: var(--font-outlier);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-.land-contact__facts dd {
-  max-width: 40ch;
-  margin: var(--space-2xs) 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-}
-.pilot .choices + .choices {
-  margin-top: 0;
-}
-.pilot .choices[data-invalid] .choice {
-  border-color: var(--color-error);
-}
-.pilot__error {
-  margin-top: var(--space-xs);
-}
-.pilot__message {
-  min-height: 7.5rem;
-  resize: vertical;
-}
-.pilot__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-lg);
-}
-.pilot__done {
-  outline: none;
-}
-.pilot__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
-  color: var(--color-accent);
-}
-.pilot__check svg {
-  width: 22px;
-  height: 22px;
-}
-.pilot__thanks {
-  margin-top: var(--space-md);
-  font-size: var(--text-xl);
-  font-weight: 600;
-  line-height: 1.25;
-}
-.pilot__next {
-  margin-top: var(--space-sm);
-  color: var(--color-ink-2);
-  line-height: 1.6;
-}
-.pilot__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-md);
-  margin: var(--space-lg) 0 0;
-  padding: var(--space-md);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-input);
-  font-family: var(--font-outlier);
-  font-size: 12px;
-}
-.pilot__summary dt {
-  color: var(--color-muted);
-}
-.pilot__summary dd {
-  margin: 4px 0 0;
-  overflow-wrap: anywhere;
-  color: var(--color-ink);
-}
 
-@media (max-width: 76rem) {
-  .land-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .land-hero .tele {
-    max-width: 40rem;
-  }
-}
 @media (max-width: 60rem) {
-  .land-caps,
-  .land-tracks,
-  .land-pillars,
-  .land-contact {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .sense-demo,
   .budget__panel {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4189,23 +3940,6 @@ textarea.field__input {
   }
 }
 @media (max-width: 40rem) {
-  .land-jump__row {
-    min-height: 56px;
-  }
-  .land-jump ul {
-    display: none;
-  }
-  .land-jump__actions {
-    flex: 1;
-    justify-content: flex-end;
-  }
-  .land-caps > li {
-    padding: var(--space-lg);
-  }
-  .land-track dl > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
   .budget__picker,
   .budget__metrics > div,
   .budget__intro {
@@ -4217,9 +3951,6 @@ textarea.field__input {
   }
   .land-faq details p {
     padding-right: 0;
-  }
-  .pilot__summary {
-    grid-template-columns: minmax(0, 1fr);
   }
   .tele__bar,
   .tele__lane {
@@ -4235,10 +3966,9 @@ textarea.field__input {
 }
 @media (prefers-reduced-motion: reduce) {
   .tele__state i,
+  .tele__inject,
   .land-faq__icon,
-  .land-faq summary,
-  .land-jump ul a,
-  .tele__inject {
+  .land-faq summary {
     transition: none;
   }
 }

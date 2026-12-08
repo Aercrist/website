@@ -1,4 +1,4 @@
-/* The edge budget explorer: pick the site, see how continuous raw streaming and event-driven local processing
+/* The edge budget explorer on the sensing page (src/app/sensing/page.tsx): pick the site, see how continuous raw streaming and event-driven local processing
    compare on power draw, backhaul load and response latency. Qualitative on purpose: five levels, from minimal to
    severe, each with the reason in one sentence. A native radio group; CSS :has() shows the matching panel, so it is
    server-rendered, works without script, and every panel's words are in the page. */
