@@ -1,14 +1,56 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { DesignSpace } from "@/components/home/DesignSpace";
 import { SiliconTwin } from "@/components/home/SiliconTwin";
+import { CONTACT_EMAIL, INVESTOR_CTA } from "@/lib/site-map";
 
 /* The landing page, kept to one message: partner with us to build AI on low-power chips. A row of application
    chips under the hero shows where that applies, each linking to the page that covers it; the design space
    (src/components/home/DesignSpace.tsx) shows the idea in one move; the free Silicon Twin (SiliconTwin.tsx), with
-   the ladder up to a partner build, is the one ask. Everything else lives one click away in the header
+   the ladder up to a partner build, is the one ask; the FAQ after it answers what a partner asks first. Everything else lives one click away in the header
    (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
+
+/* The questions a partner asks first, answered with the figures the rest of the site uses (/approach#build for the
+   stages and timeline). Native <details>, one open at a time, so the answers are in the page without script. */
+const FAQS: { q: string; a: ReactNode }[] = [
+  {
+    q: "Where does a partnership start?",
+    a: "With a paid three-month study on your real workload: your model weights or your recorded sensor streams, under NDA. You get cycle-accurate simulation, RTL and layout proof, and measured power, latency and cost numbers before you commit to hardware.",
+  },
+  {
+    q: "How long until we have a chip?",
+    a: "12 to 24 months end to end. The study runs in months 1 to 3, an FPGA or field prototype follows by month 12, then TSMC tape-out, bring-up and production. Each stage ends in something you own.",
+  },
+  {
+    q: "What's the difference between a Silicon Twin and a partner build?",
+    a: "The Silicon Twin is free and made in software: our design-space engine shapes a simulated core to your model from a link or config, with its energy per token, speed and die area. A partner build is our chip team working with your weights and data under NDA, through measured numbers, RTL and an FPGA prototype to TSMC silicon you own.",
+  },
+  {
+    q: "Which models and workloads do you build for?",
+    a: "State-space, hybrid-transformer, ternary and low-bit, and mixture-of-experts models; always-on multi-modal sensing and edge autonomy at 10 to 150 mW; and deterministic, ultra-low-latency paths for trading and inline signal filtering.",
+  },
+  {
+    q: "Can we start on hardware that exists today?",
+    a: "Yes. Edge systems can run first on off-the-shelf edge hardware, an FPGA or your own module, and the same models move to custom silicon when volume and the power budget call for it.",
+  },
+  {
+    q: "Where does our data go?",
+    a: "Your weights and data stay under NDA through every stage of a partner build. On a fielded sensing node, raw audio and video stay on the device and only compact events leave the site.",
+  },
+  {
+    q: "How do investors get in touch?",
+    a: (
+      <>
+        <Link className="link" href={INVESTOR_CTA.href}>
+          Request the investor deck
+        </Link>{" "}
+        from the contact page, and the founding team will walk you through it.
+      </>
+    ),
+  },
+];
 
 /* Where low-power AI chips apply, one chip each, linking to the section that covers it. */
 const APPLICATIONS = [
@@ -52,7 +94,7 @@ export default function Page() {
     legalName: "Aercrist, Inc.",
     url: SITE_URL,
     logo: `${SITE_URL}/press/logos/aercrist-lockup-black.png`,
-    email: "partners@aercrist.com",
+    email: CONTACT_EMAIL,
     description: DESCRIPTION,
     areaServed: ["United States", "European Union", "United Kingdom", "Singapore", "Australia"],
   };
@@ -105,6 +147,39 @@ export default function Page() {
       </section>
 
       <SiliconTwin />
+
+      <section id="faq" className="section" aria-labelledby="faq-head">
+        <div className="container cols land-faq">
+          <div className="land-faq__head">
+            <p className="eyebrow">FAQ</p>
+            <h2 id="faq-head" className="section__head">
+              What partners ask first.
+            </h2>
+            <p className="lead">
+              Something else? Write to{" "}
+              <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+              , or{" "}
+              <Link className="link" href={INVESTOR_CTA.href}>
+                request the investor deck
+              </Link>
+              .
+            </p>
+          </div>
+          <div className="land-faq__list">
+            {FAQS.map((item, i) => (
+              <details key={item.q} name="land-faq" open={i === 0}>
+                <summary>
+                  {item.q}
+                  <span className="land-faq__icon" aria-hidden />
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </PageFrame>
   );
 }

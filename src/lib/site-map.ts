@@ -60,6 +60,8 @@ export const FILES: SiteLink[] = [
 export const CONTACT_EMAIL = "partners@aercrist.com";
 export const CONTACT = { label: "Contact", href: "/contact" };
 export const SCOPE_CTA = { label: "Scope a Build", href: "/contact" };
+/* The header's investor link: the contact page, with the investment track and stage preselected. */
+export const INVESTOR_CTA = { label: "Investor Deck", href: "/contact?track=investment&stage=investment" };
 export const X_PROFILE: SiteLink = { label: "X @benblainex", href: "https://x.com/benblainex", external: true };
 
 /* The header: three direct links (a group with href) and two menus (Proof, Company), then the Scope a Build

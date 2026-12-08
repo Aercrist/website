@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
+import { EdgeBudget } from "@/components/sensing/EdgeBudget";
+import { EdgeTelemetry } from "@/components/sensing/EdgeTelemetry";
 import { SensingHero } from "@/components/sensing/SensingHero";
 import { SignalStrip } from "@/components/sensing/SignalStrip";
 import { UseCaseViewer } from "@/components/sensing/UseCaseViewer";
 
 /* Sensing & Autonomy: the former home page, sharpened for industrial and autonomous builds. The hero scene, the
-   tiered wake-up architecture with the signal strip, the four verticals in the viewer, integration, and the
-   engagement path. */
+   live telemetry demo (raw stream against event-driven edge), the tiered wake-up architecture with the signal strip,
+   the four verticals in the viewer, the edge budget explorer, integration, and the engagement path. */
 
 const PAGE_URL = "https://aercrist.com/sensing";
 const TITLE = "Always-on sensing and edge autonomy, at 10 to 150 mW.";
@@ -118,6 +120,19 @@ export default function Page() {
               event needs and decide on the chip what it was and where.
             </p>
           </div>
+          <div className="sense-demo">
+            <EdgeTelemetry />
+            <div className="sense-demo__text">
+              <p className="eyebrow">Watch it run</p>
+              <p className="sense-demo__line">One site, two pipelines.</p>
+              <p>
+                The top lane streams a 1080p camera to the cloud: about half a megabyte every second, whether anything
+                happens or not. The bottom lane is an event-driven node: a sentinel listens at milliwatts, and when
+                the signal changes it wakes, decides on the device and sends one 64-byte event.
+              </p>
+              <p>Press Inject a signal change to wake it yourself.</p>
+            </div>
+          </div>
           <dl className="spec">
             {SPECS.map((spec) => (
               <div key={spec.value}>
@@ -169,6 +184,24 @@ export default function Page() {
             </p>
           </div>
           <UseCaseViewer />
+        </div>
+      </section>
+
+      <section id="edge-budget" className="section band-well" aria-labelledby="edge-budget-head">
+        <div className="container">
+          <div className="cols head-split">
+            <div>
+              <p className="eyebrow">Edge budget explorer</p>
+              <h2 id="edge-budget-head" className="section__head">
+                Pick your site. See what raw streaming costs you.
+              </h2>
+            </div>
+            <p className="lead">
+              Continuous raw streaming against event-driven local processing, on the three budgets that decide an
+              edge deployment: power, backhaul and response time.
+            </p>
+          </div>
+          <EdgeBudget />
         </div>
       </section>
 
