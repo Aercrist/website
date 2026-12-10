@@ -52,11 +52,12 @@ export function StoryIntro() {
 const SCALES = [
   {
     tag: "Edge, appliance and compact enterprise cores",
-    title: "One die, one model, shipped in 12 to 24 months.",
+    title: "One die, one model, taped out in as little as four months.",
     points: [
       "Single-die inference cores and SoCs for on-device, robotics and appliance products: state-space models, small hybrids, ternary and low-bit quantized networks.",
       "Power-capped enterprise racks: a compact accelerator card that holds the whole model in on-chip SRAM, sized to the watts you have.",
       "Weights stay reloadable, so a fine-tune or a new checkpoint is a load, not a tape-out.",
+      "A compressed program, with a larger team working in parallel, reaches tape-out in as little as four months. The standard path below runs 12 to 24 months.",
     ],
     path: ["Paid PoC · months 1–3", "FPGA or core prototype · months 4–12", "TSMC tape-out · months 12–24"],
   },
@@ -236,8 +237,9 @@ export function StoryBody() {
 
       <h2 id="work-with-us">How to work with us</h2>
       <p>
-        Every engagement starts with a conversation about what you run. From there, one 12 to 24 month path, built
-        to put measured numbers in your hands before any silicon is made.
+        Every engagement starts with a conversation about what you run. Need it fast? On a compressed program, with
+        a larger team working in parallel, a core reaches tape-out in as little as four months. The standard path
+        runs 12 to 24 months, built to put measured numbers in your hands before any silicon is made.
       </p>
       <ol className="story__steps">
         <li>

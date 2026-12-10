@@ -2,7 +2,7 @@
 
 Clean-sheet silicon and edge systems, shaped around one workload.
 
-Aercrist designs custom ASICs, FPGA pipelines and milliwatt sensor-processors from scratch, in three commercial tracks: Always-On Sensing & Autonomy, Model on Chip, and Deterministic & Ultra-Low-Latency Compute. Every build runs 12 to 24 months: a paid three-month architecture study with measured numbers, clean-sheet engineering proven on an FPGA or in the field, then TSMC tape-out.
+Aercrist designs custom ASICs, FPGA pipelines and milliwatt sensor-processors from scratch, in three commercial tracks: Always-On Sensing & Autonomy, Model on Chip, and Deterministic & Ultra-Low-Latency Compute. A compressed program reaches tape-out in as little as four months; the standard build runs 12 to 24 months: a paid three-month architecture study with measured numbers, clean-sheet engineering proven on an FPGA or in the field, then TSMC tape-out.
 
 The design system is locked in `DESIGN.md`; the tokens are in `src/app/tokens.css`.
 
