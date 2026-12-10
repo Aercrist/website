@@ -11,7 +11,7 @@ import { POSTS } from "./studies/posts";
 
 const PAGE_URL = "https://aercrist.com/model-on-chip";
 const PAGE_DESCRIPTION =
-  "Custom inference cores and SoCs co-designed around your state-space, hybrid, low-bit or mixture-of-experts model: from compact edge cores taken to TSMC tape-out in 12 to 24 months, to rack-scale architecture co-design.";
+  "Custom inference cores and SoCs co-designed around your state-space, hybrid, low-bit or mixture-of-experts model: from compact edge cores taken to TSMC tape-out in as little as four months, to rack-scale architecture co-design.";
 
 export const metadata: Metadata = {
   title: "Model on Chip",

@@ -13,15 +13,21 @@ import { CONTACT_EMAIL, INVESTOR_CTA } from "@/lib/site-map";
    (src/lib/site-map.ts): the three tracks, the open studies, how we build, the company. */
 
 /* The questions a partner asks first, answered with the figures the rest of the site uses (/approach#build for the
-   stages and timeline). Native <details>, one open at a time, so the answers are in the page without script. */
+   stages and the standard timeline). Speed leads: the fastest tape-out (about four months on a compressed, fully
+   staffed program, the founders' estimate) comes before the standard path. Native <details>, one open at a time,
+   so the answers are in the page without script. */
 const FAQS: { q: string; a: ReactNode }[] = [
   {
     q: "Where does a partnership start?",
     a: "With a paid three-month study on your real workload: your model weights or your recorded sensor streams, under NDA. You get cycle-accurate simulation, RTL and layout proof, and measured power, latency and cost numbers before you commit to hardware.",
   },
   {
-    q: "How long until we have a chip?",
-    a: "12 to 24 months end to end. The study runs in months 1 to 3, an FPGA or field prototype follows by month 12, then TSMC tape-out, bring-up and production. Each stage ends in something you own.",
+    q: "What's the fastest we can get to silicon?",
+    a: "As little as four months to tape-out. On a compressed program we run a larger team, with model work, FPGA verification and physical design in parallel rather than one after another. Speed is a budget decision: each month taken out of the schedule costs more than the one before, so we set the pace and the budget with you at the start.",
+  },
+  {
+    q: "And on the standard path?",
+    a: "About a year of design: model and software work runs alongside FPGA verification, and physical design takes the last six months. The foundry run then brings the chips back, so a standard program has silicon in your hands in 12 to 24 months. Each stage ends in something you own: the measured numbers, the verified RTL and prototype, then GDSII and silicon.",
   },
   {
     q: "What's the difference between a Silicon Twin and a partner build?",

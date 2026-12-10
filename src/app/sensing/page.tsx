@@ -231,7 +231,8 @@ export default function Page() {
           <div>
             <p className="lead">
               A paid three-month study on your recorded streams sets the power, latency and detection numbers. Then
-              an FPGA and board prototype proven in the field, then foundry silicon: one 12 to 24 month build.
+              an FPGA and board prototype proven in the field, then foundry silicon: tape-out in as little as four
+              months on a compressed program, or 12 to 24 months on the standard path.
             </p>
             <div className="hero__actions">
               <Link href="/approach#build" className="btn">

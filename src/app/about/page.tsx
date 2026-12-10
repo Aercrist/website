@@ -158,9 +158,10 @@ export default function AboutPage() {
           <h2>How we work</h2>
           <div className="doc__body">
             <p>
-              Every design is clean-sheet and built for one partner. A build runs 12 to 24 months in three stages: a
-              paid three-month architecture study with measured numbers, clean-sheet engineering proven on an FPGA
-              or in the field, then TSMC tape-out and production.
+              Every design is clean-sheet and built for one partner. A build runs in three stages: a paid
+              three-month architecture study with measured numbers, clean-sheet engineering proven on an FPGA or in
+              the field, then TSMC tape-out and production. A compressed program, with a larger team working in
+              parallel, reaches tape-out in as little as four months; the standard path runs 12 to 24 months.
             </p>
             <p>
               Each project starts with a conversation about the workload: what you need to sense, the model you run,

@@ -274,8 +274,10 @@ export default function Page() {
               It starts with a technical study on your own data: within three
               months you hold measured power, latency and cost, and a clear
               decision on hardware. From there, an FPGA or field prototype, then
-              TSMC silicon. The full path to custom silicon runs 12 to 24 months
-              end to end, and each stage ends in something you own.
+              TSMC silicon. Need it fast? A compressed program, with a larger
+              team working in parallel, reaches tape-out in as little as four
+              months. The standard path runs 12 to 24 months end to end, and
+              each stage ends in something you own.
             </p>
           </div>
           <div className="ov-ladder" aria-hidden="true">

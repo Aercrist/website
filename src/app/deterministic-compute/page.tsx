@@ -248,7 +248,8 @@ export default function Page() {
             </div>
             <p className="lead">
               Clean-sheet co-design under strict NDA. Your strategies, features and captures stay yours; the design
-              is built for you and owned by you.
+              is built for you and owned by you. The months below are the standard path; a compressed program, with a
+              larger team working in parallel, reaches tape-out in as little as four months.
             </p>
           </div>
           <ol className="ov-stages">
