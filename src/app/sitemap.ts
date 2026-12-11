@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/model-on-chip`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/model-on-chip/market`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/model-on-chip/studies`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/model-on-chip/studies/llama-3-1-8b-fixed-logic-vs-h200`, changeFrequency: "yearly", priority: 0.6 },
     { url: `${SITE_URL}/model-on-chip/studies/ternary-bonsai-27b-silicon`, changeFrequency: "yearly", priority: 0.6 },
     {
       url: `${SITE_URL}/model-on-chip/studies/ternary-bonsai-27b-silicon/presentation`,
